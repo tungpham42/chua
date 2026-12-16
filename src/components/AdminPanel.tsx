@@ -6,7 +6,12 @@ import SampleManager, { type AdminSample } from "./SampleManager";
 import { ADMIN_EMAIL } from "@/lib/admin";
 import type { Deity } from "@/lib/deities";
 import { auth } from "@/lib/firebase";
-import { postText, sampleKinds, type Sample, type SampleKind } from "@/lib/samples";
+import {
+  postText,
+  sampleKinds,
+  type Sample,
+  type SampleKind,
+} from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -28,7 +33,7 @@ type Posts = {
 type Props = {
   locale: Locale;
   t: Dictionary["admin"];
-  deityNames: Dictionary["pray"]["deities"];
+  deityNames: Dictionary["hall"]["deities"];
   visitor: string;
 };
 
@@ -114,10 +119,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
     }
   }
 
-  async function add(
-    kind: SampleKind,
-    texts: Partial<Record<Locale, string>>,
-  ) {
+  async function add(kind: SampleKind, texts: Partial<Record<Locale, string>>) {
     try {
       await request(
         { method: "POST", body: JSON.stringify({ kind, texts }) },
@@ -144,7 +146,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
     }
   }
 
-  if (loading) return <p className="mt-8 text-mist/70">{t.loading}</p>;
+  if (loading) return <p className="mt-8 text-wood/70">{t.loading}</p>;
 
   if (!isAdmin)
     return (
@@ -170,7 +172,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
         <button disabled={busy} className="btn-primary disabled:opacity-60">
           {t.signIn}
         </button>
-        <p role="alert" className="min-h-6 text-sm text-lantern">
+        <p role="alert" className="min-h-6 text-sm text-gold-dark">
           {error}
         </p>
       </form>
@@ -179,7 +181,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
   return (
     <div className="mt-8">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm text-jade">{ADMIN_EMAIL}</span>
+        <span className="text-sm text-leaf-dark">{ADMIN_EMAIL}</span>
         <button
           type="button"
           onClick={() => signOut(auth)}
@@ -188,14 +190,14 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
           {t.signOut}
         </button>
       </div>
-      <p role="alert" className="mt-3 min-h-6 text-sm text-lantern">
+      <p role="alert" className="mt-3 min-h-6 text-sm text-gold-dark">
         {error}
       </p>
-      {!posts && !error && <p className="text-mist/70">{t.loading}</p>}
+      {!posts && !error && <p className="text-wood/70">{t.loading}</p>}
       {posts && (
         <section className="mt-4">
           <h2 className="font-display text-2xl">{t.samples}</h2>
-          <p className="mt-1 text-sm text-mist/70">{t.samplesHint}</p>
+          <p className="mt-1 text-sm text-wood/70">{t.samplesHint}</p>
           {sampleKinds.map((kind) => (
             <SampleManager
               key={kind}
@@ -218,13 +220,13 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
               {t[kind]} ({posts[kind].length})
             </h2>
             {posts[kind].length === 0 && (
-              <p className="mt-3 text-mist/70">{t.empty}</p>
+              <p className="mt-3 text-wood/70">{t.empty}</p>
             )}
             <ul className="mt-4 space-y-4">
               {posts[kind].map((p) => (
                 <li
                   key={`${p.deity}-${p.id}`}
-                  className="rounded-3xl bg-moon/5 p-5"
+                  className="rounded-3xl bg-wood/5 p-5"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {p.imageUrl && (
@@ -236,7 +238,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
                   )}
                   <p className="break-words">{postText(p, locale)}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <span className="text-jade">
+                    <span className="text-leaf-dark">
                       {[
                         p.author === "A visitor" ? visitor : p.author,
                         p.deity && deityNames[p.deity].name,
@@ -248,7 +250,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
                     <button
                       type="button"
                       onClick={() => remove(p)}
-                      className="cursor-pointer rounded-full border border-lantern/60 px-4 py-1 text-lantern hover:bg-lantern hover:text-night"
+                      className="cursor-pointer rounded-full border border-gold/60 px-4 py-1 text-gold-dark hover:bg-gold hover:text-wood-dark"
                     >
                       {t.remove}
                     </button>

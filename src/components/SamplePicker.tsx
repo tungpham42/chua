@@ -46,7 +46,7 @@ export default function SamplePicker({
 
   if (!offered) return null;
   if (!offered.length)
-    return <p className="text-center text-mist/70">{t.none}</p>;
+    return <p className="text-center text-wood/70">{t.none}</p>;
 
   async function submit(e: React.SyntheticEvent) {
     e.preventDefault();
@@ -64,11 +64,11 @@ export default function SamplePicker({
   return (
     <form onSubmit={submit} className="text-left">
       <fieldset className="space-y-2">
-        <legend className="mb-3 text-sm text-mist">{t.pick}</legend>
+        <legend className="mb-3 text-sm text-wood">{t.pick}</legend>
         {offered.map((s) => (
           <label
             key={s.id}
-            className="font-display flex cursor-pointer items-center gap-3 rounded-3xl border border-jade/20 px-5 py-3 text-lg hover:border-jade/60 has-checked:border-lantern has-checked:bg-lantern/10"
+            className="font-display flex cursor-pointer items-center gap-3 rounded-3xl border border-wood/20 px-5 py-3 text-lg hover:border-wood/60 has-checked:border-gold has-checked:bg-gold/10"
           >
             <input
               type="radio"
@@ -86,7 +86,7 @@ export default function SamplePicker({
         ))}
       </fieldset>
       <div className="mt-4">
-        <label htmlFor={nameId} className="mb-2 block text-sm text-mist">
+        <label htmlFor={nameId} className="mb-2 block text-sm text-wood">
           {t.name}
         </label>
         <input
@@ -101,11 +101,11 @@ export default function SamplePicker({
             setName(e.target.value);
             setStatus("");
           }}
-          className="w-full rounded-3xl border border-jade/20 bg-transparent px-5 py-3 text-lg outline-none placeholder:text-mist/50 focus:border-lantern"
+          className="w-full rounded-3xl border border-wood/20 bg-transparent px-5 py-3 text-lg outline-none placeholder:text-wood/50 focus:border-gold"
         />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-jade">
+        <p role="status" className="text-sm text-leaf-dark">
           {status && status !== "sending" && t[status]}
         </p>
         <button

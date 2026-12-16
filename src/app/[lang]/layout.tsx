@@ -22,7 +22,7 @@ const ogLocales = { vi: "vi_VN", en: "en_US" } as const;
 
 export const dynamicParams = false;
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: "#101d3a" };
+export const viewport: Viewport = { themeColor: "#f4dfa0" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -61,8 +61,8 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang}>
-      <body>
+    <html lang={lang} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

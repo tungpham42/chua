@@ -9,7 +9,13 @@ const phases = [
   { key: "out", seconds: 6, scale: 0.55 },
 ] as const;
 
-export default function Breathing({ t }: { t: Dictionary["breathe"] }) {
+export default function Breathing({
+  t,
+  onBreath,
+}: {
+  t: Dictionary["zen"];
+  onBreath?: (level: number | null) => void;
+}) {
   // Step counts phases from the start: -1 is idle, TOTAL * phases.length is finished.
   const [step, setStep] = useState(-1);
   const end = TOTAL * phases.length;
@@ -22,22 +28,43 @@ export default function Breathing({ t }: { t: Dictionary["breathe"] }) {
     return () => clearTimeout(id);
   }, [step, phase]);
 
+  // Tell the novice beside the visitor how full the breath is: 0 empty, 1 full.
+  useEffect(() => {
+    onBreath?.(phase ? phase.scale : null);
+  }, [phase, onBreath]);
+
   const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
-  const size = { transform: `scale(${phase?.scale ?? 0.55})`, transitionDuration: `${phase?.seconds ?? 2}s` };
+  const size = {
+    transform: `scale(${phase?.scale ?? 0.55})`,
+    transitionDuration: `${phase?.seconds ?? 2}s`,
+  };
 
   return (
     <div className="mt-10 flex flex-col items-center">
       <div className="relative grid size-72 place-items-center md:size-80">
-        <div aria-hidden className="absolute inset-0 rounded-full border border-jade/20" />
+        <div
+          aria-hidden
+          className="absolute inset-0 rounded-full border border-gold/40"
+        />
         <div aria-hidden className="breath-orb absolute inset-0" style={size} />
-        <p aria-live="polite" className="font-display relative max-w-[10rem] text-2xl leading-snug">
+        <p
+          aria-live="polite"
+          className="font-display relative max-w-[10rem] text-2xl leading-snug"
+        >
           {word}
         </p>
       </div>
       <p className="mt-4 h-7 text-sm text-jade">
-        {running && t.count.replace("{n}", String(Math.floor(step / phases.length) + 1)).replace("{total}", String(TOTAL))}
+        {running &&
+          t.count
+            .replace("{n}", String(Math.floor(step / phases.length) + 1))
+            .replace("{total}", String(TOTAL))}
       </p>
-      <button type="button" onClick={() => setStep(running ? -1 : 0)} className="btn-ghost mt-2">
+      <button
+        type="button"
+        onClick={() => setStep(running ? -1 : 0)}
+        className="btn-ghost mt-2"
+      >
         {running ? t.stop : t.start}
       </button>
     </div>

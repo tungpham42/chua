@@ -26,3 +26,27 @@ export function ringBell(pitch = 196) {
     osc.stop(now + p.decay);
   }
 }
+
+/** A hollow wooden "cốc" for the wooden fish (mõ): a short, fast-decaying low tone. */
+export function knockWood() {
+  const ctx = (audio ??= new AudioContext());
+  ctx.resume();
+  const now = ctx.currentTime;
+  for (const [freq, gain, decay] of [
+    [420, 0.5, 0.16],
+    [840, 0.22, 0.09],
+    [1260, 0.08, 0.05],
+  ] as const) {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq * 1.12, now);
+    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.03);
+    amp.gain.setValueAtTime(0.0001, now);
+    amp.gain.exponentialRampToValueAtTime(gain, now + 0.004);
+    amp.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+    osc.connect(amp).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + decay + 0.02);
+  }
+}

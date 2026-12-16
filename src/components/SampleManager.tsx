@@ -54,11 +54,11 @@ export default function SampleManager({
   return (
     <div className="mt-6">
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-jade">{t[kind]}</legend>
+        <legend className="mb-2 text-leaf-dark">{t[kind]}</legend>
         {items.map((s) => (
           <div
             key={s.id}
-            className="flex items-start gap-3 rounded-3xl bg-moon/5 px-5 py-3"
+            className="flex items-start gap-3 rounded-3xl bg-wood/5 px-5 py-3"
           >
             <label className="flex flex-1 cursor-pointer items-start gap-3">
               <input
@@ -72,7 +72,7 @@ export default function SampleManager({
                 {locales
                   .filter((l) => l !== locale)
                   .map((l) => (
-                    <span key={l} lang={l} className="block text-sm text-mist/70">
+                    <span key={l} lang={l} className="block text-sm text-wood/70">
                       {s[l]}
                     </span>
                   ))}
@@ -82,7 +82,7 @@ export default function SampleManager({
               <button
                 type="button"
                 onClick={() => onRemove(s.id)}
-                className="cursor-pointer text-sm text-lantern underline"
+                className="cursor-pointer text-sm text-gold-dark underline"
               >
                 {t.remove}
               </button>

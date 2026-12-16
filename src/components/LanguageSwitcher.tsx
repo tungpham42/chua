@@ -3,7 +3,13 @@ import { localeCookie, locales, type Locale } from "@/i18n/config";
 
 const names: Record<Locale, string> = { vi: "Tiếng Việt", en: "English" };
 
-export default function LanguageSwitcher({ current, label }: { current: Locale; label: string }) {
+export default function LanguageSwitcher({
+  current,
+  label,
+}: {
+  current: Locale;
+  label: string;
+}) {
   function choose(e: React.MouseEvent<HTMLAnchorElement>, locale: Locale) {
     document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
     // Stay on the same section after switching.
@@ -11,7 +17,11 @@ export default function LanguageSwitcher({ current, label }: { current: Locale; 
   }
 
   return (
-    <div role="group" aria-label={label} className="flex rounded-full border border-moon/20 bg-night/30 p-1 text-xs backdrop-blur">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex rounded-full border border-wood/30 bg-ivory/70 p-1 text-xs backdrop-blur"
+    >
       {locales.map((l) => (
         <a
           key={l}
@@ -22,7 +32,7 @@ export default function LanguageSwitcher({ current, label }: { current: Locale; 
           aria-label={names[l]}
           aria-current={l === current ? "true" : undefined}
           onClick={(e) => choose(e, l)}
-          className={`rounded-full px-3 py-1 font-semibold transition-colors ${l === current ? "bg-moon text-night" : "text-moon/75 hover:text-moon"}`}
+          className={`rounded-full px-3 py-1 font-semibold transition-colors ${l === current ? "bg-wood text-ivory" : "text-wood hover:text-wood-dark"}`}
         >
           {l.toUpperCase()}
         </a>

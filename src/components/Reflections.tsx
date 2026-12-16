@@ -55,15 +55,15 @@ export default function Reflections({
       <SamplePicker kind="reflections" locale={locale} t={t} send={send} />
       <ul className="mt-8 space-y-6">
         {list !== "ready" && (
-          <li className="text-mist/70">
+          <li className="text-wood/70">
             {list === "loading" ? t.loading : t.loadError}
           </li>
         )}
         {list === "ready" && items.length === 0 && (
-          <li className="text-mist/70">{t.empty}</li>
+          <li className="text-wood/70">{t.empty}</li>
         )}
         {items.map((r) => (
-          <li key={r.id} className="rounded-3xl bg-moon/5 p-6 text-left">
+          <li key={r.id} className="rounded-3xl bg-wood/5 p-6 text-left">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {r.imageUrl && (
               <img
@@ -76,7 +76,7 @@ export default function Reflections({
               {postText(r, locale)}
             </p>
             {/* "A visitor" is the placeholder the API stores for accounts without a name. */}
-            <p className="mt-2 text-sm text-jade">
+            <p className="mt-2 text-sm text-leaf-dark">
               {r.author === "A visitor" ? t.visitor : r.author}
             </p>
           </li>

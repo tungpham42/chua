@@ -1,74 +1,128 @@
 @import "tailwindcss";
 
+/* Palette of the temple: vàng kem, nâu gỗ, trắng ngà, xanh cây. */
 @theme {
-  --color-night: #101d3a;
-  --color-water: #0b282f;
-  --color-jade: #9fd0bd;
-  --color-mist: #cbded9;
-  --color-lantern: #f4c781;
-  --color-moon: #f8f2e8;
+  --color-ivory: #fbf5e6; /* trắng ngà */
+  --color-cream: #f3e4b8; /* vàng kem */
+  --color-cream-deep: #e6cf8f;
+  --color-wood: #7a5230; /* nâu gỗ */
+  --color-wood-light: #a67c52;
+  --color-wood-dark: #44291a;
+  --color-leaf: #4f7d4a; /* xanh cây */
+  --color-leaf-light: #8fb878;
+  --color-leaf-dark: #2f5a38;
+  --color-gold: #d9a441;
+  --color-gold-dark: #8a5d12;
+  --color-lotus: #e58aa0;
   --font-display: "Newsreader Variable", Georgia, serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
 html {
-  background: var(--color-water);
-  color: var(--color-moon);
+  background: var(--color-ivory);
+  color: var(--color-wood-dark);
   scroll-behavior: smooth;
 }
 body {
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.75;
+  background:
+    radial-gradient(1200px 600px at 50% 0%, #fffaf0, transparent 70%),
+    var(--color-ivory);
 }
 :focus-visible {
-  outline: 2px solid var(--color-lantern);
+  outline: 2px solid var(--color-leaf);
   outline-offset: 3px;
 }
 
 @layer components {
   .section {
-    @apply mx-auto max-w-4xl px-6 py-24 text-center md:py-32;
+    @apply relative mx-auto max-w-5xl px-5 py-20 text-center md:py-28;
   }
   .heading {
     @apply font-display text-4xl font-light text-balance md:text-5xl;
   }
   .lede {
-    @apply mx-auto mt-5 max-w-md text-pretty text-mist;
+    @apply mx-auto mt-4 max-w-xl text-pretty text-wood;
   }
   .btn-primary {
-    @apply inline-block cursor-pointer rounded-full bg-lantern px-7 py-3 font-semibold text-night transition-shadow;
+    @apply inline-block cursor-pointer rounded-full bg-gold px-7 py-3 font-semibold text-wood-dark transition-shadow;
+    box-shadow: 0 2px 0 var(--color-gold-dark);
   }
   .btn-primary:hover {
-    box-shadow: 0 0 32px
-      color-mix(in srgb, var(--color-lantern) 55%, transparent);
+    box-shadow:
+      0 2px 0 var(--color-gold-dark),
+      0 0 28px color-mix(in srgb, var(--color-gold) 60%, transparent);
   }
   .btn-ghost {
-    @apply inline-block cursor-pointer rounded-full border border-lantern/60 px-7 py-3 text-lantern transition-colors;
+    @apply inline-block cursor-pointer rounded-full border border-wood/50 px-7 py-3 text-wood transition-colors;
   }
   .btn-ghost:hover {
-    @apply bg-lantern text-night;
+    @apply bg-wood text-ivory;
   }
   .field {
-    @apply w-full rounded-full border border-jade/25 bg-moon/5 px-5 py-2 text-moon placeholder:text-mist/50;
+    @apply w-full rounded-full border border-wood/25 bg-ivory px-5 py-2 placeholder:text-wood/50;
+  }
+
+  /* A hanging wooden board with gilded letters: the "hoành phi" over every hall. */
+  .plaque {
+    @apply font-display relative mx-auto inline-block rounded-md px-8 py-2 text-2xl tracking-[0.18em] text-gold uppercase md:px-12 md:text-3xl;
+    background:
+      repeating-linear-gradient(92deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 7px),
+      linear-gradient(#5a3820, #3a2212);
+    border: 2px solid var(--color-gold);
+    box-shadow:
+      inset 0 0 0 4px #3a2212,
+      inset 0 0 0 5px color-mix(in srgb, var(--color-gold) 55%, transparent),
+      0 8px 18px rgb(68 41 26 / 0.3);
+    text-shadow: 0 1px 0 #1f1008;
+  }
+  .plaque::before,
+  .plaque::after {
+    content: "";
+    position: absolute;
+    top: -22px;
+    width: 2px;
+    height: 22px;
+    background: var(--color-wood);
+  }
+  .plaque::before {
+    left: 18%;
+  }
+  .plaque::after {
+    right: 18%;
+  }
+
+  /* Sheet of ivory paper or lacquered wood panel that holds the readable controls. */
+  .paper {
+    @apply rounded-3xl border border-wood/15 bg-ivory/95 p-5 text-left shadow-[0_10px_30px_-12px_rgb(68_41_26_/_0.35)] md:p-8;
+  }
+  .wood-grain {
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 14px),
+      linear-gradient(#8b5e3a, #6b4426);
   }
 }
 
+/* ---------- breathing ---------- */
 .breath-orb {
   border-radius: 9999px;
   background: radial-gradient(
     circle,
-    rgb(244 199 129 / 0.3),
-    rgb(159 208 189 / 0.22) 55%,
-    rgb(159 208 189 / 0.04) 72%
+    rgb(255 236 170 / 0.95),
+    rgb(217 164 65 / 0.55) 55%,
+    rgb(143 184 120 / 0.12) 72%
   );
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
 }
 
+/* ---------- incense, candles, bell ---------- */
 .incense-smoke {
   fill: none;
-  stroke: var(--color-moon);
+  stroke: #9a8e78;
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-dasharray: 26 14;
@@ -82,19 +136,62 @@ body {
   }
   25%,
   75% {
-    opacity: 0.55;
+    opacity: 0.7;
   }
   100% {
     stroke-dashoffset: 80;
     opacity: 0;
   }
 }
-
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 2.4s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-1deg);
+  }
+  35% {
+    transform: scale(0.92, 1.08) rotate(1.5deg);
+  }
+  70% {
+    transform: scale(1.04, 0.94) rotate(-1.5deg);
+  }
+}
+.bell-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.bell-swing.ringing {
+  animation: swing 3.2s ease-out;
+}
+@keyframes swing {
+  0% {
+    transform: rotate(0);
+  }
+  12% {
+    transform: rotate(7deg);
+  }
+  30% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
 .bell-ring {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 1px solid var(--color-lantern);
+  border: 1px solid var(--color-gold);
   opacity: 0;
   animation: bell 4s ease-out;
   pointer-events: none;
@@ -110,6 +207,158 @@ body {
   }
 }
 
+/* ---------- the gate ---------- */
+.gate-door {
+  transition: transform 1.8s cubic-bezier(0.5, 0, 0.2, 1);
+  transform-box: fill-box;
+}
+.gate-door.left {
+  transform-origin: 0% 50%;
+}
+.gate-door.right {
+  transform-origin: 100% 50%;
+}
+.gate-open .gate-door {
+  transform: scaleX(0.1);
+}
+.lantern-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: sway 5s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.glow-pulse {
+  animation: glow 4s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- the courtyard ---------- */
+.koi-orbit {
+  transform-box: view-box;
+  animation: orbit 34s linear infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lotus-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bob 6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-1.5px) rotate(1deg);
+  }
+}
+.ripple {
+  fill: none;
+  stroke: #fff8e6;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 2.4s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.85;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.leaf-fall {
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, -40px) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(40px, 280px) rotate(160deg);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-10px, 560px) rotate(320deg);
+    opacity: 0;
+  }
+}
+.flutter {
+  animation: flutter 9s ease-in-out infinite;
+}
+@keyframes flutter {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(60px, -26px);
+  }
+  50% {
+    transform: translate(110px, 8px);
+  }
+  75% {
+    transform: translate(40px, 30px);
+  }
+}
+.wing {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: wing 0.35s ease-in-out infinite alternate;
+}
+@keyframes wing {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+/* ---------- the halls ---------- */
+.light-shaft {
+  background: linear-gradient(
+    180deg,
+    rgb(255 240 190 / 0.55),
+    rgb(255 240 190 / 0)
+  );
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  animation: glow 7s ease-in-out infinite;
+}
+.mo-tap {
+  transition: transform 0.08s;
+}
+.mo-tap:active {
+  transform: scale(0.94);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -118,11 +367,27 @@ body {
     transition: none;
     transform: scale(0.8) !important;
   }
-  .bell-ring {
+  .bell-ring,
+  .ripple {
     display: none;
   }
   .incense-smoke {
     animation: none;
     opacity: 0.4;
+  }
+  .flame,
+  .lantern-sway,
+  .glow-pulse,
+  .koi-orbit,
+  .lotus-bob,
+  .leaf-fall,
+  .flutter,
+  .wing,
+  .light-shaft,
+  .bell-swing.ringing {
+    animation: none;
+  }
+  .gate-door {
+    transition: none;
   }
 }
