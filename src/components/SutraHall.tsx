@@ -151,7 +151,6 @@ export default function SutraHall({
 
       <div className="relative mx-auto max-w-3xl px-5 text-center">
         <span className="plaque">{t.title}</span>
-        <p className="mx-auto mt-8 max-w-xl text-pretty text-cream">{t.body}</p>
 
         <div className="paper mx-auto mt-24 max-w-xl text-center">
           <ol
