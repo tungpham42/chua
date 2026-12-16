@@ -1,29 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, isLocale, localeCookie, type Locale } from "@/i18n/config";
-
-/** The visitor's saved choice first, then the browser's language list. */
-function preferredLocale(req: NextRequest): Locale {
-  const saved = req.cookies.get(localeCookie)?.value;
-  if (isLocale(saved)) return saved;
-
-  const accepted = (req.headers.get("accept-language") ?? "")
-    .split(",")
-    .map((part) => {
-      const [tag, ...params] = part.trim().split(";");
-      const q = params.find((p) => p.trim().startsWith("q="));
-      return { lang: tag.split("-")[0].toLowerCase(), q: q ? Number(q.split("=")[1]) : 1 };
-    })
-    .sort((a, b) => b.q - a.q);
-
-  return accepted.map((a) => a.lang).find(isLocale) ?? defaultLocale;
-}
+import { defaultLocale, isLocale, localeCookie } from "@/i18n/config";
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (isLocale(pathname.split("/")[1])) return NextResponse.next();
 
+  // Vietnamese unless the visitor has picked another language with the switcher.
+  const saved = req.cookies.get(localeCookie)?.value;
   const url = req.nextUrl.clone();
-  url.pathname = `/${preferredLocale(req)}${pathname === "/" ? "" : pathname}`;
+  url.pathname = `/${isLocale(saved) ? saved : defaultLocale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }
 

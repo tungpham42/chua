@@ -48,6 +48,9 @@ body {
   .btn-ghost:hover {
     @apply bg-lantern text-night;
   }
+  .field {
+    @apply w-full rounded-full border border-jade/25 bg-moon/5 px-5 py-2 text-moon placeholder:text-mist/50;
+  }
 }
 
 .breath-orb {
@@ -55,6 +58,21 @@ body {
   background: radial-gradient(circle, rgb(244 199 129 / 0.3), rgb(159 208 189 / 0.22) 55%, rgb(159 208 189 / 0.04) 72%);
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+.incense-smoke {
+  fill: none;
+  stroke: var(--color-moon);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 26 14;
+  opacity: 0;
+  animation: smoke 4s linear infinite;
+}
+@keyframes smoke {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  25%, 75% { opacity: 0.55; }
+  100% { stroke-dashoffset: 80; opacity: 0; }
 }
 
 .bell-ring {
@@ -75,4 +93,5 @@ body {
   html { scroll-behavior: auto; }
   .breath-orb { transition: none; transform: scale(0.8) !important; }
   .bell-ring { display: none; }
+  .incense-smoke { animation: none; opacity: 0.4; }
 }

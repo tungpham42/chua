@@ -2,6 +2,7 @@ import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { ADMIN_EMAIL } from "./admin";
 
 const app = getApps()[0] ?? initializeApp({
   credential: cert({
@@ -17,4 +18,19 @@ export async function verifyRequest(req: Request) {
   const token = req.headers.get("authorization")?.replace("Bearer ", "");
   if (!token) return null;
   try { return await adminAuth.verifyIdToken(token); } catch { return null; }
+}
+
+/**
+ * The admin must be signed in with a password: a matching email alone is not enough.
+ * Revoked or disabled accounts are refused.
+ */
+export async function verifyAdmin(req: Request) {
+  const token = req.headers.get("authorization")?.replace("Bearer ", "");
+  if (!token) return null;
+  try {
+    const user = await adminAuth.verifyIdToken(token, true);
+    return user.email === ADMIN_EMAIL && user.firebase.sign_in_provider === "password" ? user : null;
+  } catch {
+    return null;
+  }
 }

@@ -1,0 +1,110 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { useAuth } from "./AuthProvider";
+import { ADMIN_EMAIL } from "@/lib/admin";
+import type { Deity } from "@/lib/deities";
+import { auth } from "@/lib/firebase";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+
+type Post = { id: string; text: string; author: string; createdAt: number; imageUrl?: string; deity?: Deity };
+type Posts = { reflections: Post[]; prayers: Post[] };
+type Props = { locale: Locale; t: Dictionary["admin"]; deityNames: Dictionary["pray"]["deities"]; visitor: string };
+
+export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
+  const { user, loading } = useAuth();
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [posts, setPosts] = useState<Posts | null>(null);
+  // Only decides what to show: the server checks the token on every request.
+  const isAdmin = user?.email === ADMIN_EMAIL;
+
+  const request = useCallback(async (init?: RequestInit) => {
+    const token = await auth.currentUser!.getIdToken();
+    const res = await fetch("/api/admin/posts", {
+      ...init,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }, []);
+
+  const load = useCallback(async () => {
+    try { setPosts(await request()); setError(""); }
+    catch (e) { setError((e as Error).message === "403" ? t.forbidden : t.loadError); }
+  }, [request, t]);
+
+  useEffect(() => {
+    if (isAdmin) load();
+    else setPosts(null);
+  }, [isAdmin, load]);
+
+  async function login(e: React.SyntheticEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
+      setPassword("");
+    } catch { setError(t.signInError); }
+    setBusy(false);
+  }
+
+  async function remove({ id, deity }: Post) {
+    if (!window.confirm(t.confirm)) return;
+    try {
+      await request({ method: "DELETE", body: JSON.stringify({ id, deity }) });
+      await load();
+    } catch { setError(t.removeError); }
+  }
+
+  if (loading) return <p className="mt-8 text-mist/70">{t.loading}</p>;
+
+  if (!isAdmin)
+    return (
+      <form onSubmit={login} className="mt-8 max-w-sm space-y-3">
+        <input type="email" value={ADMIN_EMAIL} readOnly autoComplete="username" aria-label="Email" className="field opacity-70" />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password"
+          aria-label={t.password} placeholder={t.password} className="field" />
+        <button disabled={busy} className="btn-primary disabled:opacity-60">{t.signIn}</button>
+        <p role="alert" className="min-h-6 text-sm text-lantern">{error}</p>
+      </form>
+    );
+
+  return (
+    <div className="mt-8">
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-sm text-jade">{ADMIN_EMAIL}</span>
+        <button type="button" onClick={() => signOut(auth)} className="btn-ghost">{t.signOut}</button>
+      </div>
+      <p role="alert" className="mt-3 min-h-6 text-sm text-lantern">{error}</p>
+      {!posts && !error && <p className="text-mist/70">{t.loading}</p>}
+      {posts && (["reflections", "prayers"] as const).map((kind) => (
+        <section key={kind} className="mt-8">
+          <h2 className="font-display text-2xl">{t[kind]} ({posts[kind].length})</h2>
+          {posts[kind].length === 0 && <p className="mt-3 text-mist/70">{t.empty}</p>}
+          <ul className="mt-4 space-y-4">
+            {posts[kind].map((p) => (
+              <li key={`${p.deity}-${p.id}`} className="rounded-3xl bg-moon/5 p-5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.imageUrl && <img src={p.imageUrl} alt="" className="mb-3 max-h-48 rounded-2xl" />}
+                <p lang="" className="break-words">{p.text}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-sm">
+                  <span className="text-jade">
+                    {[p.author === "A visitor" ? visitor : p.author, p.deity && deityNames[p.deity].name, new Date(p.createdAt).toLocaleString(locale)]
+                      .filter(Boolean).join(" · ")}
+                  </span>
+                  <button type="button" onClick={() => remove(p)} className="cursor-pointer rounded-full border border-lantern/60 px-4 py-1 text-lantern hover:bg-lantern hover:text-night">
+                    {t.remove}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

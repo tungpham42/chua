@@ -31,7 +31,7 @@ export default async function RootLayout({ children, params }: Props & { childre
   return (
     <html lang={lang}>
       <body>
-        <AuthProvider locale={lang}>{children}</AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

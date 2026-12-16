@@ -1,6 +1,14 @@
 # Bodhisara
 1. `cp .env.example .env.local` and fill in Firebase (web + Admin service account) and Cloudinary keys.
-2. Enable Google sign-in in Firebase Auth and create a Firestore database.
-3. `npm install && npm run dev`
+2. In Firebase Auth, enable the **Anonymous** and **Email/Password** sign-in providers, and create a Firestore database.
+3. In Firebase Auth → Users, add the admin account `hai@mommy.com` with a strong password. **Do this as soon as Email/Password is enabled:** until the account exists, anyone could register that address and become the admin.
+4. `npm install && npm run dev`
 
-The site is available in Vietnamese (`/vi`) and English (`/en`). Visitors are sent to their saved choice or browser language, with Vietnamese as the fallback. All interface text lives in `src/i18n/dictionaries.ts`.
+The browser never reads Firestore directly (everything goes through the API routes), so the Firestore security rules can deny all client access.
+
+## Features
+- **Prayer hall** (`#pray`): statues of Phật Thích Ca, Phật A Di Đà and Phật Bà, with incense, name recitation and public prayers.
+- **Comments and prayers** need no account: visitors are signed in anonymously when they first post.
+- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to delete comments and prayers.
+
+The site is in Vietnamese (`/vi`) by default, and in English (`/en`) for visitors who choose it with the language switcher. All interface text lives in `src/i18n/dictionaries.ts`.

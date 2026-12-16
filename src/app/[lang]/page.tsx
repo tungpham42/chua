@@ -3,6 +3,7 @@ import Bell from "@/components/Bell";
 import Breathing from "@/components/Breathing";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import PondScene from "@/components/PondScene";
+import PrayerHall from "@/components/PrayerHall";
 import Reflections from "@/components/Reflections";
 import { isLocale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
@@ -19,6 +20,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   if (!isLocale(lang)) notFound();
   const t = dictionaries[lang];
   const links = [
+    { id: "pray", title: t.pray.nav },
     { id: "breathe", title: t.breathe.title },
     { id: "practice", title: t.practice.title },
     { id: "gather", title: t.gather.title },
@@ -57,6 +59,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-sm text-moon/55">
           {t.hero.hint}
         </p>
+      </section>
+
+      <section id="pray" className="section">
+        <h2 className="heading">{t.pray.title}</h2>
+        <p className="lede">{t.pray.body}</p>
+        <PrayerHall t={t.pray} />
       </section>
 
       <section id="breathe" className="section">
