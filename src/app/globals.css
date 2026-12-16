@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@theme {
+  --color-dusk: #1b2238;
+  --color-night: #121728;
+  --color-jade: #8fb8a8;
+  --color-mist: #cfdcd6;
+  --color-lantern: #e8b866;
+  --color-moon: #f3f1ea;
+  --font-display: var(--font-shippori), serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+html {
+  background: var(--color-night);
+  color: var(--color-moon);
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.75;
+}
+:focus-visible {
+  outline: 2px solid var(--color-lantern);
+  outline-offset: 3px;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+.lantern {
+  animation: breathe 6s ease-in-out infinite;
+}
+.mist {
+  animation: drift 28s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .mist {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
