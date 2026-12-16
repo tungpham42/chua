@@ -15,7 +15,11 @@ const sittings = [
   { key: "evening", x: 66, y: 30 },
 ] as const;
 
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionaries[lang];
@@ -35,9 +39,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <header className="relative z-10 flex items-center justify-between gap-4 px-6 py-5 md:px-12">
           <span className="font-display text-2xl">Bodhisara</span>
           <div className="flex items-center gap-8">
-            <nav aria-label={t.nav.label} className="hidden gap-7 text-sm md:flex">
+            <nav
+              aria-label={t.nav.label}
+              className="hidden gap-7 text-sm md:flex"
+            >
               {links.map((l) => (
-                <a key={l.id} href={`#${l.id}`} className="text-moon/80 transition-colors hover:text-lantern">
+                <a
+                  key={l.id}
+                  href={`#${l.id}`}
+                  className="text-moon/80 transition-colors hover:text-lantern"
+                >
                   {l.title}
                 </a>
               ))}
@@ -50,13 +61,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <h1 className="font-display text-[clamp(2rem,10vw,2.5rem)] font-light leading-[1.15] text-balance md:text-6xl lg:text-7xl">
             {t.hero.title}
           </h1>
-          <p className="mx-auto mt-5 max-w-md text-moon/85 md:mx-0">{t.hero.body}</p>
+          <p className="mx-auto mt-5 max-w-md text-moon/85 md:mx-0">
+            {t.hero.body}
+          </p>
           <a href="#breathe" className="btn-primary pointer-events-auto mt-7">
             {t.hero.cta}
           </a>
         </div>
 
-        <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-sm text-moon/55">
+        <p
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-sm text-moon/55"
+        >
           {t.hero.hint}
         </p>
       </section>
@@ -80,12 +96,34 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {sittings.map((s) => (
             <li key={s.key} className="flex flex-col items-center gap-3">
               <svg viewBox="0 0 80 46" aria-hidden className="w-24 md:w-32">
-                <path d="M8 40 Q40 -18 72 40" fill="none" stroke="var(--color-jade)" strokeOpacity=".35" strokeDasharray="1 4" strokeLinecap="round" />
-                <circle cx={s.x} cy={s.y} r="11" fill="var(--color-lantern)" opacity=".18" />
+                <path
+                  d="M8 40 Q40 -18 72 40"
+                  fill="none"
+                  stroke="var(--color-jade)"
+                  strokeOpacity=".35"
+                  strokeDasharray="1 4"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={s.x}
+                  cy={s.y}
+                  r="11"
+                  fill="var(--color-lantern)"
+                  opacity=".18"
+                />
                 <circle cx={s.x} cy={s.y} r="5" fill="var(--color-lantern)" />
-                <line x1="2" x2="78" y1="41" y2="41" stroke="var(--color-jade)" strokeOpacity=".5" />
+                <line
+                  x1="2"
+                  x2="78"
+                  y1="41"
+                  y2="41"
+                  stroke="var(--color-jade)"
+                  strokeOpacity=".5"
+                />
               </svg>
-              <span className="font-display text-lg md:text-xl">{t.practice[s.key]}</span>
+              <span className="font-display text-lg md:text-xl">
+                {t.practice[s.key]}
+              </span>
             </li>
           ))}
         </ul>

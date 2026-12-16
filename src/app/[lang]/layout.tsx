@@ -21,11 +21,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(lang)) return {};
   return {
     ...dictionaries[lang].meta,
-    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
+    alternates: {
+      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
+    },
   };
 }
 
-export default async function RootLayout({ children, params }: Props & { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+  params,
+}: Props & { children: React.ReactNode }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (

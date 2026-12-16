@@ -40,7 +40,8 @@ body {
     @apply inline-block cursor-pointer rounded-full bg-lantern px-7 py-3 font-semibold text-night transition-shadow;
   }
   .btn-primary:hover {
-    box-shadow: 0 0 32px color-mix(in srgb, var(--color-lantern) 55%, transparent);
+    box-shadow: 0 0 32px
+      color-mix(in srgb, var(--color-lantern) 55%, transparent);
   }
   .btn-ghost {
     @apply inline-block cursor-pointer rounded-full border border-lantern/60 px-7 py-3 text-lantern transition-colors;
@@ -55,7 +56,12 @@ body {
 
 .breath-orb {
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(244 199 129 / 0.3), rgb(159 208 189 / 0.22) 55%, rgb(159 208 189 / 0.04) 72%);
+  background: radial-gradient(
+    circle,
+    rgb(244 199 129 / 0.3),
+    rgb(159 208 189 / 0.22) 55%,
+    rgb(159 208 189 / 0.04) 72%
+  );
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
 }
@@ -70,9 +76,18 @@ body {
   animation: smoke 4s linear infinite;
 }
 @keyframes smoke {
-  0% { stroke-dashoffset: 0; opacity: 0; }
-  25%, 75% { opacity: 0.55; }
-  100% { stroke-dashoffset: 80; opacity: 0; }
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    stroke-dashoffset: 80;
+    opacity: 0;
+  }
 }
 
 .bell-ring {
@@ -85,13 +100,29 @@ body {
   pointer-events: none;
 }
 @keyframes bell {
-  from { opacity: 0.6; transform: scale(0.6); }
-  to { opacity: 0; transform: scale(2.2); }
+  from {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .breath-orb { transition: none; transform: scale(0.8) !important; }
-  .bell-ring { display: none; }
-  .incense-smoke { animation: none; opacity: 0.4; }
+  html {
+    scroll-behavior: auto;
+  }
+  .breath-orb {
+    transition: none;
+    transform: scale(0.8) !important;
+  }
+  .bell-ring {
+    display: none;
+  }
+  .incense-smoke {
+    animation: none;
+    opacity: 0.4;
+  }
 }

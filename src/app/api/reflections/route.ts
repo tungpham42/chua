@@ -18,7 +18,9 @@ export async function POST(req: Request) {
   // Only pictures from this site's own Cloudinary account.
   const safeImage =
     typeof imageUrl === "string" &&
-    imageUrl.startsWith(`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/`)
+    imageUrl.startsWith(
+      `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/`,
+    )
       ? imageUrl
       : null;
   await reflections().add({ ...post, imageUrl: safeImage });
