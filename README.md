@@ -4,7 +4,7 @@
 3. In Firebase Auth → Users, add the admin account `hai@mommy.com` with a strong password. **Do this as soon as Email/Password is enabled:** until the account exists, anyone could register that address and become the admin.
 4. `npm install && npm run dev`
 
-The browser never reads Firestore directly (everything goes through the API routes), so the Firestore security rules can deny all client access.
+The browser never reads Firestore directly (everything goes through the API routes), so `firestore.rules` denies all client access. Deploy it with `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`, or paste it into Firestore → Rules in the Firebase console.
 
 ## Features
 - **Prayer hall** (`#pray`): statues of Phật Thích Ca, Phật A Di Đà and Phật Bà, with incense, name recitation and public prayers.
