@@ -1,66 +1,97 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "./AuthProvider";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Reflection = {
-  id: string;
-  text: string;
-  author: string;
-  imageUrl?: string;
-};
+type Reflection = { id: string; text: string; author: string; imageUrl?: string };
+type Status = "" | "sharing" | "shared" | "shareError";
 
-export default function Reflections({
-  locale,
-  t,
-}: {
-  locale: Locale;
-  t: Dictionary["reflect"];
-}) {
+export default function Reflections({ locale, t }: { locale: Locale; t: Dictionary["reflect"] }) {
+  const { getVisitorToken } = useAuth();
   const [items, setItems] = useState<Reflection[]>([]);
   const [list, setList] = useState<"loading" | "ready" | "error">("loading");
+  const [text, setText] = useState("");
+  const [name, setName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<Status>("");
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch("/api/reflections");
-        if (!res.ok) throw new Error();
-        setItems(await res.json());
-        setList("ready");
-      } catch {
-        setList("error");
-      }
-    })();
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/reflections");
+      if (!res.ok) throw new Error();
+      setItems(await res.json());
+      setList("ready");
+    } catch { setList("error"); }
   }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function uploadImage(token: string): Promise<string | undefined> {
+    if (!file) return;
+    const signed = await fetch("/api/upload-signature", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    if (!signed.ok) throw new Error();
+    const sig = await signed.json();
+    const body = new FormData();
+    body.append("file", file);
+    body.append("api_key", sig.apiKey);
+    body.append("timestamp", String(sig.timestamp));
+    body.append("signature", sig.signature);
+    body.append("folder", sig.folder);
+    const up = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, { method: "POST", body });
+    if (!up.ok) throw new Error();
+    return (await up.json()).secure_url;
+  }
+
+  async function submit(e: React.SyntheticEvent) {
+    e.preventDefault();
+    if (!text.trim() || status === "sharing") return;
+    setStatus("sharing");
+    try {
+      const token = await getVisitorToken();
+      const imageUrl = await uploadImage(token);
+      const res = await fetch("/api/reflections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text, imageUrl, name }),
+      });
+      if (!res.ok) throw new Error();
+      setText(""); setFile(null); setStatus("shared"); load();
+      if (fileInput.current) fileInput.current.value = "";
+    } catch { setStatus("shareError"); }
+  }
 
   return (
     <div className="mx-auto max-w-2xl">
-      <ul className="space-y-6">
-        {list !== "ready" && (
-          <li className="text-mist/70">
-            {list === "loading" ? t.loading : t.loadError}
-          </li>
-        )}
-        {list === "ready" && items.length === 0 && (
-          <li className="text-mist/70">{t.empty}</li>
-        )}
+      <form onSubmit={submit} className="space-y-3 text-left">
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label={t.name}
+          placeholder={t.name} className="field" />
+        <label htmlFor="reflection" className="sr-only">{t.label}</label>
+        <textarea id="reflection" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={3}
+          placeholder={t.placeholder} className="font-display w-full rounded-3xl border border-jade/25 bg-moon/5 p-5 text-lg placeholder:text-mist/50" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* A custom label, so the button text follows the page language, not the browser's. */}
+          <label className="max-w-full cursor-pointer truncate rounded-full border border-moon/20 px-4 py-2 text-sm text-mist hover:border-jade focus-within:outline-2 focus-within:outline-lantern">
+            <input ref={fileInput} type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="sr-only" />
+            {file ? file.name : t.addPhoto}
+          </label>
+          <button disabled={status === "sharing"} className="btn-primary disabled:opacity-60">
+            {status === "sharing" ? t.sharing : t.share}
+          </button>
+        </div>
+        <p className="text-sm text-mist/70">{t.anonymous}</p>
+      </form>
+      <p role="status" className="mt-3 min-h-6 text-sm text-jade">{status && t[status]}</p>
+      <ul className="mt-8 space-y-6">
+        {list !== "ready" && <li className="text-mist/70">{list === "loading" ? t.loading : t.loadError}</li>}
+        {list === "ready" && items.length === 0 && <li className="text-mist/70">{t.empty}</li>}
         {items.map((r) => (
           <li key={r.id} className="rounded-3xl bg-moon/5 p-6 text-left">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {r.imageUrl && (
-              <img
-                src={r.imageUrl}
-                alt=""
-                className="mb-4 max-h-72 w-full rounded-2xl object-cover"
-              />
-            )}
-            <p lang="" className="font-display text-xl break-words">
-              {r.text}
-            </p>
+            {r.imageUrl && <img src={r.imageUrl} alt="" className="mb-4 max-h-72 w-full rounded-2xl object-cover" />}
+            <p lang="" className="font-display text-xl break-words">{r.text}</p>
             {/* "A visitor" is the placeholder the API stores for accounts without a name. */}
-            <p className="mt-2 text-sm text-jade">
-              {r.author === "A visitor" ? t.visitor : r.author}
-            </p>
+            <p className="mt-2 text-sm text-jade">{r.author === "A visitor" ? t.visitor : r.author}</p>
           </li>
         ))}
       </ul>

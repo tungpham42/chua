@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useAuth } from "./AuthProvider";
 import BuddhaStatue from "./BuddhaStatue";
 import Incense from "./Incense";
 import { ringBell } from "@/lib/bell";
@@ -7,6 +8,7 @@ import { deities, type Deity } from "@/lib/deities";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type Prayer = { id: string; text: string; author: string };
+type Status = "" | "sending" | "sent" | "sendError";
 
 const BURN_MS = 60_000;
 
@@ -105,7 +107,7 @@ export default function PrayerHall({ t }: { t: Dictionary["pray"] }) {
           )}
         </div>
 
-        {/* Keyed by statue, so one altar's list never shows under another. */}
+        {/* Keyed by statue, so a half-written prayer and its list never carry over to another altar. */}
         <Prayers key={deity} deity={deity} t={t} />
       </div>
     </div>
@@ -113,8 +115,13 @@ export default function PrayerHall({ t }: { t: Dictionary["pray"] }) {
 }
 
 function Prayers({ deity, t }: { deity: Deity; t: Dictionary["pray"] }) {
+  const { getVisitorToken } = useAuth();
   const [items, setItems] = useState<Prayer[]>([]);
   const [list, setList] = useState<"loading" | "ready" | "error">("loading");
+  const [text, setText] = useState("");
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState<Status>("");
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let stale = false;
@@ -134,11 +141,67 @@ function Prayers({ deity, t }: { deity: Deity; t: Dictionary["pray"] }) {
     return () => {
       stale = true;
     };
-  }, [deity]);
+  }, [deity, version]);
+
+  async function submit(e: React.SyntheticEvent) {
+    e.preventDefault();
+    if (!text.trim() || status === "sending") return;
+    setStatus("sending");
+    try {
+      const token = await getVisitorToken();
+      const res = await fetch("/api/prayers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ deity, text, name }),
+      });
+      if (!res.ok) throw new Error();
+      ringBell(261);
+      setText("");
+      setStatus("sent");
+      setVersion((v) => v + 1);
+    } catch {
+      setStatus("sendError");
+    }
+  }
 
   return (
     <div className="mt-12 text-left">
-      <ul className="space-y-4">
+      <form onSubmit={submit} className="space-y-3">
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={40}
+          aria-label={t.name}
+          placeholder={t.name}
+          className="field"
+        />
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={500}
+          rows={3}
+          required
+          aria-label={t.label}
+          placeholder={t.placeholder}
+          className="font-display w-full rounded-3xl border border-jade/25 bg-moon/5 p-5 text-lg placeholder:text-mist/50"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-mist/70">{t.public}</p>
+          <button
+            disabled={status === "sending"}
+            className="btn-primary disabled:opacity-60"
+          >
+            {status === "sending" ? t.sending : t.send}
+          </button>
+        </div>
+      </form>
+      <p role="status" className="mt-3 min-h-6 text-sm text-jade">
+        {status && status !== "sending" && t[status]}
+      </p>
+      <ul className="mt-4 space-y-4">
         {list !== "ready" && (
           <li className="text-mist/70">
             {list === "loading" ? t.loading : t.loadError}
