@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const { title, description } = dictionaries[lang].meta;
-  const image = { url: "/1200x130.jpg", width: 1200, height: 630, alt: title };
+  const image = { url: "/1200x630.jpg", width: 1200, height: 630, alt: title };
   return {
     metadataBase: new URL(siteUrl),
     title,
