@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import SamplePicker from "./SamplePicker";
-import { postText } from "@/lib/samples";
+import { postText, type Sample } from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type Reflection = {
   id: string;
   text?: string;
-  sampleId?: string;
+  texts?: Sample;
   author: string;
   imageUrl?: string;
 };
@@ -73,7 +73,7 @@ export default function Reflections({
               />
             )}
             <p className="font-display text-xl break-words">
-              {postText(r, "reflections", locale)}
+              {postText(r, locale)}
             </p>
             {/* "A visitor" is the placeholder the API stores for accounts without a name. */}
             <p className="mt-2 text-sm text-jade">

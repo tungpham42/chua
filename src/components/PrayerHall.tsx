@@ -5,14 +5,14 @@ import Incense from "./Incense";
 import SamplePicker from "./SamplePicker";
 import { ringBell } from "@/lib/bell";
 import { deities, type Deity } from "@/lib/deities";
-import { postText } from "@/lib/samples";
+import { postText, type Sample } from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type Prayer = {
   id: string;
   text?: string;
-  sampleId?: string;
+  texts?: Sample;
   author: string;
 };
 
@@ -188,7 +188,7 @@ function Prayers({
         {items.map((p) => (
           <li key={p.id} className="rounded-3xl bg-moon/5 p-5">
             <p className="font-display text-lg break-words">
-              {postText(p, "prayers", locale)}
+              {postText(p, locale)}
             </p>
             <p className="mt-1 text-sm text-jade">
               {p.author === "A visitor" ? t.visitor : p.author}

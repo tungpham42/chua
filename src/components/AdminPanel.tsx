@@ -2,23 +2,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { useAuth } from "./AuthProvider";
+import SampleManager, { type AdminSample } from "./SampleManager";
 import { ADMIN_EMAIL } from "@/lib/admin";
 import type { Deity } from "@/lib/deities";
 import { auth } from "@/lib/firebase";
-import { postText, sampleKinds, samples } from "@/lib/samples";
+import { postText, sampleKinds, type Sample, type SampleKind } from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type Post = {
   id: string;
   text?: string;
-  sampleId?: string;
+  texts?: Sample;
   author: string;
   createdAt: number;
   imageUrl?: string;
   deity?: Deity;
 };
-type Posts = { reflections: Post[]; prayers: Post[]; hidden: string[] };
+type Posts = {
+  reflections: Post[];
+  prayers: Post[];
+  samples: AdminSample[];
+  hidden: string[];
+};
 type Props = {
   locale: Locale;
   t: Dictionary["admin"];
@@ -108,6 +114,36 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
     }
   }
 
+  async function add(
+    kind: SampleKind,
+    texts: Partial<Record<Locale, string>>,
+  ) {
+    try {
+      await request(
+        { method: "POST", body: JSON.stringify({ kind, texts }) },
+        "samples",
+      );
+      await load();
+      return true;
+    } catch {
+      setError(t.saveError);
+      return false;
+    }
+  }
+
+  async function removeSample(id: string) {
+    if (!window.confirm(t.confirmSample)) return;
+    try {
+      await request(
+        { method: "DELETE", body: JSON.stringify({ id }) },
+        "samples",
+      );
+      await load();
+    } catch {
+      setError(t.saveError);
+    }
+  }
+
   if (loading) return <p className="mt-8 text-mist/70">{t.loading}</p>;
 
   if (!isAdmin)
@@ -161,23 +197,17 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
           <h2 className="font-display text-2xl">{t.samples}</h2>
           <p className="mt-1 text-sm text-mist/70">{t.samplesHint}</p>
           {sampleKinds.map((kind) => (
-            <fieldset key={kind} className="mt-5 space-y-2">
-              <legend className="mb-2 text-jade">{t[kind]}</legend>
-              {samples[kind].map((s) => (
-                <label
-                  key={s.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-3xl bg-moon/5 px-5 py-3"
-                >
-                  <input
-                    type="checkbox"
-                    checked={!posts.hidden.includes(s.id)}
-                    onChange={(e) => offer(s.id, e.target.checked)}
-                    className="mt-1.5 accent-lantern"
-                  />
-                  {s[locale]}
-                </label>
-              ))}
-            </fieldset>
+            <SampleManager
+              key={kind}
+              kind={kind}
+              locale={locale}
+              t={t}
+              items={posts.samples.filter((s) => s.kind === kind)}
+              hidden={posts.hidden}
+              onOffer={offer}
+              onAdd={add}
+              onRemove={removeSample}
+            />
           ))}
         </section>
       )}
@@ -204,7 +234,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
                       className="mb-3 max-h-48 rounded-2xl"
                     />
                   )}
-                  <p className="break-words">{postText(p, kind, locale)}</p>
+                  <p className="break-words">{postText(p, locale)}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-sm">
                     <span className="text-jade">
                       {[

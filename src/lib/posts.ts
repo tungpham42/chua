@@ -2,7 +2,8 @@ import "server-only";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { db } from "./firebase-admin";
 import type { Deity } from "./deities";
-import { findSample, type SampleKind } from "./samples";
+import { locales, type Locale } from "@/i18n/config";
+import { sampleKinds, samples, type Sample, type SampleKind } from "./samples";
 
 export const reflections = () => db.collection("reflections");
 // One subcollection per statue, so listing newest-first needs no composite index.
@@ -10,6 +11,59 @@ export const prayers = (deity: Deity) =>
   db.collection("altars").doc(deity).collection("prayers");
 
 const sampleSettings = () => db.collection("settings").doc("samples");
+
+// Samples added by the admin.
+const customSamples = () => db.collection("samples");
+
+export type StoredSample = Sample & {
+  kind: SampleKind;
+  custom: boolean;
+  deleted: boolean;
+};
+
+/** Built-in and added samples, including deleted ones, which old posts still point to. */
+export async function allSamples(): Promise<StoredSample[]> {
+  const builtIn = sampleKinds.flatMap((kind) =>
+    samples[kind].map((s) => ({ ...s, kind, custom: false, deleted: false })),
+  );
+  const snap = await customSamples().orderBy("createdAt").get();
+  const added = snap.docs.map((d) => {
+    const data = d.data();
+    const texts = Object.fromEntries(
+      locales.map((l) => [l, data[l] as string]),
+    ) as Record<Locale, string>;
+    return {
+      ...texts,
+      id: d.id,
+      kind: data.kind as SampleKind,
+      custom: true,
+      deleted: Boolean(data.deleted),
+    };
+  });
+  return [...builtIn, ...added];
+}
+
+export async function addSample(
+  kind: SampleKind,
+  texts: Record<Locale, string>,
+) {
+  await customSamples().add({ ...texts, kind, createdAt: Date.now() });
+}
+
+/** Marks an added sample as deleted. It is kept so that old posts still have their text. */
+export async function removeSample(id: string) {
+  await customSamples().doc(id).update({ deleted: true });
+}
+
+/** What visitors may choose from. */
+export async function offeredSamples(): Promise<Record<SampleKind, Sample[]>> {
+  const [all, hidden] = await Promise.all([allSamples(), hiddenSamples()]);
+  const offered = all.filter((s) => !s.deleted && !hidden.includes(s.id));
+  return {
+    prayers: offered.filter((s) => s.kind === "prayers"),
+    reflections: offered.filter((s) => s.kind === "reflections"),
+  };
+}
 
 /** Ids of the samples the admin has switched off. Everything else is offered. */
 export async function hiddenSamples(): Promise<string[]> {
@@ -33,8 +87,8 @@ export async function addPost(
   user: DecodedIdToken,
   sampleId: unknown,
 ) {
-  const sample = findSample(kind, sampleId);
-  if (!sample || (await hiddenSamples()).includes(sample.id)) return false;
+  const sample = (await offeredSamples())[kind].find((s) => s.id === sampleId);
+  if (!sample) return false;
   await collection.doc(`${user.uid}_${sample.id}`).set({
     sampleId: sample.id,
     uid: user.uid,
@@ -49,13 +103,17 @@ export async function latest(
   collection: FirebaseFirestore.CollectionReference,
   limit: number,
 ) {
-  const snap = await collection.orderBy("createdAt", "desc").limit(limit).get();
+  const [snap, all] = await Promise.all([
+    collection.orderBy("createdAt", "desc").limit(limit).get(),
+    allSamples(),
+  ]);
   return snap.docs.map((d) => {
     const { text, sampleId, author, imageUrl, createdAt } = d.data();
     return {
       id: d.id,
       text: text as string | undefined,
       sampleId: sampleId as string | undefined,
+      texts: all.find((s) => s.id === sampleId) as Sample | undefined,
       author: author as string,
       imageUrl: (imageUrl ?? undefined) as string | undefined,
       createdAt: createdAt as number,

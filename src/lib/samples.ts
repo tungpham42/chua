@@ -3,9 +3,11 @@ import type { Locale } from "@/i18n/config";
 export const sampleKinds = ["prayers", "reflections"] as const;
 export type SampleKind = (typeof sampleKinds)[number];
 
-type Sample = { id: string } & Record<Locale, string>;
+export type Sample = { id: string } & Record<Locale, string>;
+export const maxSampleLength = 200;
 
-// Visitors can only post these. A post stores the id, so each reader sees it in their own language.
+// The built-in sentences. The admin can add more, which are stored in Firestore.
+// Visitors can only post a sample. A post stores the id, so each reader sees it in their own language.
 // Never reuse or rename an id: existing posts point to it.
 export const samples: Record<SampleKind, Sample[]> = {
   prayers: [
@@ -74,15 +76,10 @@ export const samples: Record<SampleKind, Sample[]> = {
   ],
 };
 
-export function findSample(kind: SampleKind, id: unknown) {
-  return samples[kind].find((s) => s.id === id);
-}
-
 /** A sample post in the reader's language; posts written before samples keep their own words. */
 export function postText(
-  post: { text?: string; sampleId?: string },
-  kind: SampleKind,
+  post: { text?: string; texts?: Sample },
   locale: Locale,
 ) {
-  return findSample(kind, post.sampleId)?.[locale] ?? post.text ?? "";
+  return post.texts?.[locale] ?? post.text ?? "";
 }

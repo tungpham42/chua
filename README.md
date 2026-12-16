@@ -8,7 +8,7 @@ The browser never reads Firestore directly (everything goes through the API rout
 
 ## Features
 - **Prayer hall** (`#pray`): statues of Phật Thích Ca, Phật A Di Đà and Phật Bà, with incense, name recitation and public prayers.
-- **Comments and prayers** are chosen from sample sentences (`src/lib/samples.ts`), so visitors cannot write their own. Each reader sees them in their own language. No account is needed: visitors are signed in anonymously when they first post.
-- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to choose which samples are offered and to delete comments and prayers.
+- **Comments and prayers** are chosen from sample sentences, so visitors cannot write their own. Each reader sees them in their own language. No account is needed: visitors are signed in anonymously when they first post.
+- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to add sample sentences (in every site language), choose which ones are offered, and delete added samples, comments and prayers. Built-in samples (`src/lib/samples.ts`) can only be switched off.
 
 The site is in Vietnamese (`/vi`) by default, and in English (`/en`) for visitors who choose it with the language switcher. All interface text lives in `src/i18n/dictionaries.ts`.

@@ -2,15 +2,22 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { deities, isDeity } from "@/lib/deities";
 import { verifyAdmin } from "@/lib/firebase-admin";
-import { hiddenSamples, latest, prayers, reflections } from "@/lib/posts";
+import {
+  allSamples,
+  hiddenSamples,
+  latest,
+  prayers,
+  reflections,
+} from "@/lib/posts";
 
 const forbidden = () =>
   NextResponse.json({ error: "Admins only." }, { status: 403 });
 
 export async function GET(req: Request) {
   if (!(await verifyAdmin(req))) return forbidden();
-  const [hidden, comments, ...altars] = await Promise.all([
+  const [hidden, samples, comments, ...altars] = await Promise.all([
     hiddenSamples(),
+    allSamples(),
     latest(reflections(), 100),
     ...deities.map(async (deity) =>
       (await latest(prayers(deity), 100)).map((p) => ({ ...p, deity })),
@@ -18,6 +25,7 @@ export async function GET(req: Request) {
   ]);
   return NextResponse.json({
     hidden,
+    samples: samples.filter((s) => !s.deleted),
     reflections: comments,
     prayers: altars.flat().sort((a, b) => b.createdAt - a.createdAt),
   });

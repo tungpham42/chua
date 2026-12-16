@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
-import { samples, type SampleKind } from "@/lib/samples";
+import { samples, type Sample, type SampleKind } from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
 
 type Labels = {
@@ -27,20 +27,19 @@ export default function SamplePicker({
   send: (sampleId: string, token: string) => Promise<void>;
 }) {
   const { getVisitorToken } = useAuth();
-  const [hidden, setHidden] = useState<string[] | null>(null);
+  const [offered, setOffered] = useState<Sample[] | null>(null);
   const [chosen, setChosen] = useState("");
   const [status, setStatus] = useState<Status>("");
 
   useEffect(() => {
     fetch("/api/samples")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((data) => setHidden(data.hidden))
-      // If the list cannot be read, show everything: the server still refuses hidden samples.
-      .catch(() => setHidden([]));
-  }, []);
+      .then((data) => setOffered(data[kind]))
+      // If the list cannot be read, show the built-in ones: the server still refuses hidden samples.
+      .catch(() => setOffered(samples[kind]));
+  }, [kind]);
 
-  if (!hidden) return null;
-  const offered = samples[kind].filter((s) => !hidden.includes(s.id));
+  if (!offered) return null;
   if (!offered.length)
     return <p className="text-center text-mist/70">{t.none}</p>;
 

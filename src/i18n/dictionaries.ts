@@ -110,6 +110,9 @@ const en = {
     samples: "Offered sentences",
     samplesHint: "Visitors can only post the sentences ticked here.",
     saveError: "Could not save the change.",
+    addPrayer: "Add prayer",
+    addReflection: "Add reflection",
+    confirmSample: "Delete this sentence? Posts already using it will keep it.",
   },
 };
 
@@ -225,6 +228,9 @@ const vi: Dictionary = {
     samples: "Câu mẫu",
     samplesHint: "Khách chỉ có thể gửi những câu được đánh dấu ở đây.",
     saveError: "Chưa lưu được thay đổi.",
+    addPrayer: "Thêm lời nguyện",
+    addReflection: "Thêm lời chiêm nghiệm",
+    confirmSample: "Xóa câu này? Những bài đã gửi vẫn giữ nguyên câu đó.",
   },
 };
 
