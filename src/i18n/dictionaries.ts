@@ -3,7 +3,8 @@ import type { Locale } from "./config";
 const en = {
   meta: {
     title: "Bodhisara — a quiet place to breathe",
-    description: "Bodhisara is a calm space for stillness, reflection and shared practice.",
+    description:
+      "Bodhisara is a calm space for stillness, reflection and shared practice.",
   },
   nav: { label: "Sections", language: "Language" },
   hero: {
@@ -50,7 +51,8 @@ const en = {
     send: "Share reflection",
     sending: "Sharing…",
     sent: "Shared.",
-    sendError: "Could not share your reflection. Check your connection and try again.",
+    sendError:
+      "Could not share your reflection. Check your connection and try again.",
     none: "There is nothing to choose right now.",
     name: "Your name (optional)",
     namePlaceholder: "Leave blank to stay anonymous",
@@ -68,12 +70,14 @@ const en = {
       },
       "a-di-da": {
         name: "Amitabha Buddha",
-        about: "Buddha of infinite light, who welcomes beings to the Pure Land.",
+        about:
+          "Buddha of infinite light, who welcomes beings to the Pure Land.",
         chant: "Nam Mô A Di Đà Phật",
       },
       "quan-am": {
-        name: "Guanyin (Phật Bà)",
-        about: "The Bodhisattva of compassion, who hears the cries of the world.",
+        name: "Guanyin",
+        about:
+          "The Bodhisattva of compassion, who hears the cries of the world.",
         chant: "Nam Mô Đại Bi Quán Thế Âm Bồ Tát",
       },
     },
@@ -85,7 +89,8 @@ const en = {
     send: "Offer this prayer",
     sending: "Offering…",
     sent: "Your prayer has been offered.",
-    sendError: "Could not send your prayer. Check your connection and try again.",
+    sendError:
+      "Could not send your prayer. Check your connection and try again.",
     loading: "Loading prayers…",
     loadError: "Could not load prayers. Refresh the page to try again.",
     empty: "No prayers at this altar yet.",
@@ -125,7 +130,8 @@ export type Dictionary = typeof en;
 const vi: Dictionary = {
   meta: {
     title: "Bodhisara — chốn lặng để thở",
-    description: "Bodhisara là không gian an yên để tĩnh lặng, chiêm nghiệm và cùng nhau thực tập.",
+    description:
+      "Bodhisara là không gian an yên để tĩnh lặng, chiêm nghiệm và cùng nhau thực tập.",
   },
   nav: { label: "Các phần", language: "Ngôn ngữ" },
   hero: {
@@ -190,12 +196,14 @@ const vi: Dictionary = {
       },
       "a-di-da": {
         name: "Phật A Di Đà",
-        about: "Đức Phật ánh sáng vô lượng, tiếp dẫn chúng sinh về cõi Tịnh độ.",
+        about:
+          "Đức Phật ánh sáng vô lượng, tiếp dẫn chúng sinh về cõi Tịnh độ.",
         chant: "Nam Mô A Di Đà Phật",
       },
       "quan-am": {
         name: "Phật Bà",
-        about: "Bồ Tát Quán Thế Âm đại từ đại bi, lắng nghe tiếng kêu cứu của thế gian.",
+        about:
+          "Bồ Tát Quán Thế Âm đại từ đại bi, lắng nghe tiếng kêu cứu của thế gian.",
         chant: "Nam Mô Đại Bi Quán Thế Âm Bồ Tát",
       },
     },
@@ -207,7 +215,8 @@ const vi: Dictionary = {
     send: "Dâng lời nguyện",
     sending: "Đang gửi…",
     sent: "Lời nguyện của bạn đã được dâng lên.",
-    sendError: "Chưa gửi được lời nguyện. Hãy kiểm tra kết nối mạng rồi thử lại.",
+    sendError:
+      "Chưa gửi được lời nguyện. Hãy kiểm tra kết nối mạng rồi thử lại.",
     loading: "Đang tải những lời nguyện…",
     loadError: "Chưa tải được những lời nguyện. Hãy tải lại trang.",
     empty: "Ban thờ này chưa có lời nguyện nào.",

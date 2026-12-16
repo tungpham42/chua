@@ -12,6 +12,14 @@ import "../globals.css";
 
 type Props = { params: Promise<{ lang: string }> };
 
+// Social crawlers need absolute image URLs, so set this to the public address.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+const ogLocales = { vi: "vi_VN", en: "en_US" } as const;
+
 export const dynamicParams = false;
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 export const viewport: Viewport = { themeColor: "#101d3a" };
@@ -19,8 +27,27 @@ export const viewport: Viewport = { themeColor: "#101d3a" };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
+  const { title, description } = dictionaries[lang].meta;
+  const image = { url: "/1200x130.jpg", width: 1200, height: 630, alt: title };
   return {
-    ...dictionaries[lang].meta,
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "Bodhisara",
+      url: `/${lang}`,
+      locale: ogLocales[lang],
+      title,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
     alternates: {
       languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
     },
