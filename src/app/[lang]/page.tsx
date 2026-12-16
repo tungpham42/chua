@@ -80,7 +80,7 @@ export default async function Home({
       <section id="pray" className="section">
         <h2 className="heading">{t.pray.title}</h2>
         <p className="lede">{t.pray.body}</p>
-        <PrayerHall t={t.pray} />
+        <PrayerHall locale={lang} t={t.pray} />
       </section>
 
       <section id="breathe" className="section">

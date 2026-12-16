@@ -1,5 +1,5 @@
 # Bodhisara
-1. `cp .env.example .env.local` and fill in Firebase (web + Admin service account) and Cloudinary keys.
+1. `cp .env.example .env.local` and fill in Firebase (web + Admin service account) keys. Cloudinary keys are only needed to delete photos from older comments.
 2. In Firebase Auth, enable the **Anonymous** and **Email/Password** sign-in providers, and create a Firestore database.
 3. In Firebase Auth → Users, add the admin account `hai@mommy.com` with a strong password. **Do this as soon as Email/Password is enabled:** until the account exists, anyone could register that address and become the admin.
 4. `npm install && npm run dev`
@@ -8,7 +8,7 @@ The browser never reads Firestore directly (everything goes through the API rout
 
 ## Features
 - **Prayer hall** (`#pray`): statues of Phật Thích Ca, Phật A Di Đà and Phật Bà, with incense, name recitation and public prayers.
-- **Comments and prayers** need no account: visitors are signed in anonymously when they first post.
-- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to delete comments and prayers.
+- **Comments and prayers** are chosen from sample sentences (`src/lib/samples.ts`), so visitors cannot write their own. Each reader sees them in their own language. No account is needed: visitors are signed in anonymously when they first post.
+- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to choose which samples are offered and to delete comments and prayers.
 
 The site is in Vietnamese (`/vi`) by default, and in English (`/en`) for visitors who choose it with the language switcher. All interface text lives in `src/i18n/dictionaries.ts`.

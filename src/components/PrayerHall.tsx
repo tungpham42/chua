@@ -1,18 +1,30 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useAuth } from "./AuthProvider";
 import BuddhaStatue from "./BuddhaStatue";
 import Incense from "./Incense";
+import SamplePicker from "./SamplePicker";
 import { ringBell } from "@/lib/bell";
 import { deities, type Deity } from "@/lib/deities";
+import { postText } from "@/lib/samples";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Prayer = { id: string; text: string; author: string };
-type Status = "" | "sending" | "sent" | "sendError";
+type Prayer = {
+  id: string;
+  text?: string;
+  sampleId?: string;
+  author: string;
+};
 
 const BURN_MS = 60_000;
 
-export default function PrayerHall({ t }: { t: Dictionary["pray"] }) {
+export default function PrayerHall({
+  locale,
+  t,
+}: {
+  locale: Locale;
+  t: Dictionary["pray"];
+}) {
   const [deity, setDeity] = useState<Deity>("thich-ca");
   const [lit, setLit] = useState<Partial<Record<Deity, number>>>({});
   const [counts, setCounts] = useState<Partial<Record<Deity, number>>>({});
@@ -107,20 +119,24 @@ export default function PrayerHall({ t }: { t: Dictionary["pray"] }) {
           )}
         </div>
 
-        {/* Keyed by statue, so a half-written prayer and its list never carry over to another altar. */}
-        <Prayers key={deity} deity={deity} t={t} />
+        {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
+        <Prayers key={deity} deity={deity} locale={locale} t={t} />
       </div>
     </div>
   );
 }
 
-function Prayers({ deity, t }: { deity: Deity; t: Dictionary["pray"] }) {
-  const { getVisitorToken } = useAuth();
+function Prayers({
+  deity,
+  locale,
+  t,
+}: {
+  deity: Deity;
+  locale: Locale;
+  t: Dictionary["pray"];
+}) {
   const [items, setItems] = useState<Prayer[]>([]);
   const [list, setList] = useState<"loading" | "ready" | "error">("loading");
-  const [text, setText] = useState("");
-  const [name, setName] = useState("");
-  const [status, setStatus] = useState<Status>("");
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -143,64 +159,23 @@ function Prayers({ deity, t }: { deity: Deity; t: Dictionary["pray"] }) {
     };
   }, [deity, version]);
 
-  async function submit(e: React.SyntheticEvent) {
-    e.preventDefault();
-    if (!text.trim() || status === "sending") return;
-    setStatus("sending");
-    try {
-      const token = await getVisitorToken();
-      const res = await fetch("/api/prayers", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ deity, text, name }),
-      });
-      if (!res.ok) throw new Error();
-      ringBell(261);
-      setText("");
-      setStatus("sent");
-      setVersion((v) => v + 1);
-    } catch {
-      setStatus("sendError");
-    }
+  async function send(sampleId: string, token: string) {
+    const res = await fetch("/api/prayers", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ deity, sampleId }),
+    });
+    if (!res.ok) throw new Error();
+    ringBell(261);
+    setVersion((v) => v + 1);
   }
 
   return (
     <div className="mt-12 text-left">
-      <form onSubmit={submit} className="space-y-3">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={40}
-          aria-label={t.name}
-          placeholder={t.name}
-          className="field"
-        />
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={500}
-          rows={3}
-          required
-          aria-label={t.label}
-          placeholder={t.placeholder}
-          className="font-display w-full rounded-3xl border border-jade/25 bg-moon/5 p-5 text-lg placeholder:text-mist/50"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-mist/70">{t.public}</p>
-          <button
-            disabled={status === "sending"}
-            className="btn-primary disabled:opacity-60"
-          >
-            {status === "sending" ? t.sending : t.send}
-          </button>
-        </div>
-      </form>
-      <p role="status" className="mt-3 min-h-6 text-sm text-jade">
-        {status && status !== "sending" && t[status]}
-      </p>
+      <SamplePicker kind="prayers" locale={locale} t={t} send={send} />
       <ul className="mt-4 space-y-4">
         {list !== "ready" && (
           <li className="text-mist/70">
@@ -212,8 +187,8 @@ function Prayers({ deity, t }: { deity: Deity; t: Dictionary["pray"] }) {
         )}
         {items.map((p) => (
           <li key={p.id} className="rounded-3xl bg-moon/5 p-5">
-            <p lang="" className="font-display text-lg break-words">
-              {p.text}
+            <p className="font-display text-lg break-words">
+              {postText(p, "prayers", locale)}
             </p>
             <p className="mt-1 text-sm text-jade">
               {p.author === "A visitor" ? t.visitor : p.author}
