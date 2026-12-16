@@ -1,56 +1,78 @@
 @import "tailwindcss";
+
 @theme {
-  --color-dusk: #1b2238;
-  --color-night: #121728;
-  --color-jade: #8fb8a8;
-  --color-mist: #cfdcd6;
-  --color-lantern: #e8b866;
-  --color-moon: #f3f1ea;
-  --font-display: var(--font-shippori), serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --color-night: #101d3a;
+  --color-water: #0b282f;
+  --color-jade: #9fd0bd;
+  --color-mist: #cbded9;
+  --color-lantern: #f4c781;
+  --color-moon: #f8f2e8;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 }
+
 html {
-  background: var(--color-night);
+  background: var(--color-water);
   color: var(--color-moon);
   scroll-behavior: smooth;
 }
 body {
   font-family: var(--font-sans);
+  font-weight: 300;
   line-height: 1.75;
 }
 :focus-visible {
   outline: 2px solid var(--color-lantern);
   outline-offset: 3px;
 }
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.55;
+
+@layer components {
+  .section {
+    @apply mx-auto max-w-4xl px-6 py-24 text-center md:py-32;
   }
-  50% {
-    opacity: 1;
+  .heading {
+    @apply font-display text-4xl font-light text-balance md:text-5xl;
+  }
+  .lede {
+    @apply mx-auto mt-5 max-w-md text-pretty text-mist;
+  }
+  .btn-primary {
+    @apply inline-block cursor-pointer rounded-full bg-lantern px-7 py-3 font-semibold text-night transition-shadow;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 32px color-mix(in srgb, var(--color-lantern) 55%, transparent);
+  }
+  .btn-ghost {
+    @apply inline-block cursor-pointer rounded-full border border-lantern/60 px-7 py-3 text-lantern transition-colors;
+  }
+  .btn-ghost:hover {
+    @apply bg-lantern text-night;
   }
 }
-@keyframes drift {
-  from {
-    transform: translateX(-6%);
-  }
-  to {
-    transform: translateX(6%);
-  }
+
+.breath-orb {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(244 199 129 / 0.3), rgb(159 208 189 / 0.22) 55%, rgb(159 208 189 / 0.04) 72%);
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
 }
-.lantern {
-  animation: breathe 6s ease-in-out infinite;
+
+.bell-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--color-lantern);
+  opacity: 0;
+  animation: bell 4s ease-out;
+  pointer-events: none;
 }
-.mist {
-  animation: drift 28s ease-in-out infinite alternate;
+@keyframes bell {
+  from { opacity: 0.6; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(2.2); }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .lantern,
-  .mist {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
+  .breath-orb { transition: none; transform: scale(0.8) !important; }
+  .bell-ring { display: none; }
 }

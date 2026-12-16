@@ -1,0 +1,123 @@
+import type { Locale } from "./config";
+
+const en = {
+  meta: {
+    title: "Bodhisara — a quiet place to breathe",
+    description: "Bodhisara is a calm space for stillness, reflection and shared practice.",
+  },
+  nav: { label: "Sections", language: "Language" },
+  hero: {
+    title: "Rest your mind. The lanterns are lit.",
+    body: "Bodhisara is a quiet place to breathe, sit and reflect, at your own pace.",
+    cta: "Begin with a breath",
+    hint: "Touch the water",
+    scene: "A five-tiered pagoda against the moon, reflected in a lotus pond",
+  },
+  breathe: {
+    title: "Breathe",
+    body: "Three slow breaths. In through the nose, out through the mouth. Nothing else is asked of you here.",
+    start: "Start breathing",
+    stop: "Stop",
+    ready: "When you're ready",
+    in: "Breathe in",
+    hold: "Hold",
+    out: "Breathe out",
+    done: "Stay as long as you like",
+    count: "Breath {n} of {total}",
+  },
+  practice: {
+    title: "Practice",
+    body: "Short guided sittings for the morning, the lunch break and the end of the day, each under ten minutes.",
+    morning: "Morning",
+    midday: "Lunch break",
+    evening: "End of day",
+  },
+  gather: {
+    title: "Gather",
+    body: "Join an evening sit, a tea gathering or a walking meditation with others who value a slower pace.",
+    bell: "Ring the bell",
+    bellHint: "Listen until the sound is gone.",
+  },
+  reflect: {
+    nav: "Reflect",
+    title: "Leave a reflection",
+    body: "A sentence is enough. Add a photo if you like.",
+    signIn: "Sign in with Google to share",
+    signOut: "Sign out",
+    label: "Your reflection",
+    placeholder: "What is quiet in you today?",
+    addPhoto: "Add a photo",
+    share: "Share reflection",
+    sharing: "Sharing…",
+    shared: "Shared.",
+    shareError: "Could not share your reflection. Check your connection and try again.",
+    signInError: "Could not sign in. Please try again.",
+    loading: "Gathering reflections…",
+    loadError: "Could not load reflections. Refresh the page to try again.",
+    empty: "No reflections yet. Be the first to leave one.",
+    visitor: "A visitor",
+  },
+};
+
+export type Dictionary = typeof en;
+
+const vi: Dictionary = {
+  meta: {
+    title: "Bodhisara — chốn lặng để thở",
+    description: "Bodhisara là không gian an yên để tĩnh lặng, chiêm nghiệm và cùng nhau thực tập.",
+  },
+  nav: { label: "Các phần", language: "Ngôn ngữ" },
+  hero: {
+    title: "Để tâm nghỉ ngơi. Đèn đã thắp rồi.",
+    body: "Bodhisara là chốn lặng để bạn thở, ngồi yên và chiêm nghiệm, theo nhịp của riêng mình.",
+    cta: "Bắt đầu bằng một hơi thở",
+    hint: "Chạm vào mặt nước",
+    scene: "Ngọn tháp năm tầng dưới trăng, soi bóng xuống hồ sen",
+  },
+  breathe: {
+    title: "Thở",
+    body: "Ba hơi thở thật chậm. Hít vào bằng mũi, thở ra bằng miệng. Ở đây, bạn không cần làm gì thêm.",
+    start: "Bắt đầu thở",
+    stop: "Dừng lại",
+    ready: "Khi bạn sẵn sàng",
+    in: "Hít vào",
+    hold: "Giữ hơi",
+    out: "Thở ra",
+    done: "Cứ ngồi yên bao lâu tùy thích",
+    count: "Hơi thở {n} / {total}",
+  },
+  practice: {
+    title: "Thực tập",
+    body: "Những thời ngồi ngắn có hướng dẫn cho buổi sáng, giờ nghỉ trưa và cuối ngày, mỗi thời chưa đến mười phút.",
+    morning: "Buổi sáng",
+    midday: "Nghỉ trưa",
+    evening: "Cuối ngày",
+  },
+  gather: {
+    title: "Sum họp",
+    body: "Cùng ngồi thiền buổi tối, thưởng trà hay đi thiền hành với những người yêu nhịp sống chậm.",
+    bell: "Thỉnh chuông",
+    bellHint: "Lắng nghe cho đến khi tiếng chuông tan hẳn.",
+  },
+  reflect: {
+    nav: "Chiêm nghiệm",
+    title: "Gửi lại đôi lời",
+    body: "Một câu là đủ. Bạn có thể kèm một tấm ảnh.",
+    signIn: "Đăng nhập bằng Google để chia sẻ",
+    signOut: "Đăng xuất",
+    label: "Lời chia sẻ của bạn",
+    placeholder: "Hôm nay, điều gì trong bạn đang lắng yên?",
+    addPhoto: "Thêm ảnh",
+    share: "Chia sẻ",
+    sharing: "Đang chia sẻ…",
+    shared: "Đã chia sẻ.",
+    shareError: "Chưa chia sẻ được. Hãy kiểm tra kết nối mạng rồi thử lại.",
+    signInError: "Chưa đăng nhập được. Vui lòng thử lại.",
+    loading: "Đang tải những lời chia sẻ…",
+    loadError: "Chưa tải được những lời chia sẻ. Hãy tải lại trang.",
+    empty: "Chưa có lời chia sẻ nào. Bạn hãy là người đầu tiên.",
+    visitor: "Khách ghé thăm",
+  },
+};
+
+export const dictionaries: Record<Locale, Dictionary> = { vi, en };

@@ -7,11 +7,12 @@ type Ctx = { user: User | null; loading: boolean; signIn: () => Promise<void>; l
 const AuthCtx = createContext<Ctx>({ user: null, loading: true, signIn: async () => {}, logOut: async () => {} });
 export const useAuth = () => useContext(AuthCtx);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children, locale }: { children: React.ReactNode; locale: string }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => onAuthStateChanged(auth, (u) => { setUser(u); setLoading(false); }), []);
-  const signIn = async () => { await signInWithPopup(auth, googleProvider); };
+  // Show Google's sign-in window in the page language.
+  const signIn = async () => { auth.languageCode = locale; await signInWithPopup(auth, googleProvider); };
   const logOut = () => signOut(auth);
   return <AuthCtx.Provider value={{ user, loading, signIn, logOut }}>{children}</AuthCtx.Provider>;
 }

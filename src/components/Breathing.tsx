@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Dictionary } from "@/i18n/dictionaries";
+
+const TOTAL = 3;
+const phases = [
+  { key: "in", seconds: 4, scale: 1 },
+  { key: "hold", seconds: 2, scale: 1 },
+  { key: "out", seconds: 6, scale: 0.55 },
+] as const;
+
+export default function Breathing({ t }: { t: Dictionary["breathe"] }) {
+  // Step counts phases from the start: -1 is idle, TOTAL * phases.length is finished.
+  const [step, setStep] = useState(-1);
+  const end = TOTAL * phases.length;
+  const running = step >= 0 && step < end;
+  const phase = running ? phases[step % phases.length] : null;
+
+  useEffect(() => {
+    if (!phase) return;
+    const id = setTimeout(() => setStep((s) => s + 1), phase.seconds * 1000);
+    return () => clearTimeout(id);
+  }, [step, phase]);
+
+  const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
+  const size = { transform: `scale(${phase?.scale ?? 0.55})`, transitionDuration: `${phase?.seconds ?? 2}s` };
+
+  return (
+    <div className="mt-10 flex flex-col items-center">
+      <div className="relative grid size-72 place-items-center md:size-80">
+        <div aria-hidden className="absolute inset-0 rounded-full border border-jade/20" />
+        <div aria-hidden className="breath-orb absolute inset-0" style={size} />
+        <p aria-live="polite" className="font-display relative max-w-[10rem] text-2xl leading-snug">
+          {word}
+        </p>
+      </div>
+      <p className="mt-4 h-7 text-sm text-jade">
+        {running && t.count.replace("{n}", String(Math.floor(step / phases.length) + 1)).replace("{total}", String(TOTAL))}
+      </p>
+      <button type="button" onClick={() => setStep(running ? -1 : 0)} className="btn-ghost mt-2">
+        {running ? t.stop : t.start}
+      </button>
+    </div>
+  );
+}
