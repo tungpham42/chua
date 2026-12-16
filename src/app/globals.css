@@ -27,6 +27,7 @@ body {
   font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.75;
+  touch-action: manipulation;
   background:
     radial-gradient(1200px 600px at 50% 0%, #fffaf0, transparent 70%),
     var(--color-ivory);

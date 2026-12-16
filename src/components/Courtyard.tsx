@@ -172,7 +172,7 @@ export default function Courtyard({
         <p className="lede mt-8">{t.body}</p>
       </div>
 
-      <div className="relative mx-auto max-w-6xl [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
+      <div className="relative mx-auto max-w-6xl [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)] max-md:bg-[linear-gradient(transparent_50%,#6f9c63_50%)] max-md:pb-32">
         <svg
           ref={svg}
           viewBox="0 0 1200 640"
@@ -438,6 +438,7 @@ export default function Courtyard({
             ry={POND.ry}
             fill="transparent"
             style={{ cursor: "pointer" }}
+            data-no-walk
             onPointerDown={drop}
           />
 
@@ -543,7 +544,7 @@ export default function Courtyard({
 
         <TieuStage
           label={t.novices}
-          className="absolute inset-x-0 bottom-0 h-[58%]"
+          className="absolute inset-x-0 bottom-0 h-52 md:h-[58%]"
           camera={{ y: 2.5, z: 11.5, look: 1.1 }}
           tieus={tieus}
           bow={bows}

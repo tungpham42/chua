@@ -5,6 +5,7 @@ import type * as ThreeNS from "three";
 // Cartoon 3D novice monks (chú tiểu). Each one stands for a guest of the temple.
 // Built from primitives with toon shading and an ink outline, so there are no model files to download.
 // three.js is imported on demand, and only once the stage scrolls into view.
+// The visitor's own novice walks to wherever the stage is clicked or tapped.
 
 type T = typeof ThreeNS;
 
@@ -24,6 +25,9 @@ export type TieuSpec = {
 };
 
 type Live = { breath: number | null; pulse: number; bow: number; lit: boolean };
+
+/** A place on the floor: nx is its horizontal place on screen (-1 to 1), so it survives a resize. */
+type Spot = { nx: number; z: number };
 
 type Props = {
   tieus: TieuSpec[];
@@ -46,6 +50,10 @@ const ROBES = ["#a2723f", "#8f6038", "#9b6b3f"];
 const SASHES = ["#4f7d4a", "#d9a441", "#fbf5e6", "#c8664a"];
 const INK = 0x3a2212;
 const UP = { x: 0, y: 1, z: 0 };
+/** How fast the visitor's novice walks, in scene units per second. */
+const WALK_SPEED = 2.2;
+/** Clicks on these keep their own meaning and never move the novice. */
+const NO_WALK = "a, button, input, select, textarea, label, summary, [role=button], [data-no-walk]";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -97,7 +105,7 @@ type Tieu = {
   label: HTMLElement | null;
   baseX: number;
   bowNow: () => void;
-  update: (t: number, dt: number, live: Live, look: { x: number; y: number } | null, ndcX: number) => void;
+  update: (t: number, dt: number, live: Live, look: { x: number; y: number } | null, ndcX: number, walking?: boolean) => void;
 };
 
 function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): Tieu {
@@ -322,7 +330,7 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
   }
   let pendingBow = false;
 
-  function update(t: number, dt: number, lv: Live, look: { x: number; y: number } | null, ndcX: number) {
+  function update(t: number, dt: number, lv: Live, look: { x: number; y: number } | null, ndcX: number, walking: boolean) {
     if (pendingBow) {
       bowStart = t;
       pendingBow = false;
@@ -347,7 +355,7 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
     for (const e of eyes) e.scale.y = eyeY;
 
     // bowing: a slow "xá" every so often for greeters and pray-ers, and whenever the visitor acts
-    if ((pose === "greet" || pose === "pray") && t > 3 + idx * 2.3 && (t + idx * 2.3) % 9 < 0.05) bowStart = t;
+    if (!walking && (pose === "greet" || pose === "pray") && t > 3 + idx * 2.3 && (t + idx * 2.3) % 9 < 0.05) bowStart = t;
     const bp = clamp((t - bowStart) / 1.8, 0, 1);
     const bowAng = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.55 : 0;
     pivot.rotation.x = bowAng;
@@ -355,7 +363,7 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
     // head follows the pointer
     let yaw = 0;
     let pitch = 0;
-    if (look && pose !== "sit") {
+    if (look && pose !== "sit" && !walking) {
       yaw = clamp(look.x - ndcX, -1, 1) * 0.55;
       pitch = clamp(-(look.y - 0.1), -1, 1) * 0.2;
     }
@@ -374,6 +382,26 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
 
     pivot.position.y = HIP + lift;
     mouth.scale.y = 1;
+    const step = t * (walking ? 9 : 4) + phase;
+    /** One walking step: a little bob, and the feet taking turns. */
+    const walk = () => {
+      pivot.position.y += Math.abs(Math.sin(step)) * 0.05;
+      feet.forEach((f, i) => {
+        const s = i ? -1 : 1;
+        f.position.z = 0.1 + Math.sin(step) * 0.2 * s;
+        f.position.y = 0.05 + Math.max(0, Math.cos(step) * s) * 0.09;
+      });
+    };
+    const swingArms = () => {
+      handTo[0].set(-0.34, 0.58, 0.1 + Math.sin(step) * 0.2);
+      handTo[1].set(0.34, 0.58, 0.1 - Math.sin(step) * 0.2);
+    };
+    // feet go back under the robe once a walker stops
+    if (!seated && !walking)
+      feet.forEach((f) => {
+        f.position.y = 0.05;
+        f.position.z = 0.22;
+      });
     const joined = (lift2 = 0) => {
       handTo[0].set(-0.05, 0.64 + lift2, 0.3);
       handTo[1].set(0.05, 0.64 + lift2, 0.3);
@@ -381,7 +409,8 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
 
     switch (pose) {
       case "greet": {
-        joined(breath * 0.01);
+        if (walking) swingArms();
+        else joined(breath * 0.01);
         break;
       }
       case "pray": {
@@ -396,15 +425,8 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
         heading += (target - heading) * Math.min(1, dt * 3);
         root.rotation.y = heading;
         root.position.x = rootX + Math.sin(w) * 0.9;
-        const step = t * 4 + phase;
-        pivot.position.y += Math.abs(Math.sin(step)) * 0.05;
-        handTo[0].set(-0.34, 0.58, 0.1 + Math.sin(step) * 0.2);
-        handTo[1].set(0.34, 0.58, 0.1 - Math.sin(step) * 0.2);
-        feet.forEach((f, i) => {
-          const s = i ? -1 : 1;
-          f.position.z = 0.1 + Math.sin(step) * 0.2 * s;
-          f.position.y = 0.05 + Math.max(0, Math.cos(step) * s) * 0.09;
-        });
+        walk();
+        swingArms();
         break;
       }
       case "sweep": {
@@ -438,6 +460,7 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
         break;
       }
     }
+    if (walking) walk();
     aim(0);
     aim(1);
     if (ring) (ring.material as ThreeNS.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 2.4);
@@ -450,9 +473,9 @@ function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): T
     label: null,
     baseX,
     bowNow,
-    update: (t, dt, lv, look, ndcX) => {
+    update: (t, dt, lv, look, ndcX, walking = false) => {
       rootX = pose === "stroll" ? api.root.userData.baseWorldX ?? 0 : rootX;
-      update(t, dt, lv, look, ndcX);
+      update(t, dt, lv, look, ndcX, walking);
     },
   };
   handTo[1].set(0.2, 0.66, 0.62);
@@ -466,6 +489,9 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
     live.current = { breath, pulse, bow, lit };
   });
   const key = JSON.stringify([tieus, camera]);
+  // Where the visitor has walked to. Kept outside the scene, which is rebuilt when names arrive.
+  const spot = useRef<Spot | null>(null);
+  const goal = useRef<Spot | null>(null);
 
   useEffect(() => {
     const el = host.current;
@@ -474,13 +500,16 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
     let dispose: (() => void) | undefined;
     let cancelled = false;
     let visible = false;
+    let loading = false;
     let start: (() => void) | undefined;
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
         if (visible) {
-          if (!dispose) init();
+          if (!dispose) {
+            if (!loading) init();
+          }
           else start?.();
         }
       },
@@ -489,6 +518,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
     io.observe(el);
 
     async function init() {
+      loading = true;
       const THREE = await import("three");
       if (cancelled || !el) return;
       const specs: TieuSpec[] = JSON.parse(key)[0];
@@ -528,12 +558,36 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         return tieu;
       });
 
+      // The visitor's novice. A seated one stands up to walk, so it has a second, standing figure.
+      const you = crowd.find((c) => c.spec.you);
+      let walker: Tieu | null = null;
+      if (you?.spec.pose === "sit") {
+        walker = build(THREE, { ...you.spec, pose: "greet", name: undefined }, crowd.indexOf(you), sh, live.current);
+        walker.root.visible = false;
+        scene.add(walker.root);
+      }
+      const marker = new THREE.Mesh(
+        new THREE.RingGeometry(0.2, 0.28, 32),
+        new THREE.MeshBasicMaterial({ color: "#fbf5e6", transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+      );
+      marker.rotation.x = -Math.PI / 2;
+      marker.visible = false;
+      scene.add(marker);
+
       const ray = new THREE.Raycaster();
       const v = new THREE.Vector3();
       let w = 1;
       let h = 1;
       let halfW = 3;
       let look: { x: number; y: number } | null = null;
+      const forward = camera.getWorldDirection(new THREE.Vector3());
+      const tanHalf = Math.tan((fov * Math.PI) / 360);
+      /** How far the floor at z is from the camera, along its line of sight. */
+      const depthAt = (z: number) => -camera.position.y * forward.y + (z - camera.position.z) * forward.z;
+      const worldX = (s: Spot) => s.nx * depthAt(s.z) * tanHalf * camera.aspect;
+      // how far back and how near the visitor may walk
+      const zMin = -1.5;
+      let zMax = 0;
 
       function layout() {
         w = el!.clientWidth || 1;
@@ -541,27 +595,96 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        halfW = Math.tan((fov * Math.PI) / 360) * (cam.z ?? 7.5) * camera.aspect;
+        halfW = tanHalf * (cam.z ?? 7.5) * camera.aspect;
         for (const t of crowd) {
           const x = clamp(t.baseX * halfW * 0.8, -4.2, 4.2);
           t.root.position.x = x;
           t.root.userData.baseWorldX = x;
         }
+        // nearest the visitor can come while the name tag under the feet still fits
+        camera.updateMatrixWorld();
+        for (zMax = 3; zMax > (you?.spec.z ?? 0); zMax -= 0.05) {
+          v.set(0, -0.05, zMax + 0.3).project(camera);
+          if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
+        }
       }
       layout();
 
+      /** Take the next steps towards the goal. Returns whether the visitor is still on the way. */
+      function move(dt: number) {
+        const to = goal.current;
+        if (!you || !to) return false;
+        const from = spot.current ?? { nx: you.root.position.x / (depthAt(you.root.position.z) * tanHalf * camera.aspect), z: you.root.position.z };
+        const x = worldX(from);
+        const dx = worldX(to) - x;
+        const dz = to.z - from.z;
+        const dist = Math.hypot(dx, dz);
+        const stride = WALK_SPEED * dt;
+        if (reduced.matches || dist <= stride) {
+          spot.current = to;
+          goal.current = null;
+          return false;
+        }
+        const z = from.z + (dz / dist) * stride;
+        spot.current = { nx: (x + (dx / dist) * stride) / (depthAt(z) * tanHalf * camera.aspect), z };
+        return true;
+      }
+
+      /** Name tags stay inside the stage. Where two would collide, one is lifted above the other. */
+      function placeLabels() {
+        const placed: { x: number; y: number; half: number }[] = [];
+        // the visitor's tag first, so it is never the one that gets lifted
+        for (const c of you ? [you, ...crowd.filter((o) => o !== you)] : crowd) {
+          if (!c.label) continue;
+          const at = c.root.position;
+          v.set(at.x, -0.05, at.z + 0.3).project(camera);
+          const half = c.label.offsetWidth / 2;
+          const tall = c.label.offsetHeight;
+          const x = clamp((v.x * 0.5 + 0.5) * w, half + 2, w - half - 2);
+          let y = Math.min((-v.y * 0.5 + 0.5) * h, h - tall - 5);
+          for (let i = 0; i < placed.length; i++) {
+            const p = placed[i];
+            if (Math.abs(p.x - x) < p.half + half + 2 && Math.abs(p.y - y) < tall + 1) {
+              y = p.y - tall - 2;
+              i = -1;
+            }
+          }
+          placed.push({ x, y, half });
+          c.label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 4px)`;
+        }
+      }
+
+      let heading = 0;
       function frame(t: number, dt: number) {
+        const walking = move(dt);
+        // face the way you walk, then turn back to the viewer
+        const want = walking ? Math.atan2(worldX(goal.current!) - worldX(spot.current!), goal.current!.z - spot.current!.z) : 0;
+        heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * Math.min(1, dt * 10);
+        marker.visible = walking;
+        if (walking) {
+          marker.position.set(worldX(goal.current!), 0.03, goal.current!.z);
+          marker.scale.setScalar(1 + 0.15 * Math.sin(t * 8));
+        }
         for (const c of crowd) {
           c.root.position.y = 0;
           const wx = c.root.userData.baseWorldX as number;
           if (c.spec.pose !== "stroll") c.root.position.x = wx;
-          v.set(c.root.position.x, 0, c.root.position.z).project(camera);
-          c.update(t, dt, live.current, look, v.x);
-          if (c.label) {
-            v.set(c.root.position.x, -0.05, c.root.position.z + 0.3).project(camera);
-            c.label.style.transform = `translate(${((v.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * h).toFixed(1)}px) translate(-50%, 4px)`;
+          let body = c;
+          if (c === you) {
+            const at = spot.current;
+            if (at) c.root.position.set(worldX(at), 0, at.z);
+            if (walker) {
+              walker.root.position.copy(c.root.position);
+              walker.root.visible = walking;
+              c.root.visible = !walking;
+              if (walking) body = walker;
+            }
+            body.root.rotation.y = heading;
           }
+          v.set(body.root.position.x, 0, body.root.position.z).project(camera);
+          body.update(t, dt, live.current, look, v.x, c === you && walking);
         }
+        placeLabels();
         renderer.render(scene, camera);
       }
 
@@ -591,25 +714,59 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         const r = el!.getBoundingClientRect();
         return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1), inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom };
       }
+      /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */
+      function tap(e: PointerEvent) {
+        const p = toNdc(e);
+        const target = e.target as Element;
+        // only this hall's own scenery counts, not controls or anything floating over it
+        if (!p.inside || target.closest(NO_WALK) || !el!.closest("section")?.contains(target)) return;
+        ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
+        const bodies = walker ? [...crowd, walker] : crowd;
+        const shown = bodies.filter((c) => c.root.visible);
+        const hit = ray.intersectObjects(shown.map((c) => c.hit), false)[0];
+        if (hit) {
+          shown.find((c) => c.hit === hit.object)?.bowNow();
+        } else if (you) {
+          const { origin, direction } = ray.ray;
+          // above the horizon there is no floor, so walk to the back
+          const floor = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
+          const z = clamp(floor, zMin, zMax);
+          const edge = Math.max(0.5, 1 - 0.7 / (depthAt(z) * tanHalf * camera.aspect));
+          goal.current = { nx: clamp(p.x, -edge, edge), z };
+        }
+        if (reduced.matches) frame(2, 0.016);
+      }
+      // A touch that turns into a scroll is not a tap.
+      let press: { id: number; x: number; y: number; scroll: number; at: number } | null = null;
       const onMove = (e: PointerEvent) => {
         const p = toNdc(e);
         look = { x: p.x, y: p.y };
       };
       const onDown = (e: PointerEvent) => {
-        const p = toNdc(e);
-        if (!p.inside) return;
-        ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
-        const hit = ray.intersectObjects(crowd.map((c) => c.hit), false)[0];
-        if (hit) crowd.find((c) => c.hit === hit.object)?.bowNow();
+        press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, scroll: window.scrollY, at: e.timeStamp } : null;
+      };
+      const onUp = (e: PointerEvent) => {
+        const from = press;
+        press = null;
+        if (!from || from.id !== e.pointerId) return;
+        const still = Math.hypot(e.clientX - from.x, e.clientY - from.y) <= 10 && Math.abs(window.scrollY - from.scroll) <= 2;
+        if (still && e.timeStamp - from.at < 600) tap(e);
+      };
+      const onCancel = () => {
+        press = null;
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
 
       dispose = () => {
         cancelAnimationFrame(raf);
         ro.disconnect();
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
         scene.traverse((o) => {
           const m = o as ThreeNS.Mesh;
           m.geometry?.dispose();

@@ -309,7 +309,7 @@ export default function Gate({
 
         <TieuStage
           label={t.scene}
-          className="absolute inset-x-0 -bottom-10 h-[52%]"
+          className="absolute inset-x-0 bottom-0 h-[56%]"
           camera={{ y: 1.6, z: 7.5, look: 1.0 }}
           tieus={[
             { pose: "greet", x: -0.78, z: 0.4 },
