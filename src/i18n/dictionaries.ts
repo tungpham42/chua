@@ -14,7 +14,8 @@ const en = {
     cta: "Step inside",
     enter: "Walk into the courtyard",
     hint: "Tap the ground to walk, tap a novice to bow",
-    scene: "A one-tier temple gate with a curved tiled roof and two wooden doors, framed by bodhi trees",
+    scene:
+      "A one-tier temple gate with a curved tiled roof and two wooden doors, framed by bodhi trees",
   },
   courtyard: {
     nav: "Courtyard",
@@ -24,7 +25,8 @@ const en = {
     bell: "Ring the bell",
     bellHint: "Listen until the sound is gone.",
     you: "You",
-    scene: "The temple courtyard with a lotus pond, garden, stone path and bell tower",
+    scene:
+      "The temple courtyard with a lotus pond, garden, stone path and bell tower",
     novices: "Novice monks standing for the guests of the temple",
   },
   hall: {
@@ -37,17 +39,19 @@ const en = {
       "thich-ca": {
         name: "Shakyamuni Buddha",
         about: "The historical Buddha, teacher of the path to awakening.",
-        chant: "Nam Mô Bổn Sư Thích Ca Mâu Ni Phật",
+        chant: "Namo Fundamental Teacher Shakyamuni Buddha",
       },
       "a-di-da": {
         name: "Amitabha Buddha",
-        about: "Buddha of infinite light, who welcomes beings to the Pure Land.",
-        chant: "Nam Mô A Di Đà Phật",
+        about:
+          "Buddha of infinite light, who welcomes beings to the Pure Land.",
+        chant: "Namo Amitabha Buddha",
       },
       "quan-am": {
         name: "Guanyin",
-        about: "The Bodhisattva of compassion, who hears the cries of the world.",
-        chant: "Nam Mô Đại Bi Quán Thế Âm Bồ Tát",
+        about:
+          "The Bodhisattva of compassion, who hears the cries of the world.",
+        chant: "Namo Mahakarunika Avalokiteshvara Bodhisattva",
       },
     },
     chant: "Recite",
@@ -76,7 +80,8 @@ const en = {
       "One slow step is already a prayer.",
       "Nam Mô A Di Đà Phật.",
     ],
-    scene: "A sutra hall with a bookshelf, lattice window and a novice chanting beside a wooden fish",
+    scene:
+      "A sutra hall with a bookshelf, lattice window and a novice chanting beside a wooden fish",
   },
   reflect: {
     nav: "Guestbook",
@@ -90,7 +95,8 @@ const en = {
     send: "Leave in the guestbook",
     sending: "Writing…",
     sent: "Written.",
-    sendError: "Could not write in the guestbook. Check your connection and try again.",
+    sendError:
+      "Could not write in the guestbook. Check your connection and try again.",
     none: "There is nothing to choose right now.",
     name: "Your name (optional)",
     namePlaceholder: "Leave blank to stay anonymous",
@@ -99,7 +105,8 @@ const en = {
     nav: "Meditation hall",
     title: "The meditation hall",
     body: "Sit down on a cushion. Three slow breaths. The novice beside you breathes along.",
-    scene: "A meditation hall with rows of cushions and a novice sitting in meditation",
+    scene:
+      "A meditation hall with rows of cushions and a novice sitting in meditation",
     start: "Start breathing",
     stop: "Stop",
     ready: "When you're ready",
@@ -109,7 +116,8 @@ const en = {
     done: "Stay as long as you like",
     count: "Breath {n} of {total}",
     schedule: "Daily rhythm",
-    scheduleBody: "Short sittings for the morning, the lunch break and the end of the day, each under ten minutes.",
+    scheduleBody:
+      "Short sittings for the morning, the lunch break and the end of the day, each under ten minutes.",
     morning: "Morning",
     midday: "Lunch break",
     evening: "End of day",
@@ -122,7 +130,8 @@ const en = {
     choose: "Choose where to pray",
     incense: "Light incense",
     burning: "The incense is burning",
-    scene: "A remembrance altar with candles, an incense burner and a praying novice",
+    scene:
+      "A remembrance altar with candles, an incense burner and a praying novice",
     loading: "Loading…",
     loadError: "Could not load. Refresh the page to try again.",
     empty: "Nothing here yet.",
@@ -178,7 +187,8 @@ const vi: Dictionary = {
     cta: "Bước vào chùa",
     enter: "Vào sân chùa",
     hint: "Chạm xuống đất để đi, chạm chú tiểu để chào",
-    scene: "Cổng chùa một tầng mái cong lợp ngói, hai cánh cửa gỗ, hai bên là cây bồ đề",
+    scene:
+      "Cổng chùa một tầng mái cong lợp ngói, hai cánh cửa gỗ, hai bên là cây bồ đề",
   },
   courtyard: {
     nav: "Sân chùa",
@@ -242,7 +252,8 @@ const vi: Dictionary = {
       "Một bước chân chậm đã là một lời nguyện.",
       "Nam Mô A Di Đà Phật.",
     ],
-    scene: "Kinh đường với tủ kinh, cửa sổ chấn song và chú tiểu gõ mõ tụng kinh",
+    scene:
+      "Kinh đường với tủ kinh, cửa sổ chấn song và chú tiểu gõ mõ tụng kinh",
   },
   reflect: {
     nav: "Sổ lưu bút",
@@ -275,7 +286,8 @@ const vi: Dictionary = {
     done: "Cứ ngồi yên bao lâu tùy thích",
     count: "Hơi thở {n} / {total}",
     schedule: "Thời khóa",
-    scheduleBody: "Những thời ngồi ngắn cho buổi sáng, giờ nghỉ trưa và cuối ngày, mỗi thời chưa đến mười phút.",
+    scheduleBody:
+      "Những thời ngồi ngắn cho buổi sáng, giờ nghỉ trưa và cuối ngày, mỗi thời chưa đến mười phút.",
     morning: "Buổi sáng",
     midday: "Nghỉ trưa",
     evening: "Cuối ngày",
@@ -288,7 +300,8 @@ const vi: Dictionary = {
     choose: "Chọn nơi khấn nguyện",
     incense: "Thắp nhang",
     burning: "Nhang đang cháy",
-    scene: "Bàn thờ tưởng niệm với nến, lư hương và chú tiểu chắp nhang cầu nguyện",
+    scene:
+      "Bàn thờ tưởng niệm với nến, lư hương và chú tiểu chắp nhang cầu nguyện",
     loading: "Đang tải…",
     loadError: "Chưa tải được. Hãy tải lại trang.",
     empty: "Chưa có gì ở đây.",
