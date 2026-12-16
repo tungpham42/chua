@@ -224,8 +224,10 @@ export default function SutraHall({
         </button>
 
         <div className="mx-auto mt-16 max-w-2xl">
-          <h3 className="heading text-3xl md:text-4xl">{reflect.title}</h3>
-          <p className="lede mb-10">{reflect.body}</p>
+          <h3 className="heading text-3xl md:text-4xl text-cream/90">
+            {reflect.title}
+          </h3>
+          <p className="lede mb-10 text-cream/90">{reflect.body}</p>
           <div className="paper">
             <Reflections locale={lang} t={reflect} />
           </div>
