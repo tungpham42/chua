@@ -14,10 +14,10 @@ export async function POST(req: Request) {
   const user = await verifyRequest(req);
   if (!user)
     return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const { deity, sampleId } = await req.json().catch(() => ({}));
+  const { deity, sampleId, name } = await req.json().catch(() => ({}));
   if (
     !isDeity(deity) ||
-    !(await addPost(prayers(deity), "prayers", user, sampleId))
+    !(await addPost(prayers(deity), "prayers", user, sampleId, name))
   )
     return NextResponse.json({ error: "Invalid prayer." }, { status: 400 });
   return NextResponse.json({ ok: true });

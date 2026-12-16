@@ -159,14 +159,14 @@ function Prayers({
     };
   }, [deity, version]);
 
-  async function send(sampleId: string, token: string) {
+  async function send(sampleId: string, token: string, name: string) {
     const res = await fetch("/api/prayers", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ deity, sampleId }),
+      body: JSON.stringify({ deity, sampleId, name }),
     });
     if (!res.ok) throw new Error();
     ringBell(261);

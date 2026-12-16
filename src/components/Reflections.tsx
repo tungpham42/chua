@@ -37,14 +37,14 @@ export default function Reflections({
     load();
   }, [load]);
 
-  async function send(sampleId: string, token: string) {
+  async function send(sampleId: string, token: string, name: string) {
     const res = await fetch("/api/reflections", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ sampleId }),
+      body: JSON.stringify({ sampleId, name }),
     });
     if (!res.ok) throw new Error();
     load();

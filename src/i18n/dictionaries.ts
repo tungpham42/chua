@@ -52,6 +52,8 @@ const en = {
     sent: "Shared.",
     sendError: "Could not share your reflection. Check your connection and try again.",
     none: "There is nothing to choose right now.",
+    name: "Your name (optional)",
+    namePlaceholder: "Leave blank to stay anonymous",
   },
   pray: {
     nav: "Pray",
@@ -90,6 +92,8 @@ const en = {
     visitor: "A visitor",
     pick: "Choose a prayer",
     none: "There is nothing to choose right now.",
+    name: "Your name (optional)",
+    namePlaceholder: "Leave blank to stay anonymous",
   },
   admin: {
     title: "Admin",
@@ -170,6 +174,8 @@ const vi: Dictionary = {
     sent: "Đã chia sẻ.",
     sendError: "Chưa chia sẻ được. Hãy kiểm tra kết nối mạng rồi thử lại.",
     none: "Hiện chưa có câu nào để chọn.",
+    name: "Tên của bạn (không bắt buộc)",
+    namePlaceholder: "Để trống nếu muốn ẩn danh",
   },
   pray: {
     nav: "Lễ Phật",
@@ -208,6 +214,8 @@ const vi: Dictionary = {
     visitor: "Khách ghé thăm",
     pick: "Chọn một lời nguyện",
     none: "Hiện chưa có câu nào để chọn.",
+    name: "Tên của bạn (không bắt buộc)",
+    namePlaceholder: "Để trống nếu muốn ẩn danh",
   },
   admin: {
     title: "Quản trị",

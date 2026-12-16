@@ -3,6 +3,7 @@ import type { DecodedIdToken } from "firebase-admin/auth";
 import { db } from "./firebase-admin";
 import type { Deity } from "./deities";
 import { locales, type Locale } from "@/i18n/config";
+import { cleanName } from "./name";
 import { sampleKinds, samples, type Sample, type SampleKind } from "./samples";
 
 export const reflections = () => db.collection("reflections");
@@ -80,20 +81,22 @@ export async function setSampleOffered(id: string, offered: boolean) {
 /**
  * Saves the chosen sample as a new comment or prayer. Returns false if that sample is not on offer.
  * One document per visitor and sample: choosing it again moves it to the top instead of adding a copy.
+ * The name is optional. Without one, the placeholder below is stored and the page translates it.
  */
 export async function addPost(
   collection: FirebaseFirestore.CollectionReference,
   kind: SampleKind,
   user: DecodedIdToken,
   sampleId: unknown,
+  name?: unknown,
 ) {
   const sample = (await offeredSamples())[kind].find((s) => s.id === sampleId);
   if (!sample) return false;
   await collection.doc(`${user.uid}_${sample.id}`).set({
     sampleId: sample.id,
     uid: user.uid,
-    // The page translates this placeholder. Visitors cannot add a name of their own.
-    author: "A visitor",
+    // Without a name, the page translates this placeholder.
+    author: cleanName(name) || "A visitor",
     createdAt: Date.now(),
   });
   return true;

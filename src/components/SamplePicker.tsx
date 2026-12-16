@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { samples, type Sample, type SampleKind } from "@/lib/samples";
 import type { Locale } from "@/i18n/config";
+import { NAME_MAX_LENGTH } from "@/lib/name";
 
 type Labels = {
   pick: string;
@@ -11,6 +12,8 @@ type Labels = {
   sent: string;
   sendError: string;
   none: string;
+  name: string;
+  namePlaceholder: string;
 };
 type Status = "" | "sending" | "sent" | "sendError";
 
@@ -24,11 +27,13 @@ export default function SamplePicker({
   kind: SampleKind;
   locale: Locale;
   t: Labels;
-  send: (sampleId: string, token: string) => Promise<void>;
+  send: (sampleId: string, token: string, name: string) => Promise<void>;
 }) {
   const { getVisitorToken } = useAuth();
   const [offered, setOffered] = useState<Sample[] | null>(null);
   const [chosen, setChosen] = useState("");
+  const [name, setName] = useState("");
+  const nameId = useId();
   const [status, setStatus] = useState<Status>("");
 
   useEffect(() => {
@@ -48,7 +53,7 @@ export default function SamplePicker({
     if (!chosen || status === "sending") return;
     setStatus("sending");
     try {
-      await send(chosen, await getVisitorToken());
+      await send(chosen, await getVisitorToken(), name.trim());
       setChosen("");
       setStatus("sent");
     } catch {
@@ -80,6 +85,25 @@ export default function SamplePicker({
           </label>
         ))}
       </fieldset>
+      <div className="mt-4">
+        <label htmlFor={nameId} className="mb-2 block text-sm text-mist">
+          {t.name}
+        </label>
+        <input
+          id={nameId}
+          type="text"
+          name="name"
+          value={name}
+          maxLength={NAME_MAX_LENGTH}
+          autoComplete="name"
+          placeholder={t.namePlaceholder}
+          onChange={(e) => {
+            setName(e.target.value);
+            setStatus("");
+          }}
+          className="w-full rounded-3xl border border-jade/20 bg-transparent px-5 py-3 text-lg outline-none placeholder:text-mist/50 focus:border-lantern"
+        />
+      </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-jade">
           {status && status !== "sending" && t[status]}
