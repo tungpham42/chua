@@ -204,6 +204,9 @@ export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
               {t.count.replace("{n}", String(members.length))}
             </p>
           )}
+          {status !== "joined" && status !== "joining" && members.length > 0 && (
+            <p>{t.count.replace("{n}", String(members.length))}</p>
+          )}
         </div>
         {(status === "idle" || status === "error") && (
           <button type="button" onClick={enter} className="btn-primary mt-3">

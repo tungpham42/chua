@@ -28,6 +28,8 @@ export type CourtyardStatus = "idle" | "joining" | "joined" | "error" | "admin";
 
 /** The least time between two messages of our own position. */
 const SEND_GAP_MS = 200;
+/** How often a guest who has not entered looks at who is in the courtyard. */
+const WATCH_EVERY_MS = 4000;
 
 /**
  * Remembered in this browser once the visitor has entered the courtyard. Switching language is a full page
@@ -86,15 +88,17 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   const unsent = useRef<Move | null>(null);
   const sending = useRef(false);
 
-  const leave = useCallback(() => {
+  /** keepView: leave what a watching guest sees in place, for the one who is about to enter. */
+  const leave = useCallback((keepView = false) => {
     attempt.current++;
     busy.current = false;
     pusher.current?.disconnect();
     pusher.current = null;
     meRef.current = null;
     unsent.current = null;
-    visitors.current.clear();
     setMe(null);
+    if (keepView) return;
+    visitors.current.clear();
     setMembers([]);
   }, []);
 
@@ -135,7 +139,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   const enter = useCallback(async () => {
     if (busy.current) return;
-    leave();
+    leave(true);
     busy.current = true;
     const mine = attempt.current;
     setStatus("joining");
@@ -237,6 +241,61 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       fail();
     }
   }, [leave]);
+
+  // A guest who has not entered (or cannot, like the admin) is not on the presence channel, which needs a
+  // sign-in. They still see the visitors in the courtyard and the hall, by asking for the list every so often.
+  useEffect(() => {
+    if (status === "joining" || status === "joined") return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function look() {
+      timer = undefined;
+      if (!document.hidden) {
+        try {
+          const res = await fetch("/api/courtyard/members", { cache: "no-store" });
+          if (res.ok && !stop) {
+            const { members: list } = (await res.json()) as {
+              members: ({ uid: string } & Partial<Move>)[];
+            };
+            const ids = new Set(list.map((m) => m.uid));
+            for (const uid of visitors.current.keys()) if (!ids.has(uid)) visitors.current.delete(uid);
+            for (const m of list) {
+              let v = visitors.current.get(m.uid);
+              if (!v) {
+                v = { uid: m.uid, name: usernameFor(m.uid), ...spawnFor(m.uid), at: 0 };
+                visitors.current.set(m.uid, v);
+              }
+              if (m.u !== undefined && m.v !== undefined && m.at !== undefined && m.at > v.at)
+                Object.assign(v, { u: m.u, v: m.v, at: m.at });
+            }
+            // Only re-render when the people changed, not for every step they take.
+            setMembers((old) =>
+              old.length === list.length && old.every((o, i) => o.uid === list[i].uid)
+                ? old
+                : list.map((m) => ({ uid: m.uid, name: usernameFor(m.uid) })),
+            );
+          }
+        } catch {
+          // Keep showing what we last saw.
+        }
+      }
+      if (!stop) timer = setTimeout(look, WATCH_EVERY_MS);
+    }
+    const resume = () => {
+      if (!document.hidden && !stop && timer) {
+        clearTimeout(timer);
+        look();
+      }
+    };
+    look();
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [status]);
 
   // Back on a page of either language after having entered: step in again, so the visitor stays in the
   // one courtyard (the channel is shared by every language) instead of vanishing for the others.

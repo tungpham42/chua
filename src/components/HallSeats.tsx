@@ -83,6 +83,9 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
           <p>{courtyard.adminBlocked}</p>
         ) : (
           <>
+            {members.length > 0 && status !== "joining" && (
+              <p className="mb-2">{t.seated.replace("{n}", String(members.length))}</p>
+            )}
             {status === "error" && <p className="mb-2">{courtyard.joinError}</p>}
             <button type="button" onClick={enter} disabled={status === "joining"} className="btn-primary">
               {status === "joining" ? courtyard.joining : status === "error" ? courtyard.retry : t.sit}
