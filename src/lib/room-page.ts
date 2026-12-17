@@ -22,7 +22,16 @@ export const roomMetadata = (room: Room) =>
     return {
       title,
       description,
-      openGraph: { type: "website", siteName: "BODHISARA", title, description, url, images: ["/1200x630.jpg"] },
-      alternates: { languages: { vi: roomPath("vi", room), en: roomPath("en", room) } },
+      openGraph: {
+        type: "website",
+        siteName: "BODHISARA",
+        title,
+        description,
+        url,
+        images: ["/1200x630.jpg"],
+      },
+      alternates: {
+        languages: { vi: roomPath("vi", room), en: roomPath("en", room) },
+      },
     };
   };

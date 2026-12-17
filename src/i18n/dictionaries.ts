@@ -6,7 +6,12 @@ const en = {
     description:
       "Walk through the gate of BODHISARA: stroll the courtyard, bow in the main hall, read sutras, sit in meditation and light incense in remembrance.",
   },
-  nav: { label: "Path through the temple", language: "Language", previous: "Show previous rooms", next: "Show more rooms" },
+  nav: {
+    label: "Path through the temple",
+    language: "Language",
+    previous: "Show previous rooms",
+    next: "Show more rooms",
+  },
   gate: {
     nav: "Gate",
     title: "The gate is open",
@@ -73,7 +78,8 @@ const en = {
     tamBao: {
       eyebrow: "THE THREE JEWELS",
       title: "The Three Jewels",
-      intro: "The Three Jewels are the three foundations of Buddhist life: the Buddha, the Dharma and the Sangha.",
+      intro:
+        "The Three Jewels are the three foundations of Buddhist life: the Buddha, the Dharma and the Sangha.",
       buddha: {
         label: "Buddha Jewel",
         name: "Buddha",
@@ -167,7 +173,8 @@ const en = {
   },
   community: {
     title: "Community Memorial",
-    painting: "The community memorial hall: a Buddha on a lotus throne, an incense burner in the middle, shelves of memorial lanterns and cushions on both sides of the aisle",
+    painting:
+      "The community memorial hall: a Buddha on a lotus throne, an incense burner in the middle, shelves of memorial lanterns and cushions on both sides of the aisle",
     signLeft: "Community Memorial",
     signRight: "In Reverent Memory: Gratitude and Filial Devotion",
     lanterns: "Memorial lanterns",
@@ -198,10 +205,22 @@ const en = {
   about: {
     lede: "BODHISARA is a digital temple for everyone: a small, quiet place you can visit from wherever you are.",
     sections: [
-      { title: "A temple, not an app", body: "You arrive at the gate and walk from room to room. The main hall, sutra hall, meditation hall, bell tower, library and remembrance corner each have their own page." },
-      { title: "Ways to practice", body: "Offer incense, recite the Buddha’s name, offer a prayer, ring the great bell or sit in meditation, at your own pace." },
-      { title: "Company in the courtyard", body: "Step into the courtyard under an anonymous name and see the others who are there with you right now, each as a little novice." },
-      { title: "Kept gentle and private", body: "No account is needed. Comments and prayers are chosen from prepared sentences, and every reader sees them in their own language." },
+      {
+        title: "A temple, not an app",
+        body: "You arrive at the gate and walk from room to room. The main hall, sutra hall, meditation hall, bell tower, library and remembrance corner each have their own page.",
+      },
+      {
+        title: "Ways to practice",
+        body: "Offer incense, recite the Buddha’s name, offer a prayer, ring the great bell or sit in meditation, at your own pace.",
+      },
+      {
+        title: "Company in the courtyard",
+        body: "Step into the courtyard under an anonymous name and see the others who are there with you right now, each as a little novice.",
+      },
+      {
+        title: "Kept gentle and private",
+        body: "No account is needed. Comments and prayers are chosen from prepared sentences, and every reader sees them in their own language.",
+      },
     ],
     cta: "Return to the gate",
   },
@@ -220,9 +239,14 @@ const en = {
       "thu-vien": "Library",
       "luu-but": "Guestbook",
       "gioi-thieu": "About",
+      "gia-dinh": "Family memorial",
     },
     tagline: "A digital temple for everyone",
-    altar: { "a-di-da": "Amitabha", "thich-ca": "Shakyamuni", "quan-am": "Guanyin" },
+    altar: {
+      "a-di-da": "Amitabha",
+      "thich-ca": "Shakyamuni",
+      "quan-am": "Guanyin",
+    },
     practices: "Dharma practice",
     spaces: "Around the temple",
     incense: "Offer incense",
@@ -261,7 +285,8 @@ const en = {
     month: "Month",
     year: "Year",
     leap: "Leap month",
-    mismatch: "These two dates differ from the calendar conversion. Keep them if that is what the family recorded.",
+    mismatch:
+      "These two dates differ from the calendar conversion. Keep them if that is what the family recorded.",
     reconvert: "Use the converted lunar date",
     order: "The date of death is before the date of birth.",
     add: "Add ancestor",
@@ -275,13 +300,15 @@ const en = {
     noMatch: "No name matches your search.",
     loading: "Loading…",
     loadError: "Could not load the ancestors. Refresh the page to try again.",
-    saveError: "Could not save. Check the dates and your connection, then try again.",
+    saveError:
+      "Could not save. Check the dates and your connection, then try again.",
     hint: "Choose a tablet to see the dates.",
     anniversary: "Next death anniversary",
     close: "Close",
     previous: "Previous wall",
     next: "Next wall",
-    painting: "A golden remembrance wall with niches, above an altar with flowers, lotus lamps and an incense burner",
+    painting:
+      "A golden remembrance wall with niches, above an altar with flowers, lotus lamps and an incense burner",
   },
   admin: {
     title: "Admin",
@@ -316,7 +343,12 @@ const vi: Dictionary = {
     description:
       "Bước qua cổng chùa BODHISARA: dạo sân chùa, lễ Phật nơi chánh điện, đọc kinh, ngồi thiền và thắp nén nhang tưởng nhớ.",
   },
-  nav: { label: "Lối đi trong chùa", language: "Ngôn ngữ", previous: "Xem các gian trước", next: "Xem thêm các gian" },
+  nav: {
+    label: "Lối đi trong chùa",
+    language: "Ngôn ngữ",
+    previous: "Xem các gian trước",
+    next: "Xem thêm các gian",
+  },
   gate: {
     nav: "Cổng chùa",
     title: "Cửa Thiền rộng mở",
@@ -381,7 +413,8 @@ const vi: Dictionary = {
     tamBao: {
       eyebrow: "BA NGÔI BÁU",
       title: "Tam Bảo",
-      intro: "Tam Bảo là ba ngôi báu nương tựa trong đời sống Phật tử: Phật, Pháp và Tăng.",
+      intro:
+        "Tam Bảo là ba ngôi báu nương tựa trong đời sống Phật tử: Phật, Pháp và Tăng.",
       buddha: {
         label: "Phật Bảo",
         name: "Phật",
@@ -473,7 +506,8 @@ const vi: Dictionary = {
   },
   community: {
     title: "Khu Tưởng Niệm Cộng Đồng",
-    painting: "Hội trường tưởng niệm cộng đồng: tượng Phật trên đài sen, lư hương giữa sân, các kệ đèn tưởng niệm và bồ đoàn hai bên lối đi",
+    painting:
+      "Hội trường tưởng niệm cộng đồng: tượng Phật trên đài sen, lư hương giữa sân, các kệ đèn tưởng niệm và bồ đoàn hai bên lối đi",
     signLeft: "Khu Tưởng Niệm Cộng Đồng",
     signRight: "Thành Kính Tưởng Niệm Tri Ân – Báo Hiếu",
     lanterns: "Đèn tưởng niệm",
@@ -504,10 +538,22 @@ const vi: Dictionary = {
   about: {
     lede: "BODHISARA là ngôi chùa số cho mọi người: một chốn nhỏ yên tĩnh để bạn ghé về, dù đang ở bất cứ đâu.",
     sections: [
-      { title: "Một ngôi chùa, không phải một ứng dụng", body: "Bạn đến trước cổng chùa rồi dạo từng gian. Chánh điện, kinh đường, thiền đường, gác chuông, thư viện và góc tưởng niệm, mỗi nơi là một trang riêng." },
-      { title: "Thực hành Phật pháp", body: "Thắp hương, niệm Phật, cầu nguyện, thỉnh đại hồng chung hay ngồi thiền, theo nhịp của riêng bạn." },
-      { title: "Cùng nhau nơi sân chùa", body: "Bước vào sân chùa với một tên ẩn danh và thấy những người đang cùng có mặt, mỗi người là một chú tiểu." },
-      { title: "Nhẹ nhàng và kín đáo", body: "Không cần tạo tài khoản. Bình luận và lời nguyện được chọn từ những câu soạn sẵn, người đọc nào cũng thấy bằng ngôn ngữ của mình." },
+      {
+        title: "Một ngôi chùa, không phải một ứng dụng",
+        body: "Bạn đến trước cổng chùa rồi dạo từng gian. Chánh điện, kinh đường, thiền đường, gác chuông, thư viện và góc tưởng niệm, mỗi nơi là một trang riêng.",
+      },
+      {
+        title: "Thực hành Phật pháp",
+        body: "Thắp hương, niệm Phật, cầu nguyện, thỉnh đại hồng chung hay ngồi thiền, theo nhịp của riêng bạn.",
+      },
+      {
+        title: "Cùng nhau nơi sân chùa",
+        body: "Bước vào sân chùa với một tên ẩn danh và thấy những người đang cùng có mặt, mỗi người là một chú tiểu.",
+      },
+      {
+        title: "Nhẹ nhàng và kín đáo",
+        body: "Không cần tạo tài khoản. Bình luận và lời nguyện được chọn từ những câu soạn sẵn, người đọc nào cũng thấy bằng ngôn ngữ của mình.",
+      },
     ],
     cta: "Trở về cổng chùa",
   },
@@ -526,9 +572,14 @@ const vi: Dictionary = {
       "thu-vien": "Thư viện",
       "luu-but": "Lưu bút",
       "gioi-thieu": "Giới thiệu",
+      "gia-dinh": "Góc tưởng niệm gia đình",
     },
     tagline: "Ngôi chùa số cho mọi người",
-    altar: { "a-di-da": "A Di Đà", "thich-ca": "Thích Ca", "quan-am": "Quan Âm" },
+    altar: {
+      "a-di-da": "A Di Đà",
+      "thich-ca": "Thích Ca",
+      "quan-am": "Quan Âm",
+    },
     practices: "Thực Hành Phật Pháp",
     spaces: "Các Không Gian Trong Chùa",
     incense: "Thắp hương",
@@ -549,7 +600,8 @@ const vi: Dictionary = {
     soon: "{name}: sắp mở",
     art: "Lối đá giữa cờ Phật giáo, đèn sen và hồ sen dẫn đến cửa chùa Bodhisara rộng mở, bên trong thờ Phật A Di Đà, Phật Thích Ca và Bồ tát Quan Âm",
     recitePrompt: "Mỗi câu niệm, một hạt chuỗi.",
-    bellBody: "Thỉnh đại hồng chung, để mỗi tiếng ngân tan rồi mới đến tiếng sau.",
+    bellBody:
+      "Thỉnh đại hồng chung, để mỗi tiếng ngân tan rồi mới đến tiếng sau.",
     strikes: "Số tiếng chuông: {n}",
     libraryBody: "Chọn một quyển trên kệ.",
     libraryScene: "Các chú tiểu đọc sách và đi lại trong thư viện",
@@ -567,7 +619,8 @@ const vi: Dictionary = {
     month: "Tháng",
     year: "Năm",
     leap: "Tháng nhuận",
-    mismatch: "Hai ngày này không khớp với phép đổi lịch. Hãy giữ nguyên nếu gia đình ghi như vậy.",
+    mismatch:
+      "Hai ngày này không khớp với phép đổi lịch. Hãy giữ nguyên nếu gia đình ghi như vậy.",
     reconvert: "Dùng ngày âm đã quy đổi",
     order: "Ngày mất đang trước ngày sinh.",
     add: "Thêm hương linh",
@@ -581,13 +634,15 @@ const vi: Dictionary = {
     noMatch: "Không tìm thấy tên này.",
     loading: "Đang tải…",
     loadError: "Chưa tải được danh sách. Hãy tải lại trang.",
-    saveError: "Chưa lưu được. Hãy kiểm tra ngày tháng và kết nối mạng rồi thử lại.",
+    saveError:
+      "Chưa lưu được. Hãy kiểm tra ngày tháng và kết nối mạng rồi thử lại.",
     hint: "Chạm vào bài vị để xem ngày sinh, ngày mất.",
     anniversary: "Ngày giỗ sắp tới",
     close: "Đóng",
     previous: "Bức tường trước",
     next: "Bức tường sau",
-    painting: "Bức tường tưởng niệm ánh vàng với các ô thờ, phía trước là hương án có hoa, đèn sen và lư hương",
+    painting:
+      "Bức tường tưởng niệm ánh vàng với các ô thờ, phía trước là hương án có hoa, đèn sen và lư hương",
   },
   admin: {
     title: "Quản trị",

@@ -3,10 +3,12 @@
 /** The rooms where a visitor can stand up, walk about and sit down again. */
 export const ROOMS = ["hall", "memorial", "library"] as const;
 export type Room = (typeof ROOMS)[number];
-export const isRoom = (value: unknown): value is Room => ROOMS.includes(value as Room);
+export const isRoom = (value: unknown): value is Room =>
+  ROOMS.includes(value as Room);
 
 export type Stance = "sit" | "stand";
-export const isStance = (value: unknown): value is Stance => value === "sit" || value === "stand";
+export const isStance = (value: unknown): value is Stance =>
+  value === "sit" || value === "stand";
 
 /** Fired on the courtyard presence channel (see COURTYARD_CHANNEL) whenever a visitor's pose changes. */
 export const POSE_EVENT = "pose";
@@ -20,7 +22,13 @@ export const FLOOR_Z_MAX = 3;
  * place on the floor. nx is the horizontal place on screen (-1 to 1) so it holds on any screen size.
  * `at` orders the messages, so that a late one never overrides a newer one.
  */
-export type Pose = { room: Room | null; stance: Stance; nx: number; z: number; at: number };
+export type Pose = {
+  room: Room | null;
+  stance: Stance;
+  nx: number;
+  z: number;
+  at: number;
+};
 
 export const clampFloor = ({ nx, z }: { nx: number; z: number }) => ({
   nx: Math.min(1, Math.max(-1, nx)),

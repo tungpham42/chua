@@ -12,7 +12,9 @@ export const rooms = [
   "thu-vien",
   "luu-but",
   "gioi-thieu",
+  "gia-dinh",
 ] as const;
 export type Room = (typeof rooms)[number];
 
-export const roomPath = (lang: string, room: Room) => (room === "cong" ? `/${lang}` : `/${lang}/${room}`);
+export const roomPath = (lang: string, room: Room) =>
+  room === "cong" ? `/${lang}` : `/${lang}/${room}`;
