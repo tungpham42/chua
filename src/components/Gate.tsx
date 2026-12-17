@@ -84,6 +84,14 @@ export default function Gate({
   // The six hanging banners, nearest first on each side, and the carved stone.
   const banners: Spot[] = [
     {
+      label: n.san,
+      icon: "leaf",
+      to: "san",
+      act: join,
+      box: [1132, 372, 1169, 485],
+      tag: 35,
+    },
+    {
       label: n["kinh-duong"],
       icon: "scroll",
       to: "kinh-duong",
@@ -102,14 +110,6 @@ export default function Gate({
       icon: "book",
       to: "thu-vien",
       box: [505, 372, 542, 485],
-      tag: 35,
-    },
-    {
-      label: n.san,
-      icon: "leaf",
-      to: "san",
-      act: join,
-      box: [1132, 372, 1169, 485],
       tag: 35,
     },
     {
