@@ -15,7 +15,8 @@ export const clampSpot = ({ u, v }: Spot): Spot => ({
 });
 
 // The bank of Buddhist names: two words, a first from one list and a last from another, kept apart for men
-// and women. To add words, extend a list; names already given to visitors do not change (see usernames.ts).
+// and women: a visitor says which, and is named from that list. To add words, extend a list; names already
+// given to visitors do not change (see usernames.ts).
 const words = (list: string) => list.split(" ");
 
 export const nameBank = {
@@ -37,6 +38,10 @@ export const nameBank = {
   },
 };
 
+export type Gender = keyof typeof nameBank;
+export const isGender = (value: unknown): value is Gender =>
+  value === "male" || value === "female";
+
 /** Pairs that read as an everyday word or a title rather than a name. Add to this list after review. */
 const excluded = new Set([
   "An Toàn",
@@ -46,14 +51,18 @@ const excluded = new Set([
   "Thông Gia",
 ]);
 
-/** Every name on offer, once each: no doubled word ("Minh Minh"), and none of the excluded pairs. */
-export const buddhistNames: string[] = [
-  ...new Set(
-    Object.values(nameBank).flatMap(({ first, last }) =>
+/** Every name on offer for one gender, once each: no doubled word ("Minh Minh"), and no excluded pair. */
+const namesFrom = ({ first, last }: (typeof nameBank)[Gender]) =>
+  [
+    ...new Set(
       first.flatMap((a) => last.filter((b) => b !== a).map((b) => `${a} ${b}`)),
     ),
-  ),
-].filter((name) => !excluded.has(name));
+  ].filter((name) => !excluded.has(name));
+
+export const buddhistNames: Record<Gender, string[]> = {
+  male: namesFrom(nameBank.male),
+  female: namesFrom(nameBank.female),
+};
 
 /** FNV-1a: a small, stable number from a Firebase uid. */
 export function hashUid(uid: string) {
@@ -67,12 +76,12 @@ export function hashUid(uid: string) {
 const TRIES = 50;
 
 /**
- * The names to try for a visitor, in order; they follow from the uid, so nobody can pick one. The first
- * TRIES are two words. After those come numbered ones ("Minh An 2"), so the supply never runs out.
+ * The names to try for a visitor, in order; they follow from the uid and gender, so nobody can pick one.
+ * The first TRIES are two words. After those come numbered ones ("Minh An 2"), so the supply never runs out.
  */
-export function nameCandidate(uid: string, attempt: number) {
-  const name =
-    buddhistNames[hashUid(`${uid}:${attempt}`) % buddhistNames.length];
+export function nameCandidate(uid: string, gender: Gender, attempt: number) {
+  const names = buddhistNames[gender];
+  const name = names[hashUid(`${uid}:${attempt}`) % names.length];
   const round = Math.floor(attempt / TRIES);
   return round ? `${name} ${round + 1}` : name;
 }

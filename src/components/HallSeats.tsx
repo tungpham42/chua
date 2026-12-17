@@ -1,5 +1,6 @@
 "use client";
 import { useCourtyard } from "./CourtyardProvider";
+import GenderChoice from "./GenderChoice";
 import { hashUid } from "@/lib/courtyard";
 import { seatVisitors } from "@/lib/seats";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -38,7 +39,7 @@ function Seat({ uid, own }: { uid: string | null; own: boolean }) {
 }
 
 export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; courtyard: Dictionary["courtyard"] }) {
-  const { status, me, members, enter } = useCourtyard();
+  const { status, me, members, needsGender, enter } = useCourtyard();
   const joined = status === "joined";
   const seats = seatVisitors(members.map((m) => m.uid));
   const names = new Map(members.map((m) => [m.uid, m.name]));
@@ -88,9 +89,13 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
               <p className="mb-2">{t.seated.replace("{n}", String(members.length))}</p>
             )}
             {status === "error" && <p className="mb-2">{courtyard.joinError}</p>}
-            <button type="button" onClick={enter} disabled={status === "joining"} className="btn-primary">
-              {status === "joining" ? courtyard.joining : status === "error" ? courtyard.retry : t.sit}
-            </button>
+            {needsGender ? (
+              <GenderChoice t={courtyard} onChoose={enter} />
+            ) : (
+              <button type="button" onClick={() => enter()} disabled={status === "joining"} className="btn-primary">
+                {status === "joining" ? courtyard.joining : status === "error" ? courtyard.retry : t.sit}
+              </button>
+            )}
           </>
         )}
       </div>

@@ -73,7 +73,8 @@ export default function Gate({
     ringBell(150);
     bow();
   }
-  // Stepping inside gives the visitor an anonymous name and a place in the courtyard.
+  // Stepping inside gives the visitor an anonymous name and a place in the courtyard. A first-time visitor
+  // is asked their gender there first.
   function join() {
     if (status !== "joined") enter();
   }

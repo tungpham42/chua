@@ -14,8 +14,10 @@ import { auth } from "@/lib/firebase";
 import {
   clampSpot,
   COURTYARD_CHANNEL,
+  isGender,
   MOVE_EVENT,
   spawnFor,
+  type Gender,
   type Move,
   type Spot,
 } from "@/lib/courtyard";
@@ -49,6 +51,22 @@ const wasJoined = () => {
   }
 };
 
+/** Remembered too, so that the visitor is asked only once. */
+const GENDER_KEY = "courtyard:gender";
+const rememberGender = (gender: Gender) => {
+  try {
+    localStorage.setItem(GENDER_KEY, gender);
+  } catch {}
+};
+const rememberedGender = () => {
+  try {
+    const gender = localStorage.getItem(GENDER_KEY);
+    return isGender(gender) ? gender : null;
+  } catch {
+    return null;
+  }
+};
+
 type Ctx = {
   status: CourtyardStatus;
   /** Our own uid once entered. */
@@ -57,14 +75,18 @@ type Ctx = {
   members: { uid: string; name: string }[];
   /** Where each member is heading. Read every frame, so it is a ref and does not re-render. */
   visitors: React.RefObject<Map<string, Visitor>>;
-  enter: () => void;
+  /** True until the visitor has said their gender, which decides the list their name comes from. */
+  needsGender: boolean;
+  /** Steps into the courtyard. Does nothing while the gender is unknown: pass it the first time. */
+  enter: (gender?: Gender) => void;
   moveTo: (spot: Spot) => void;
 };
 
 const CourtyardCtx = createContext<Ctx | null>(null);
 export function useCourtyard() {
   const ctx = useContext(CourtyardCtx);
-  if (!ctx) throw new Error("useCourtyard must be used inside <CourtyardProvider>");
+  if (!ctx)
+    throw new Error("useCourtyard must be used inside <CourtyardProvider>");
   return ctx;
 }
 
@@ -86,6 +108,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   const busy = useRef(false);
   const unsent = useRef<Move | null>(null);
   const sending = useRef(false);
+  const gender = useRef<Gender | null>(null);
+  const [needsGender, setNeedsGender] = useState(true);
 
   /** keepView: leave what a watching guest sees in place, for the one who is about to enter. */
   const leave = useCallback((keepView = false) => {
@@ -112,8 +136,14 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await fetch("/api/courtyard", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
-          body: JSON.stringify({ ...move, socketId: pusher.current?.connection.socket_id }),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${await idToken()}`,
+          },
+          body: JSON.stringify({
+            ...move,
+            socketId: pusher.current?.connection.socket_id,
+          }),
         });
         ok = res.ok;
       } catch {}
@@ -126,9 +156,14 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   const moveTo = useCallback(
     (spot: Spot) => {
-      const self = meRef.current ? visitors.current.get(meRef.current) : undefined;
+      const self = meRef.current
+        ? visitors.current.get(meRef.current)
+        : undefined;
       if (!self) return;
-      const move = { ...clampSpot(spot), at: Math.max(Date.now(), self.at + 1) };
+      const move = {
+        ...clampSpot(spot),
+        at: Math.max(Date.now(), self.at + 1),
+      };
       Object.assign(self, move);
       unsent.current = move;
       flush();
@@ -136,111 +171,144 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     [flush],
   );
 
-  const enter = useCallback(async () => {
-    if (busy.current) return;
-    leave(true);
-    busy.current = true;
-    const mine = attempt.current;
-    setStatus("joining");
-    const fail = () => {
-      if (mine !== attempt.current) return;
-      leave();
-      setStatus("error");
-    };
-    try {
-      const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
-      const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
-      if (!key || !cluster) throw new Error("Pusher is not configured");
-
-      await auth.authStateReady();
-      if (auth.currentUser && !auth.currentUser.isAnonymous) {
-        busy.current = false;
-        setStatus("admin");
-        return;
-      }
-      const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
-      const { default: PusherClient } = await import("pusher-js");
-      if (mine !== attempt.current) return;
-
-      const client = new PusherClient(key, {
-        cluster,
-        channelAuthorization: {
-          // The library's own request cannot carry a fresh Firebase token, so make it here.
-          customHandler: async ({ socketId, channelName }, callback) => {
-            try {
-              const res = await fetch("/api/pusher/auth", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
-                body: JSON.stringify({ socketId, channelName }),
-              });
-              if (!res.ok) throw new Error(`Authorization failed: ${res.status}`);
-              callback(null, await res.json());
-            } catch (e) {
-              callback(e as Error, null);
-            }
-          },
-          endpoint: "/api/pusher/auth",
-          transport: "ajax",
-        },
-      });
-      pusher.current = client;
-      // Without a connection the list of who is here goes stale: say so and offer to try again.
-      client.connection.bind("unavailable", fail);
-      client.connection.bind("failed", fail);
-
-      const sync = (channel: PresenceChannel) =>
-        setMembers(
-          Object.keys(channel.members.members).map((uid) => ({ uid, name: visitors.current.get(uid)?.name ?? "" })),
-        );
-      /** Applies a position unless we already know a newer one. */
-      const place = (uid: string, move: Move) => {
-        const v = visitors.current.get(uid);
-        if (v && move.at > v.at) Object.assign(v, { u: move.u, v: move.v, at: move.at });
+  const enter = useCallback(
+    async (chosen?: Gender) => {
+      if (busy.current) return;
+      const as = chosen ?? gender.current ?? rememberedGender();
+      if (!as) return;
+      gender.current = as;
+      rememberGender(as);
+      setNeedsGender(false);
+      leave(true);
+      busy.current = true;
+      const mine = attempt.current;
+      setStatus("joining");
+      const fail = () => {
+        if (mine !== attempt.current) return;
+        leave();
+        setStatus("error");
       };
+      try {
+        const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
+        const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
+        if (!key || !cluster) throw new Error("Pusher is not configured");
 
-      /** A member starts at the place they last left, if they have one. */
-      const add = (uid: string, info?: Partial<Visitor>) => {
-        const known = visitors.current.get(uid);
-        if (!known) visitors.current.set(uid, { uid, name: info?.name ?? "", ...spawnFor(uid), at: 0 });
-        else if (info?.name) known.name = info.name;
-        if (info?.u !== undefined && info.v !== undefined && info.at !== undefined)
-          place(uid, { u: info.u, v: info.v, at: info.at });
-      };
-      const channel = client.subscribe(COURTYARD_CHANNEL) as PresenceChannel;
-      channel.bind("pusher:subscription_error", fail);
-      // Fires again after a reconnection, with a fresh member list.
-      channel.bind("pusher:subscription_succeeded", async (list: Members) => {
-        const ids = Object.keys(list.members);
-        for (const uid of visitors.current.keys()) if (!ids.includes(uid)) visitors.current.delete(uid);
-        ids.forEach((uid) => add(uid, list.members[uid]));
-        meRef.current = user.uid;
-        setMe(user.uid);
-        sync(channel);
-        setStatus("joined");
-        rememberJoined();
-        try {
-          const res = await fetch(`/api/courtyard?ids=${ids.join(",")}`, {
-            headers: { Authorization: `Bearer ${await idToken()}` },
-          });
-          if (res.ok)
-            for (const [uid, move] of Object.entries<Move>(await res.json())) place(uid, move);
-        } catch {
-          // Everyone still shows up, at their starting places until they next move.
+        await auth.authStateReady();
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+          busy.current = false;
+          setStatus("admin");
+          return;
         }
-      });
-      channel.bind("pusher:member_added", (m: { id: string; info?: Partial<Visitor> }) => {
-        add(m.id, m.info);
-        sync(channel);
-      });
-      channel.bind("pusher:member_removed", (m: { id: string }) => {
-        visitors.current.delete(m.id);
-        sync(channel);
-      });
-      channel.bind(MOVE_EVENT, ({ uid, ...move }: Move & { uid: string }) => place(uid, move));
-    } catch {
-      fail();
-    }
-  }, [leave]);
+        const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+        const { default: PusherClient } = await import("pusher-js");
+        if (mine !== attempt.current) return;
+
+        const client = new PusherClient(key, {
+          cluster,
+          channelAuthorization: {
+            // The library's own request cannot carry a fresh Firebase token, so make it here.
+            customHandler: async ({ socketId, channelName }, callback) => {
+              try {
+                const res = await fetch("/api/pusher/auth", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await idToken()}`,
+                  },
+                  body: JSON.stringify({ socketId, channelName, gender: as }),
+                });
+                if (!res.ok)
+                  throw new Error(`Authorization failed: ${res.status}`);
+                callback(null, await res.json());
+              } catch (e) {
+                callback(e as Error, null);
+              }
+            },
+            endpoint: "/api/pusher/auth",
+            transport: "ajax",
+          },
+        });
+        pusher.current = client;
+        // Without a connection the list of who is here goes stale: say so and offer to try again.
+        client.connection.bind("unavailable", fail);
+        client.connection.bind("failed", fail);
+
+        const sync = (channel: PresenceChannel) =>
+          setMembers(
+            Object.keys(channel.members.members).map((uid) => ({
+              uid,
+              name: visitors.current.get(uid)?.name ?? "",
+            })),
+          );
+        /** Applies a position unless we already know a newer one. */
+        const place = (uid: string, move: Move) => {
+          const v = visitors.current.get(uid);
+          if (v && move.at > v.at)
+            Object.assign(v, { u: move.u, v: move.v, at: move.at });
+        };
+
+        /** A member starts at the place they last left, if they have one. */
+        const add = (uid: string, info?: Partial<Visitor>) => {
+          const known = visitors.current.get(uid);
+          if (!known)
+            visitors.current.set(uid, {
+              uid,
+              name: info?.name ?? "",
+              ...spawnFor(uid),
+              at: 0,
+            });
+          else if (info?.name) known.name = info.name;
+          if (
+            info?.u !== undefined &&
+            info.v !== undefined &&
+            info.at !== undefined
+          )
+            place(uid, { u: info.u, v: info.v, at: info.at });
+        };
+        const channel = client.subscribe(COURTYARD_CHANNEL) as PresenceChannel;
+        channel.bind("pusher:subscription_error", fail);
+        // Fires again after a reconnection, with a fresh member list.
+        channel.bind("pusher:subscription_succeeded", async (list: Members) => {
+          const ids = Object.keys(list.members);
+          for (const uid of visitors.current.keys())
+            if (!ids.includes(uid)) visitors.current.delete(uid);
+          ids.forEach((uid) => add(uid, list.members[uid]));
+          meRef.current = user.uid;
+          setMe(user.uid);
+          sync(channel);
+          setStatus("joined");
+          rememberJoined();
+          try {
+            const res = await fetch(`/api/courtyard?ids=${ids.join(",")}`, {
+              headers: { Authorization: `Bearer ${await idToken()}` },
+            });
+            if (res.ok)
+              for (const [uid, move] of Object.entries<Move>(await res.json()))
+                place(uid, move);
+          } catch {
+            // Everyone still shows up, at their starting places until they next move.
+          }
+        });
+        channel.bind(
+          "pusher:member_added",
+          (m: { id: string; info?: Partial<Visitor> }) => {
+            add(m.id, m.info);
+            sync(channel);
+          },
+        );
+        channel.bind("pusher:member_removed", (m: { id: string }) => {
+          visitors.current.delete(m.id);
+          sync(channel);
+        });
+        channel.bind(MOVE_EVENT, ({ uid, ...move }: Move & { uid: string }) =>
+          place(uid, move),
+        );
+      } catch {
+        fail();
+      }
+    },
+    [leave],
+  );
 
   // A guest who has not entered (or cannot, like the admin) is not on the presence channel, which needs a
   // sign-in. They still see the visitors in the courtyard and the hall, by asking for the list every so often.
@@ -253,25 +321,39 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       timer = undefined;
       if (!document.hidden) {
         try {
-          const res = await fetch("/api/courtyard/members", { cache: "no-store" });
+          const res = await fetch("/api/courtyard/members", {
+            cache: "no-store",
+          });
           if (res.ok && !stop) {
             const { members: list } = (await res.json()) as {
               members: ({ uid: string; name?: string } & Partial<Move>)[];
             };
             const ids = new Set(list.map((m) => m.uid));
-            for (const uid of visitors.current.keys()) if (!ids.has(uid)) visitors.current.delete(uid);
+            for (const uid of visitors.current.keys())
+              if (!ids.has(uid)) visitors.current.delete(uid);
             for (const m of list) {
               let v = visitors.current.get(m.uid);
               if (!v) {
-                v = { uid: m.uid, name: m.name ?? "", ...spawnFor(m.uid), at: 0 };
+                v = {
+                  uid: m.uid,
+                  name: m.name ?? "",
+                  ...spawnFor(m.uid),
+                  at: 0,
+                };
                 visitors.current.set(m.uid, v);
               }
-              if (m.u !== undefined && m.v !== undefined && m.at !== undefined && m.at > v.at)
+              if (
+                m.u !== undefined &&
+                m.v !== undefined &&
+                m.at !== undefined &&
+                m.at > v.at
+              )
                 Object.assign(v, { u: m.u, v: m.v, at: m.at });
             }
             // Only re-render when the people changed, not for every step they take.
             setMembers((old) =>
-              old.length === list.length && old.every((o, i) => o.uid === list[i].uid)
+              old.length === list.length &&
+              old.every((o, i) => o.uid === list[i].uid)
                 ? old
                 : list.map((m) => ({ uid: m.uid, name: m.name ?? "" })),
             );
@@ -300,6 +382,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   // Back on a page of either language after having entered: step in again, so the visitor stays in the
   // one courtyard (the channel is shared by every language) instead of vanishing for the others.
   useEffect(() => {
+    if (rememberedGender()) setNeedsGender(false);
     if (wasJoined()) enter();
   }, [enter]);
 
@@ -317,7 +400,9 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => leave, [leave]);
 
   return (
-    <CourtyardCtx.Provider value={{ status, me, members, visitors, enter, moveTo }}>
+    <CourtyardCtx.Provider
+      value={{ status, me, members, visitors, needsGender, enter, moveTo }}
+    >
       {children}
     </CourtyardCtx.Provider>
   );
