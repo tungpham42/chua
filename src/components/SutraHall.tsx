@@ -22,9 +22,9 @@ export default function SutraHall({ t, you }: { t: Dictionary["sutra"]; you: str
     <section className="room room-sutra">
       <RoomSign title={t.title} body={t.body} />
 
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 text-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
+      <div className="corner corner--sutra text-center">
         {/* the reader's desk: a view of the hall, the chanting novice and the wooden fish */}
-        <div>
+        <div className="tile">
           <Vignette art="kinh-duong" className="mx-auto max-w-md" />
           <div className="relative mx-auto mt-2 h-60 max-w-xl md:h-72">
             <TieuStage
@@ -57,8 +57,8 @@ export default function SutraHall({ t, you }: { t: Dictionary["sutra"]; you: str
         </div>
 
         {/* an unrolled scroll between two wooden rollers */}
-        <div className="scroll">
-          <ol aria-live="polite" className="font-display min-h-72 space-y-3 text-xl leading-relaxed md:text-2xl">
+        <div className="tile scroll">
+          <ol aria-live="polite" className="font-display min-h-40 space-y-3 md:min-h-72 text-xl leading-relaxed md:text-2xl">
             {t.lines.slice(0, step).map((line, i) => (
               <li key={line} className={i === step - 1 ? "text-wood-dark" : "text-wood/65"}>
                 {line}

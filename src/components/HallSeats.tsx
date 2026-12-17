@@ -62,7 +62,7 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
   const names = new Map(members.map((m) => [m.uid, m.name]));
 
   return (
-    <div className="mx-auto mt-8 max-w-3xl rounded-3xl border-4 border-double border-gold-dark/60 bg-cream-deep px-3 py-6 text-wood-dark md:px-6">
+    <div className="mx-auto max-w-3xl rounded-3xl border-4 border-double border-gold-dark/60 bg-cream-deep px-3 py-6 text-wood-dark md:px-6">
       {/* the weave of the cloth, shared by every cushion */}
       <svg aria-hidden className="absolute size-0">
         <defs>

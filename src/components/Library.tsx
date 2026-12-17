@@ -36,8 +36,8 @@ export default function Library({ t }: { t: Dictionary }) {
     <section className="room room-library">
       <RoomSign title={t.pages.names["thu-vien"]} body={t.pages.libraryBody} />
 
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-2 lg:items-start">
-        <div className="bookcase">
+      <div className="corner">
+        <div className="tile bookcase">
           {shelves.map((shelf) => (
             <div key={shelf.name}>
               <h2 className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">{shelf.name}</h2>
@@ -54,7 +54,7 @@ export default function Library({ t }: { t: Dictionary }) {
           ))}
         </div>
 
-        <div>
+        <div className="tile">
           <Vignette art="thu-vien" className="mx-auto max-w-sm" />
           <article aria-live="polite" className="open-book">
             <h2 className="font-display text-3xl">{book.title}</h2>

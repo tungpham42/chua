@@ -27,16 +27,16 @@
 .gate__bar-item[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
 .gate__menu { padding: 0.75rem 0.75rem 1.5rem; }
 .gate__menu [role="group"] a { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
-.gate__boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: 36rem; margin: 0.75rem auto 0; }
-.board__list { display: grid; align-content: start; gap: 0.25rem; }
-.gate__boards .board-item { min-height: 2.75rem; overflow-wrap: anywhere; }
+.gate__boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 30rem; margin: 0.75rem auto 0; }
+@media (min-width: 48rem) { .gate__boards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 52rem; } }
+/* Each corner of the temple is one tile. Five practices make rows of three and two; the main hall tops the rooms. */
+.board__list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: start; gap: 0.4rem; }
+.board__list > li { display: grid; grid-column: span 2; min-width: 0; }
+.board--practices .board__list > li:nth-child(n + 4) { grid-column: span 3; }
+.board--spaces .board__list > li:first-child { grid-column: 1 / -1; }
+.gate__boards .board-item { min-height: 4.5rem; flex-direction: column; justify-content: center; gap: 0.3rem; border: 1px solid rgb(232 173 53 / 0.45); padding: 0.5rem 0.25rem; text-align: center; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
 .gate__boards .board-item svg { flex-shrink: 0; }
 .gate__notice { position: fixed; left: 50%; bottom: 12%; z-index: 40; translate: -50% 0; border-radius: 999px; border: 2px solid #e8ad35; background: #fff6e2; padding: 0.4rem 1.4rem; box-shadow: 0 10px 24px rgb(30 12 0 / 0.4); }
-/* Narrow phones: one board above the other, each listing its rooms in two columns where they fit. */
-@media (max-width: 389px) {
-  .gate__boards { grid-template-columns: minmax(0, 1fr); }
-  .board__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
-}
 /* Phones and small tablets: the painted places are too small to tap, so the boards below take over (only the
    temple doors stay live) and the painting is cropped to x 182 to 1490, y 0 to 900 of the 1672 x 941 original. */
 @media (max-width: 1023px) {
@@ -57,8 +57,9 @@
 
 .temple-nav { position: fixed; inset: auto 0 max(0.6rem, env(safe-area-inset-bottom)) 0; z-index: 40; display: flex; justify-content: center; padding: 0 max(0.5rem, env(safe-area-inset-right)) 0 max(0.5rem, env(safe-area-inset-left)); pointer-events: none; }
 .temple-nav__bar { position: relative; display: flex; min-width: 0; max-width: 100%; overflow: hidden; border-radius: 999px; border: 2px solid #e8ad35; background: #fff6e2; padding: 0.25rem; box-shadow: 0 10px 28px rgb(30 12 0 / 0.4); pointer-events: auto; }
-.temple-nav ul { position: relative; display: flex; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 2.75rem; scrollbar-width: none; border-radius: 999px; }
-.temple-nav ul::-webkit-scrollbar { display: none; }
+.temple-nav__strip { position: relative; display: flex; min-width: 0; overflow: hidden; border-radius: 999px; }
+.temple-nav__strip ul { position: relative; display: flex; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 2.75rem; scrollbar-width: none; border-radius: 999px; }
+.temple-nav__strip ul::-webkit-scrollbar { display: none; }
 /* Arrows lie over the ends of the bar, so showing one never changes how much fits. */
 .temple-nav__arrow { position: absolute; top: 0; bottom: 0; z-index: 1; display: flex; width: 2.75rem; cursor: pointer; align-items: center; color: #43230f; }
 .temple-nav__arrow[hidden] { display: none; }
@@ -69,8 +70,69 @@
 .temple-nav a:hover { background: #f3e4b8; }
 .temple-nav a[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
 
+.temple-nav__map { display: grid; flex: none; width: 2.75rem; cursor: pointer; place-items: center; align-self: center; aspect-ratio: 1; margin-right: 0.25rem; border-radius: 999px; background: #7a431d; color: #ffe08a; }
+.temple-map { position: fixed; pointer-events: auto; inset: auto 0 calc(max(0.6rem, env(safe-area-inset-bottom)) + 4.25rem) 0; margin: 0 auto; width: min(26rem, calc(100% - 1rem)); max-height: calc(100svh - 6.5rem); overflow-y: auto; border: 3px solid #e8ad35; border-radius: 1.5rem; background: #fff6e2; padding: 0.6rem; color: #43230f; box-shadow: 0 18px 50px rgb(30 12 0 / 0.5); }
+.temple-map::backdrop { background: rgb(40 18 4 / 0.45); }
+.temple-map ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.temple-map li { display: grid; }
+.temple-map a { display: flex; min-height: 4.25rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; border-radius: 1rem; border: 1px solid #e6cf8f; padding: 0.35rem 0.2rem; text-align: center; font-size: 0.75rem; line-height: 1.35; text-wrap: balance; }
+.temple-map a:hover { background: #f3e4b8; }
+.temple-map a[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
+@media (orientation: landscape) and (max-height: 31rem) { .temple-map { width: min(44rem, calc(100% - 1rem)); } .temple-map ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* A wide screen already shows the whole row. */
+@media (min-width: 64rem) { .temple-nav__map, .temple-map { display: none; } }
+
+/* ---------- the grid every corner is laid out on ----------
+   Small screens: one column of tiles. Tablets, laptops and phones turned sideways: two. */
+.corner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.5rem; width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(0.75rem, 4vw, 1.5rem); }
+.corner > * { min-width: 0; }
+/* One column stays a comfortable reading width. */
+@media (max-width: 47.99rem) { .corner { max-width: 36rem; } }
+.corner--hall { grid-template-areas: "art" "altar" "stage" "seats" "links"; }
+.corner--recite { grid-template-areas: "pick" "ring" "acts"; }
+.area-art { grid-area: art; } .area-altar { grid-area: altar; } .area-stage { grid-area: stage; } .area-seats { grid-area: seats; } .area-links { grid-area: links; }
+.area-pick { grid-area: pick; } .area-ring { grid-area: ring; } .area-acts { grid-area: acts; }
+.recite-ring { position: relative; width: 100%; max-width: 28rem; margin-inline: auto; aspect-ratio: 1; margin-bottom: 0.75rem; container-type: inline-size; }
+/* A small ring needs smaller words to keep the chant inside its beads. */
+@container (max-width: 19rem) {
+  .recite-core { inset: 9%; padding: 0.25rem 0.75rem; }
+  .recite-core > span:first-child { font-size: 1rem; line-height: 1.35; }
+  .recite-core output { margin-top: 0.25rem; }
+  .recite-core .btn-primary { margin-top: 0.25rem; padding: 0.35rem 1.25rem; }
+}
+@media (min-width: 48rem), (min-width: 36rem) and (orientation: landscape) {
+  .corner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .corner--hall { grid-template-areas: "art altar" "stage stage" "seats seats" "links links"; }
+  .corner--hall > .area-art, .corner--hall > .area-altar { align-self: center; }
+  .corner--recite { grid-template-areas: "pick ring" "acts ring"; grid-template-rows: auto 1fr; }
+  .corner--sutra { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .corner--bell { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; }
+}
+
+/* ---------- short screens: phones turned sideways ---------- */
+@media (max-width: 30rem), (max-height: 31rem) {
+  .room { padding-top: 4rem; }
+  .room-head { margin-bottom: 1.25rem; }
+  .room-sign { min-width: 12rem; padding: 0.35rem 1.5rem 0.5rem; }
+  .room-sign svg { display: none; }
+  .room-sign h1 { font-size: 1.5rem; line-height: 1.5; }
+  .room-lede { margin-top: 0.75rem; padding: 0.35rem 1rem; font-size: 0.9rem; }
+}
+/* Sized by the height of the screen as well, so that the ring is seen whole. */
+@media (orientation: landscape) and (max-height: 31rem) {
+  .recite-ring { max-width: min(28rem, calc(100svh - 7rem)); }
+}
+@media (pointer: coarse) {
+  .wall-turn { width: 2.75rem; height: 2.75rem; }
+  .field { min-height: 2.75rem; }
+}
+
 /* ---------- courtyard: a bright spring morning ---------- */
 .room-yard { background: linear-gradient(#cfe8f2, #fdf2d6 30%, #dbe7b9); }
+/* Upright phones pan across the courtyard; where the screen is short it shrinks to be seen whole. */
+.yard-scene { min-width: 36rem; margin-inline: auto; }
+@media (min-width: 48rem) { .yard-scene { min-width: 46rem; } }
+@media (orientation: landscape) and (max-height: 31rem) { .yard-scene { min-width: 0; max-width: calc((100svh - 5rem) * 16 / 9); } }
 
 /* ---------- main hall: red lacquer and gold ---------- */
 .room-hall { background: radial-gradient(ellipse at 50% 25%, #ffd98a, transparent 55%), linear-gradient(#6e1d14, #a8432a 35%, #f1d9a6 70%, #fff3d6); }
@@ -91,6 +153,8 @@
 .jewel-halo { position: absolute; left: 50%; top: 6rem; width: 44rem; aspect-ratio: 1; translate: -50% 0; border-radius: 999px; background: repeating-conic-gradient(rgb(255 224 138 / 0.16) 0 5deg, transparent 5deg 15deg); mask-image: radial-gradient(circle, #000 20%, transparent 68%); }
 .jewel-stele { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 27rem; margin-bottom: 2rem; border-radius: 999px 999px 1rem 1rem; border: 3px solid #e8ad35; background: linear-gradient(#fffaf0, #f3e4b8); padding: 2.5rem 1.5rem 3rem; text-align: center; box-shadow: inset 0 0 0 6px #fff6e2, inset 0 0 0 7px #e8ad35, 0 20px 40px rgb(10 8 30 / 0.45); }
 @media (min-width: 768px) { .jewel-stele--buddha { order: 2; min-height: 32rem; } .jewel-stele--dharma { order: 1; } .jewel-stele--sangha { order: 3; } }
+/* In one column each stele is only as tall as its words. */
+@media (max-width: 47.99rem) { .jewel-stele { min-height: 0; margin-bottom: 0; border-radius: 6rem 6rem 1rem 1rem; padding: 1.5rem 1.25rem 2.25rem; } }
 .jewel-stele__mark { display: grid; width: 4rem; height: 4rem; place-items: center; border-radius: 999px; background: #7a431d; color: #ffe08a; }
 .jewel-stele__mark svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .jewel-stele__lotus { position: absolute; inset: auto 0 -1.6rem; display: flex; justify-content: center; }
@@ -114,26 +178,55 @@
 .room-wish { background: radial-gradient(ellipse 80% 30rem at 50% 0, #2f5a38 45%, transparent 75%), linear-gradient(#8fb878, #dbe7b9 50%, #fff6e2); }
 .wishing-tree > div { max-width: 64rem; }
 .wishing-tree form { max-width: 42rem; margin-inline: auto; border-radius: 1.5rem; border: 2px solid #e8ad35; background: #fff6e2; padding: 1.5rem; box-shadow: 0 14px 30px rgb(20 50 25 / 0.3); }
-.wishing-tree ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2.5rem 1.25rem; margin-top: 3.5rem; }
+.wishing-tree ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 2.5rem 1.25rem; margin-top: 3.5rem; }
 .wishing-tree ul > li { position: relative; margin: 0; border-radius: 0.5rem 0.5rem 1.5rem 1.5rem; border: 1px solid #c9974f; background: #fff1cc; box-shadow: 0 10px 20px rgb(67 45 23 / 0.2); transform-origin: 50% -2rem; animation: sway 7s ease-in-out infinite; }
 .wishing-tree ul > li:nth-child(2n) { background: #ffe1e6; animation-delay: -2.5s; }
 .wishing-tree ul > li::before { content: ""; position: absolute; left: 50%; top: -2rem; width: 2px; height: 2rem; background: #c8402f; }
 .wishing-tree ul > li::after { content: ""; position: absolute; left: calc(50% - 5px); top: 4px; width: 12px; height: 12px; border-radius: 999px; border: 2px solid #c8402f; }
 
+/* Wide screens: the writing desk stays on the left, the tree of wishes fills the right. */
+@media (min-width: 64rem) {
+  .wishing-tree > div { display: grid; max-width: 72rem; grid-template-columns: 22rem minmax(0, 1fr); align-items: start; gap: 2rem; }
+  .wishing-tree > div > :not(ul) { grid-column: 1; grid-row: 1; width: 100%; }
+  .wishing-tree ul { grid-column: 2; grid-row: 1; margin-top: 2rem; }
+}
+
 /* ---------- meditation: jade mist and a moon window ---------- */
 .room-zen { background: linear-gradient(#e8f0e6, #cfe0d3 55%, #e9e1c4); }
-.room-zen .moon-window { width: min(100%, 22rem); aspect-ratio: 1; border-radius: 999px; border-width: 10px; border-color: #6b4426; box-shadow: 0 0 0 3px #e8ad35, 0 0 60px 10px #fff8e0; }
+.room-zen .moon-window { width: min(100%, 22rem, 75svh); aspect-ratio: 1; border-radius: 999px; border-width: 10px; border-color: #6b4426; box-shadow: 0 0 0 3px #e8ad35, 0 0 60px 10px #fff8e0; }
 
 /* ---------- remembrance: the golden wall of tablets ---------- */
 .room-memorial { background: linear-gradient(#f6d9a0, #fdf0cf 40%, #f3e4b8); }
-.wall-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
-/* Never narrower than 70rem, so that names stay readable and tablets easy to tap. */
-.wall { position: relative; width: 100%; min-width: 70rem; max-width: 104.5rem; margin-inline: auto; container-type: inline-size; }
-.niche { position: absolute; display: flex; cursor: pointer; justify-content: center; align-items: flex-start; border-radius: 45% 45% 4px 4px / 30% 30% 4px 4px; }
+/* Small devices first: a name board, a grid of tablets, then the altar, all cut from one painting. */
+.wall { position: relative; width: 100%; margin-inline: auto; }
+.wall__art { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wall::before, .wall__altar { content: ""; display: block; max-width: 52rem; margin-inline: auto; background: url(/art/khu-tuong-niem.webp) no-repeat; background-size: 200.96% auto; }
+.wall::before { aspect-ratio: 832 / 170; background-position: 50% 1.95%; }
+.wall__altar { position: relative; aspect-ratio: 832 / 270; background-position: 50% 83.46%; }
+.wall__incense { position: absolute; left: 46.15%; top: -30.4%; width: 9.62%; pointer-events: none; }
+.wall__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(5.5rem, 30%), 1fr)); gap: 0.5rem; max-width: 52rem; margin-inline: auto; padding: 0.75rem; background: linear-gradient(#b9772c, #e0a94f 12%, #e0a94f 88%, #b9772c); }
+.wall__cell { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 0.3rem; border-radius: 0.5rem; border: 1px solid #f6cd74; background: radial-gradient(ellipse at 50% 40%, #ffe6ad, #d7a25a); padding: 0.4rem 0.3rem; }
+.wall__cell--empty { display: none; }
+.wall__grid:not(:has(.niche)) { display: none; }
+.niche { display: flex; width: 100%; flex: 1; cursor: pointer; justify-content: center; border-radius: 45% 45% 4px 4px / 30% 30% 4px 4px; }
 .niche:hover, .niche:focus-visible { background: rgb(255 250 220 / 0.3); box-shadow: 0 0 18px 4px rgb(255 220 120 / 0.8); }
-.tablet { display: flex; width: 74%; height: 72%; margin-top: 9%; align-items: center; justify-content: center; overflow: hidden; padding: 2px; border: 2px solid #e8ad35; border-radius: 999px 999px 3px 3px / 40% 40% 3px 3px; background: linear-gradient(#8a2a16, #561409); box-shadow: 0 3px 8px rgb(80 35 0 / 0.45); }
-.tablet > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: #ffe9a8; font-family: var(--font-display); font-size: max(10px, 0.82cqw); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-.nameplate { position: absolute; display: flex; pointer-events: none; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 3px; background: linear-gradient(#7a4a0c, #5a3206); color: #ffe9a8; font-size: max(8px, 0.62cqw); line-height: 1; }
+.tablet { display: flex; width: 100%; min-height: 6.5rem; align-items: center; justify-content: center; overflow: hidden; padding: 0.75rem 0.25rem 0.35rem; border: 2px solid #e8ad35; border-radius: 999px 999px 3px 3px / 40% 40% 3px 3px; background: linear-gradient(#8a2a16, #561409); box-shadow: 0 3px 8px rgb(80 35 0 / 0.45); }
+.tablet > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: #ffe9a8; font-family: var(--font-display); font-size: 0.8rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.nameplate { display: flex; pointer-events: none; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 3px; background: linear-gradient(#7a4a0c, #5a3206); padding: 0.15rem 0.35rem; color: #ffe9a8; font-size: 0.65rem; line-height: 1.2; }
+/* Wide enough for the whole painting: every tablet goes into its painted niche. */
+@media (min-width: 70rem) {
+  .wall { max-width: 104.5rem; container-type: inline-size; }
+  .wall::before { display: none; }
+  .wall__art { position: static; display: block; width: 100%; height: auto; clip-path: none; }
+  .wall__grid, .wall__grid:not(:has(.niche)), .wall__cell, .wall__cell--empty { display: contents; }
+  .wall__altar { position: absolute; inset: 0; max-width: none; aspect-ratio: auto; background: none; pointer-events: none; }
+  .wall__incense { left: 48.09%; top: 50.8%; width: 4.78%; }
+  .niche, .nameplate { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); }
+  .niche { flex: none; align-items: flex-start; }
+  .tablet { width: 74%; height: 72%; min-height: 0; margin-top: 9%; padding: 2px; }
+  .tablet > span { font-size: max(10px, 0.82cqw); line-height: 1.2; }
+  .nameplate { padding: 0; font-size: max(8px, 0.62cqw); line-height: 1; }
+}
 .wall-turn { width: 2.25rem; height: 2.25rem; cursor: pointer; border-radius: 999px; border: 1px solid #8a5d12; font-size: 1.25rem; line-height: 1; }
 .wall-turn:disabled { cursor: default; opacity: 0.35; }
 .ancestor-card { margin: auto; width: min(26rem, calc(100vw - 2rem)); border: 3px solid #e8ad35; border-radius: 3rem 3rem 1rem 1rem; background: #fff6e2; color: #43230f; box-shadow: 0 24px 60px rgb(30 12 0 / 0.5); }
@@ -145,6 +238,7 @@
 .bell-scene:focus-visible .bell-frame { outline: 3px solid #fff; outline-offset: 6px; }
 .bell-shake { transform-origin: 50% 20%; animation: bell-shake 2.4s ease-out; }
 @keyframes bell-shake { 0% { transform: scale(1) rotate(0); } 8% { transform: scale(1.025) rotate(0.5deg); } 25% { transform: scale(1.015) rotate(-0.4deg); } 50% { transform: scale(1.008) rotate(0.2deg); } 100% { transform: scale(1) rotate(0); } }
+@media (orientation: landscape) and (max-height: 31rem) { .bell-scene { max-width: calc((100svh - 6rem) * 1.5); } }
 .bell-fx { position: absolute; inset: 0; pointer-events: none; }
 .bell-flash { position: absolute; left: 50%; top: 52%; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 999px; background: radial-gradient(circle, rgb(255 236 170 / 0.75), transparent 68%); opacity: 0; animation: bell-flash 1.6s ease-out; }
 @keyframes bell-flash { 0% { opacity: 0.9; scale: 0.7; } 100% { opacity: 0; scale: 1.5; } }
@@ -167,3 +261,5 @@
 
 /* ---------- about: a letter of welcome under the morning sun ---------- */
 .room-about { background: radial-gradient(ellipse at 50% 0, #fff3c4, transparent 60%), linear-gradient(#f6d9a0, #fdf2d6 45%, #dbe7b9); }
+.about-grid { display: grid; gap: 2rem; }
+@media (min-width: 40rem) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 2.5rem; padding-inline: 2.5rem; } }

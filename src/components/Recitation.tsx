@@ -24,7 +24,9 @@ export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages:
     <section className="room room-recite">
       <RoomSign title={pages.names["niem-phat"]} body={pages.recitePrompt} />
 
-      <div role="group" aria-label={t.choose} className="relative flex justify-center gap-3 px-4 md:gap-8">
+      <div className="corner corner--recite text-center">
+      <div className="area-pick">
+      <div role="group" aria-label={t.choose} className="flex justify-center gap-3 md:gap-8">
         {deities.map((d) => (
           <button key={d} type="button" onClick={() => setDeity(d)} aria-pressed={d === deity} className="medallion">
             <BuddhaStatue deity={d} className="h-full w-full rounded-full" />
@@ -32,13 +34,13 @@ export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages:
           </button>
         ))}
       </div>
-
-      <div className="relative mx-auto mt-6 max-w-xl px-4 text-center">
-        <h2 className="font-display text-3xl text-gold-light">{current.name}</h2>
+        <h2 className="font-display mt-6 text-3xl text-gold-light">{current.name}</h2>
         <p className="mt-2 text-cream/85">{current.about}</p>
 
+      </div>
+
         {/* the whole string of beads is the button's frame: the chant sits inside it */}
-        <div className="relative mx-auto mt-6 aspect-square w-full max-w-md">
+        <div className="area-ring recite-ring">
           <svg viewBox="0 0 200 212" role="img" aria-label={`${t.beads}: ${count} / ${BEADS}`} className="absolute inset-0 h-full w-full overflow-visible">
             {Array.from({ length: BEADS }, (_, i) => {
               const a = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
@@ -64,7 +66,7 @@ export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages:
           </button>
         </div>
 
-        <div className="mt-8 flex justify-center gap-3">
+        <div className="area-acts flex justify-center gap-3">
           <button
             type="button"
             onClick={() => {

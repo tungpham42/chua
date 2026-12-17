@@ -10,11 +10,11 @@ export default async function AboutPage(props: PageProps) {
     <section className="room room-about">
       <RoomSign title={t.pages.names["gioi-thieu"]} body={t.about.lede} />
 
-      <div className="mx-auto max-w-2xl px-4 text-center">
+      <div className="mx-auto max-w-4xl px-4 text-center">
         <Vignette art="san" className="mx-auto mb-10 max-w-sm" />
-        <article className="scroll">
+        <article className="scroll about-grid">
           {t.about.sections.map((s) => (
-            <div key={s.title} className="mb-8 last:mb-0">
+            <div key={s.title}>
               <h2 className="font-display text-2xl text-balance">{s.title}</h2>
               <p className="mt-2 text-pretty">{s.body}</p>
             </div>

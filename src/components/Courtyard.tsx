@@ -159,7 +159,7 @@ export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
           role="group"
           tabIndex={0}
           aria-label={t.hint}
-          className="relative min-w-[46rem]"
+          className="yard-scene relative"
           onPointerDown={(e) =>
             (press.current = { x: e.clientX, y: e.clientY })
           }

@@ -22,14 +22,14 @@ export default function MeditationHall({ t, you }: { t: Dictionary["zen"]; you: 
       </svg>
       <RoomSign title={t.title} body={t.body} />
 
-      <div className="relative mx-auto max-w-3xl px-5 text-center">
-        <Vignette art="thien-duong" className="moon-window mx-auto" />
+      <div className="corner corner--zen text-center">
+        <Vignette art="thien-duong" className="moon-window mx-auto self-center" />
 
-        <div className="mx-auto mt-6 max-w-md rounded-[3rem] bg-ivory/80 pb-6 shadow-lg backdrop-blur-sm">
+        <div className="mx-auto w-full max-w-md rounded-[3rem] bg-ivory/80 pb-6 shadow-lg backdrop-blur-sm">
           <Breathing t={t} onBreath={setBreath} />
         </div>
 
-        <div className="relative mx-auto h-60 max-w-xl md:h-72">
+        <div className="relative mx-auto h-60 w-full max-w-xl self-end md:h-72">
           <TieuStage
             label={t.scene}
             className="absolute inset-0"
@@ -42,10 +42,10 @@ export default function MeditationHall({ t, you }: { t: Dictionary["zen"]; you: 
           />
         </div>
 
-        <div className="mx-auto mt-10 max-w-2xl">
+        <div className="mx-auto w-full max-w-2xl">
           <h2 className="font-display text-3xl">{t.schedule}</h2>
           <p className="mx-auto mt-2 max-w-md text-wood-dark/80">{t.scheduleBody}</p>
-          <ul className="mt-6 grid grid-cols-3 gap-3">
+          <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
             {sittings.map((s) => (
               <li key={s.key} className="flex flex-col items-center gap-2 rounded-t-full border border-leaf/40 bg-ivory/85 px-2 pb-4 pt-8">
                 <svg viewBox="0 0 80 46" aria-hidden className="w-20 md:w-28">

@@ -38,11 +38,11 @@ export default function MainHall({
 
       <RoomSign title={t.plaque} body={t.body} />
 
-      <div className="relative mx-auto max-w-4xl px-6 text-center md:px-10">
+      <div className="corner corner--hall text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/chanh-dien.webp" alt="" width={1102} height={753} className="gold-frame block h-auto w-full" />
+        <img src="/chanh-dien.webp" alt="" width={1102} height={753} className="area-art gold-frame block h-auto w-full" />
 
-        <div role="group" aria-label={t.choose} className="hall-altar">
+        <div role="group" aria-label={t.choose} className="area-altar hall-altar">
           {arrangement.map((d) => (
             <button
               key={d}
@@ -62,6 +62,7 @@ export default function MainHall({
           ))}
         </div>
 
+        <div className="area-stage">
         <div className="relative mx-auto h-56 max-w-3xl md:h-72">
           {/* Once in the courtyard, the visitors in the hall are the real ones: those who stand walk about here,
               and those who sit take a cushion below. Before that, novices stand in for them. */}
@@ -90,10 +91,13 @@ export default function MainHall({
           )}
         </div>
         <RoomControls t={courtyard} />
+        </div>
 
-        <HallSeats t={t} courtyard={courtyard} />
+        <div className="area-seats">
+          <HallSeats t={t} courtyard={courtyard} />
+        </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="area-links flex flex-wrap justify-center gap-3">
           <Link href={`/${lang}/niem-phat`} className="btn-primary inline-flex items-center gap-2">
             <Icon name="beads" />
             {names["niem-phat"]}

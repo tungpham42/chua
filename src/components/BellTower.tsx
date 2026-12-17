@@ -19,7 +19,7 @@ export default function BellTower({ t, pages }: { t: Dictionary["courtyard"]; pa
     <section className="room room-bell">
       <RoomSign title={pages.names["thinh-chuong"]} body={pages.bellBody} />
 
-      <div className="relative mx-auto max-w-4xl px-4 text-center">
+      <div className="corner corner--bell text-center">
         <button type="button" onClick={strike} aria-label={t.bell} className="bell-scene mx-auto block w-full cursor-pointer">
           <span className="bell-frame">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,9 +44,11 @@ export default function BellTower({ t, pages }: { t: Dictionary["courtyard"]; pa
           </span>
         </button>
 
-        <p className="mt-6 text-wood-dark">{t.bellHint}</p>
+        <div className="tile">
+        <p className="text-wood-dark">{t.bellHint}</p>
         <p role="status" className="font-display mt-3 text-3xl">{pages.strikes.replace("{n}", String(strikes))}</p>
         <button type="button" onClick={strike} className="btn-primary mt-4">{t.bell}</button>
+        </div>
       </div>
     </section>
   );

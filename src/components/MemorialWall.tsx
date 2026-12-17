@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { formatLunar, formatSolar, type Ancestor } from "@/lib/ancestors";
 import { nextAnniversary } from "@/lib/lunar";
 import type { Locale } from "@/i18n/config";
@@ -25,7 +25,6 @@ export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Di
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [chosen, setChosen] = useState<Ancestor | null>(null);
-  const scroller = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -48,12 +47,6 @@ export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Di
     };
   }, []);
 
-  // On narrow screens the painting scrolls sideways: start at the altar.
-  useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
-
   useEffect(() => {
     if (chosen) dialog.current?.showModal();
   }, [chosen]);
@@ -67,26 +60,22 @@ export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Di
 
   return (
     <>
-      <div ref={scroller} className="wall-scroll">
-        <div className="wall">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/art/khu-tuong-niem.webp" alt={t.painting} width={W} height={H} className="block h-auto w-full" />
+      {/* Wide screens: tablets sit in the painted niches. Narrower: the same painting frames a grid (see rooms.css). */}
+      <div className="wall">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/khu-tuong-niem.webp" alt={t.painting} width={W} height={H} className="wall__art" />
 
+        <div className="wall__grid">
           {rows.flatMap((row, r) =>
             columns.map((cx, c) => {
               const a = shown[r * columns.length + c];
-              const plate = { left: x(cx - 34), top: y(row.plate - 7), width: x(68), height: y(14) };
+              // Places in the painting, used only where the painting shows whole.
+              const niche = { "--l": x(cx - 54), "--t": y(row.top), "--w": x(108), "--h": y(row.plate - row.top + 8) } as CSSProperties;
+              const plate = { "--l": x(cx - 34), "--t": y(row.plate - 7), "--w": x(68), "--h": y(14) } as CSSProperties;
               return (
-                <div key={`${r}-${c}`}>
+                <div key={`${r}-${c}`} className={a ? "wall__cell" : "wall__cell wall__cell--empty"}>
                   {a && (
-                    <button
-                      type="button"
-                      onClick={() => setChosen(a)}
-                      aria-label={a.fullName}
-                      title={a.fullName}
-                      className="niche"
-                      style={{ left: x(cx - 54), top: y(row.top), width: x(108), height: y(row.plate - row.top + 8) }}
-                    >
+                    <button type="button" onClick={() => setChosen(a)} aria-label={a.fullName} title={a.fullName} className="niche" style={niche}>
                       <span className="tablet">
                         <span>{a.fullName}</span>
                       </span>
@@ -100,10 +89,12 @@ export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Di
               );
             }),
           )}
+        </div>
 
-          {/* The painted incense sticks catch light and smoke once incense is offered. */}
+        {/* The painted incense sticks catch light and smoke once incense is offered. */}
+        <div aria-hidden className="wall__altar">
           {lit && (
-            <svg aria-hidden viewBox="0 0 80 140" className="pointer-events-none absolute" style={{ left: x(804), top: y(478), width: x(80) }}>
+            <svg viewBox="0 0 80 140" className="wall__incense">
               {[[24, 106], [32, 101], [40, 90], [47, 101], [54, 106]].map(([cx, cy], i) => (
                 <g key={cx}>
                   <path className="incense-smoke" style={{ animationDelay: `${i * 0.7}s` }} d={`M${cx} ${cy} c-10 -12 10 -18 0 -32 s9 -18 0 -34`} />

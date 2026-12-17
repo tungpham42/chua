@@ -40,13 +40,14 @@ export default function MemorialCorner({
       <h1 className={locale === "vi" ? "sr-only" : "heading mb-4 px-5 text-center"}>{t.title}</h1>
       <MemorialWall locale={locale} t={ancestors} lit={anyLit} />
 
-      <div className="relative mx-auto max-w-3xl px-5 text-center">
+      <div className="corner corner--memorial mt-4 text-center">
+        <div className="tile">
         <p className="lede">{t.body}</p>
 
         <div
           role="group"
           aria-label={t.choose}
-          className="mt-8 flex flex-wrap justify-center gap-2"
+          className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2"
         >
           {deities.map((d) => (
             <button
@@ -54,7 +55,7 @@ export default function MemorialCorner({
               type="button"
               onClick={() => setDeity(d)}
               aria-pressed={d === deity}
-              className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-wood/40 text-wood hover:border-gold-dark"}`}
+              className={`min-h-11 cursor-pointer rounded-2xl border px-2 py-1.5 text-sm leading-snug text-balance transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-wood/40 text-wood hover:border-gold-dark"}`}
             >
               {names[d].name}
             </button>
@@ -100,11 +101,12 @@ export default function MemorialCorner({
           )}
         </div>
         <RoomControls t={courtyard} withJoin />
+        </div>
 
         {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
         <div
           id="loi-nguyen"
-          className="paper mx-auto mt-6 max-w-2xl scroll-mt-6 text-wood-dark"
+          className="tile paper scroll-mt-6 text-wood-dark"
         >
           <Prayers key={deity} deity={deity} locale={locale} t={t} />
         </div>

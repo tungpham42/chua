@@ -36,6 +36,7 @@ export default function TempleNav({
 }) {
   const path = usePathname();
   const list = useRef<HTMLUListElement>(null);
+  const map = useRef<HTMLDivElement>(null);
   // Which sides of the bar still have rooms out of view.
   const [more, setMore] = useState({ start: false, end: false });
 
@@ -90,6 +91,11 @@ export default function TempleNav({
   return (
     <nav aria-label={label} className="temple-nav">
       <div className="temple-nav__bar">
+        {/* Small screens cannot show twelve rooms in a row, so all of them also open as one grid. */}
+        <button type="button" popoverTarget="temple-map" aria-label={label} title={label} className="temple-nav__map">
+          <Icon name="grid" />
+        </button>
+        <div className="temple-nav__strip">
         {arrow("start")}
         <ul ref={list}>
           {rooms.map((room) => (
@@ -102,6 +108,19 @@ export default function TempleNav({
           ))}
         </ul>
         {arrow("end")}
+        </div>
+      </div>
+      <div ref={map} id="temple-map" popover="auto" aria-label={label} className="temple-map">
+        <ul>
+          {rooms.map((room) => (
+            <li key={room}>
+              <Link href={roomPath(lang, room)} aria-current={path === roomPath(lang, room) ? "page" : undefined} onClick={() => map.current?.hidePopover()}>
+                <Icon name={roomIcons[room]} />
+                <span>{names[room]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </nav>
   );

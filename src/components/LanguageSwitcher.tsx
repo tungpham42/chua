@@ -34,7 +34,7 @@ export default function LanguageSwitcher({
           aria-label={names[l]}
           aria-current={l === current ? "true" : undefined}
           onClick={() => choose(l)}
-          className={`rounded-full px-3 py-1 font-semibold transition-colors ${l === current ? "bg-wood text-ivory" : "text-wood hover:text-wood-dark"}`}
+          className={`rounded-full px-3 py-1 pointer-coarse:px-3.5 pointer-coarse:py-2 font-semibold transition-colors ${l === current ? "bg-wood text-ivory" : "text-wood hover:text-wood-dark"}`}
         >
           {l.toUpperCase()}
         </a>

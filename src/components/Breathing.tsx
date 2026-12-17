@@ -54,7 +54,7 @@ export default function Breathing({
 
   return (
     <div className="mt-10 flex flex-col items-center">
-      <div className="relative grid size-72 place-items-center md:size-80">
+      <div className="relative grid aspect-square w-[min(18rem,calc(100%_-_1.5rem))] place-items-center md:w-[min(20rem,calc(100%_-_1.5rem))]">
         <div
           aria-hidden
           className="absolute inset-0 rounded-full border border-gold/40"
@@ -82,7 +82,7 @@ export default function Breathing({
             .replace("{n}", String(Math.floor(step / phases.length) + 1))
             .replace("{total}", String(TOTAL))}
       </p>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap justify-center gap-2 px-3">
         <button
           type="button"
           onClick={() => {

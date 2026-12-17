@@ -216,9 +216,9 @@ export default function Gate({
     );
   }
 
-  function board(heading: string, items: Item[]) {
+  function board(heading: string, items: Item[], kind: "practices" | "spaces") {
     return (
-      <nav aria-label={heading} className="board">
+      <nav aria-label={heading} className={`board board--${kind}`}>
         <Icon name="lotus" className="mx-auto size-8 text-gold-light" />
         <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">
           {heading}
@@ -306,8 +306,8 @@ export default function Gate({
           <LanguageSwitcher current={lang} label={languageLabel} />
         </div>
         <div className="gate__boards">
-          {board(t.practices, practices)}
-          {board(t.spaces, spaces)}
+          {board(t.practices, practices, "practices")}
+          {board(t.spaces, spaces, "spaces")}
         </div>
       </div>
 
