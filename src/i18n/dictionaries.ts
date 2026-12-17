@@ -179,6 +179,16 @@ const en = {
     name: "Your name (optional)",
     namePlaceholder: "Leave blank to stay anonymous",
   },
+  about: {
+    lede: "BODHISARA is a digital temple for everyone: a small, quiet place you can visit from wherever you are.",
+    sections: [
+      { title: "A temple, not an app", body: "You arrive at the gate and walk from room to room. The main hall, sutra hall, meditation hall, bell tower, library and remembrance corner each have their own page." },
+      { title: "Ways to practice", body: "Offer incense, recite the Buddha’s name, offer a prayer, ring the great bell or sit in meditation, at your own pace." },
+      { title: "Company in the courtyard", body: "Step into the courtyard under an anonymous name and see the others who are there with you right now, each as a little novice." },
+      { title: "Kept gentle and private", body: "No account is needed. Comments and prayers are chosen from prepared sentences, and every reader sees them in their own language." },
+    ],
+    cta: "Return to the gate",
+  },
   footer: { farewell: "Until you return. A Di Đà Phật." },
   pages: {
     names: {
@@ -193,6 +203,7 @@ const en = {
       "thinh-chuong": "Bell tower",
       "thu-vien": "Library",
       "luu-but": "Guestbook",
+      "gioi-thieu": "About",
     },
     practices: "Dharma practice",
     spaces: "Around the temple",
@@ -204,7 +215,6 @@ const en = {
     activity: "Gathering hall",
     home: "Home",
     about: "About",
-    events: "Events",
     study: "Dharma study",
     qa: "Q&A",
     wish: "Send a prayer",
@@ -423,6 +433,16 @@ const vi: Dictionary = {
     name: "Tên của bạn (không bắt buộc)",
     namePlaceholder: "Để trống nếu muốn ẩn danh",
   },
+  about: {
+    lede: "BODHISARA là ngôi chùa số cho mọi người: một chốn nhỏ yên tĩnh để bạn ghé về, dù đang ở bất cứ đâu.",
+    sections: [
+      { title: "Một ngôi chùa, không phải một ứng dụng", body: "Bạn đến trước cổng chùa rồi dạo từng gian. Chánh điện, kinh đường, thiền đường, gác chuông, thư viện và góc tưởng niệm, mỗi nơi là một trang riêng." },
+      { title: "Thực hành Phật pháp", body: "Thắp hương, niệm Phật, cầu nguyện, thỉnh đại hồng chung hay ngồi thiền, theo nhịp của riêng bạn." },
+      { title: "Cùng nhau nơi sân chùa", body: "Bước vào sân chùa với một tên ẩn danh và thấy những người đang cùng có mặt, mỗi người là một chú tiểu." },
+      { title: "Nhẹ nhàng và kín đáo", body: "Không cần tạo tài khoản. Bình luận và lời nguyện được chọn từ những câu soạn sẵn, người đọc nào cũng thấy bằng ngôn ngữ của mình." },
+    ],
+    cta: "Trở về cổng chùa",
+  },
   footer: { farewell: "Hẹn ngày trở lại. A Di Đà Phật." },
   pages: {
     names: {
@@ -437,6 +457,7 @@ const vi: Dictionary = {
       "thinh-chuong": "Thỉnh chuông",
       "thu-vien": "Thư viện",
       "luu-but": "Lưu bút",
+      "gioi-thieu": "Giới thiệu",
     },
     practices: "Thực Hành Phật Pháp",
     spaces: "Các Không Gian Trong Chùa",
@@ -448,7 +469,6 @@ const vi: Dictionary = {
     activity: "Khu sinh hoạt",
     home: "Trang chủ",
     about: "Giới thiệu",
-    events: "Sự kiện",
     study: "Pháp học",
     qa: "Hỏi đáp",
     wish: "Gửi lời nguyện",

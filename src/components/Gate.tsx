@@ -11,7 +11,7 @@ import { rooms } from "@/lib/pages";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-/** Size of the painting, /public/cong.webp. Hotspots are given in its own pixels. */
+/** Size of both paintings, /public/cong.webp and cong-en.webp. Hotspots are given in their pixels. */
 const W = 1672;
 const H = 941;
 type Box = [left: number, top: number, right: number, bottom: number];
@@ -68,6 +68,7 @@ export default function Gate({
     if (status !== "joined") enter();
   }
 
+  const painting = lang === "vi" ? "/cong.webp" : "/cong-en.webp";
   const n = t.names;
   const places: Spot[] = [
     { label: n["chanh-dien"], to: "chanh-dien", box: [600, 178, 1070, 455] },
@@ -97,12 +98,11 @@ export default function Gate({
   ];
   const bar: (Spot & { icon: IconName })[] = [
     { label: t.home, icon: "home", to: "", box: [335, 848, 490, 925] },
-    { label: t.about, icon: "lotus", box: [495, 848, 645, 925] },
-    { label: t.events, icon: "scroll", box: [650, 848, 785, 925] },
-    { label: t.study, icon: "leaf", to: "tam-bao", box: [795, 848, 938, 925] },
-    { label: t.qa, icon: "jewels", box: [945, 848, 1068, 925] },
-    { label: t.wish, icon: "lotus", to: "tuong-niem#loi-nguyen", box: [1085, 848, 1250, 925] },
-    { label: t.contact, icon: "people", box: [1262, 848, 1372, 925] },
+    { label: t.about, icon: "lotus", to: "gioi-thieu", box: [500, 848, 635, 925] },
+    { label: t.study, icon: "leaf", to: "tam-bao", box: [690, 848, 815, 925] },
+    { label: t.qa, icon: "jewels", box: [890, 848, 990, 925] },
+    { label: t.wish, icon: "lotus", to: "tuong-niem#loi-nguyen", box: [1052, 848, 1205, 925] },
+    { label: t.contact, icon: "people", box: [1268, 848, 1372, 925] },
   ];
   const tools: Spot[] = [
     { label: t.search, box: [1390, 22, 1434, 66] },
@@ -123,7 +123,7 @@ export default function Gate({
     );
   }
 
-  /** The signboards again as real text: for phones, where the painted ones are too small, and for English. */
+  /** The signboards again as real text: for phones, where the painted ones are too small. */
   function board(heading: string, items: (Spot & { icon: IconName })[]) {
     return (
       <nav aria-label={heading} className="board">
@@ -144,12 +144,12 @@ export default function Gate({
   }
 
   return (
-    <main className={`gate ${lang === "vi" ? "gate--painted" : ""}`}>
+    <main className="gate">
       <h1 className="sr-only">{title}</h1>
-      <div aria-hidden className="gate__backdrop" />
+      <div aria-hidden className="gate__backdrop" style={{ backgroundImage: `url(${painting})` }} />
       <div className="gate__frame">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/cong.webp" alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
+        <img src={painting} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
         {places.map((s) => hotspot(s, "place"))}
         <div className="gate__painted-ui">
           {practices.map((s) => hotspot(s, "row"))}
@@ -179,6 +179,7 @@ export default function Gate({
             { label: n["tam-bao"], icon: "jewels", to: "tam-bao", box: [0, 0, 0, 0] },
             { label: n["thinh-chuong"], icon: "bell", to: "thinh-chuong", box: [0, 0, 0, 0] },
             { label: n["luu-but"], icon: "leaf", to: "luu-but", box: [0, 0, 0, 0] },
+            { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu", box: [0, 0, 0, 0] },
           ])}
         </div>
       </div>

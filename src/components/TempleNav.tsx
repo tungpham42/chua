@@ -17,6 +17,7 @@ const roomIcons: Record<Room, IconName> = {
   "thinh-chuong": "bell",
   "thu-vien": "book",
   "luu-but": "lotus",
+  "gioi-thieu": "people",
 };
 
 /** The cream bar from the foot of the gate, carried into every room. */

@@ -2,7 +2,7 @@
 
 /* ---------- the gate ---------- */
 .gate { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: #43230f; }
-.gate__backdrop { position: absolute; inset: -40px; z-index: -1; background: url(/cong.webp) center / cover; filter: blur(22px) brightness(0.7); }
+.gate__backdrop { position: absolute; inset: -40px; z-index: -1; background: center / cover; filter: blur(22px) brightness(0.7); }
 .gate__frame { position: relative; width: min(100%, calc(100svh * 1672 / 941)); margin: 0 auto; }
 .hotspot { position: absolute; display: block; cursor: pointer; border-radius: 1rem; }
 .hotspot:hover, .hotspot:focus-visible { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 6px rgb(255 214 106 / 0.75); background: rgb(255 240 180 / 0.12); }
@@ -11,12 +11,12 @@
 .hotspot--tool { border-radius: 999px; }
 .hotspot__tip { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; white-space: nowrap; border-radius: 999px; border: 1px solid #e8ad35; background: #43230f; padding: 0 0.7rem; font-size: 0.75rem; color: #ffe08a; opacity: 0; pointer-events: none; }
 .hotspot:hover .hotspot__tip, .hotspot:focus-visible .hotspot__tip { opacity: 1; }
-/* The painted lettering is Vietnamese, so its rows need no tooltip in Vietnamese. */
-.gate--painted .hotspot--row .hotspot__tip, .gate--painted .hotspot--bar .hotspot__tip { display: none; }
+/* Each language has its own painted lettering, so its rows need no tooltip. */
+.hotspot--row .hotspot__tip, .hotspot--bar .hotspot__tip { display: none; }
 .gate__menu { padding: 0.75rem 0.75rem 1.5rem; }
 .gate__notice { position: fixed; left: 50%; bottom: 12%; z-index: 40; translate: -50% 0; border-radius: 999px; border: 2px solid #e8ad35; background: #fff6e2; padding: 0.4rem 1.4rem; box-shadow: 0 10px 24px rgb(30 12 0 / 0.4); }
-/* A wide screen shows the Vietnamese painting alone; English keeps the translated boards below it. */
-@media (min-width: 1024px) { .gate--painted .gate__menu { display: none; } }
+/* A wide screen shows the painting alone. */
+@media (min-width: 1024px) { .gate__menu { display: none; } }
 /* Too small to tap on a phone: the boards below take over. */
 @media (max-width: 767px) { .gate__painted-ui { display: none; } .hotspot__tip { display: none; } }
 
@@ -104,3 +104,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wishing-tree ul > li, .float-lamp { animation: none; }
 }
+
+/* ---------- about: a letter of welcome under the morning sun ---------- */
+.room-about { background: radial-gradient(ellipse at 50% 0, #fff3c4, transparent 60%), linear-gradient(#f6d9a0, #fdf2d6 45%, #dbe7b9); }

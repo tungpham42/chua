@@ -11,6 +11,7 @@ export const rooms = [
   "thinh-chuong",
   "thu-vien",
   "luu-but",
+  "gioi-thieu",
 ] as const;
 export type Room = (typeof rooms)[number];
 
