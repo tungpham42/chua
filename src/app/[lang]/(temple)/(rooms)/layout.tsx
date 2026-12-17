@@ -18,7 +18,7 @@ export default async function RoomsLayout({ children, params }: { children: Reac
         <p className="font-display text-lg">{t.footer.farewell}</p>
         <p className="mt-2 opacity-70">© {new Date().getFullYear()} BODHISARA · bodhisara.com</p>
       </footer>
-      <TempleNav lang={lang} label={t.nav.label} names={t.pages.names} />
+      <TempleNav lang={lang} label={t.nav.label} previous={t.nav.previous} next={t.nav.next} names={t.pages.names} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon, { type IconName } from "./Icon";
 import { roomPath, rooms, type Room } from "@/lib/pages";
 
@@ -21,9 +21,23 @@ const roomIcons: Record<Room, IconName> = {
 };
 
 /** The cream bar from the foot of the gate, carried into every room. */
-export default function TempleNav({ lang, label, names }: { lang: string; label: string; names: Record<Room, string> }) {
+export default function TempleNav({
+  lang,
+  label,
+  previous,
+  next,
+  names,
+}: {
+  lang: string;
+  label: string;
+  previous: string;
+  next: string;
+  names: Record<Room, string>;
+}) {
   const path = usePathname();
   const list = useRef<HTMLUListElement>(null);
+  // Which sides of the bar still have rooms out of view.
+  const [more, setMore] = useState({ start: false, end: false });
 
   // On a narrow screen the bar scrolls sideways: keep the current room in view.
   useEffect(() => {
@@ -32,18 +46,63 @@ export default function TempleNav({ lang, label, names }: { lang: string; label:
     if (el && current) el.scrollLeft = current.offsetLeft - (el.clientWidth - current.clientWidth) / 2;
   }, [path]);
 
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const update = () => {
+      const start = el.scrollLeft > 2;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setMore((old) => (old.start === start && old.end === end ? old : { start, end }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    // Rotation, window resizing, late fonts and longer names all change what fits.
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    for (const item of Array.from(el.children)) observer.observe(item);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  const scroll = (direction: -1 | 1) => {
+    const el = list.current;
+    if (!el) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: direction * el.clientWidth * 0.7, behavior: still ? "auto" : "smooth" });
+  };
+
+  const arrow = (side: "start" | "end") => (
+    <button
+      type="button"
+      className={`temple-nav__arrow temple-nav__arrow--${side}`}
+      aria-label={side === "start" ? previous : next}
+      hidden={!more[side]}
+      onClick={() => scroll(side === "start" ? -1 : 1)}
+    >
+      <span>
+        <Icon name={side === "start" ? "left" : "right"} className="size-4" />
+      </span>
+    </button>
+  );
+
   return (
     <nav aria-label={label} className="temple-nav">
-      <ul ref={list}>
-        {rooms.map((room) => (
-          <li key={room}>
-            <Link href={roomPath(lang, room)} aria-current={path === roomPath(lang, room) ? "page" : undefined}>
-              <Icon name={roomIcons[room]} />
-              <span>{names[room]}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="temple-nav__bar">
+        {arrow("start")}
+        <ul ref={list}>
+          {rooms.map((room) => (
+            <li key={room}>
+              <Link href={roomPath(lang, room)} aria-current={path === roomPath(lang, room) ? "page" : undefined}>
+                <Icon name={roomIcons[room]} />
+                <span>{names[room]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {arrow("end")}
+      </div>
     </nav>
   );
 }

@@ -6,7 +6,7 @@ const en = {
     description:
       "Walk through the gate of BODHISARA: stroll the courtyard, bow in the main hall, read sutras, sit in meditation and light incense in remembrance.",
   },
-  nav: { label: "Path through the temple", language: "Language" },
+  nav: { label: "Path through the temple", language: "Language", previous: "Show previous rooms", next: "Show more rooms" },
   gate: {
     nav: "Gate",
     title: "The gate is open",
@@ -269,7 +269,7 @@ const vi: Dictionary = {
     description:
       "Bước qua cổng chùa BODHISARA: dạo sân chùa, lễ Phật nơi chánh điện, đọc kinh, ngồi thiền và thắp nén nhang tưởng nhớ.",
   },
-  nav: { label: "Lối đi trong chùa", language: "Ngôn ngữ" },
+  nav: { label: "Lối đi trong chùa", language: "Ngôn ngữ", previous: "Xem các gian trước", next: "Xem thêm các gian" },
   gate: {
     nav: "Cổng chùa",
     title: "Cửa Thiền rộng mở",

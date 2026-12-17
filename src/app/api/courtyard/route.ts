@@ -9,7 +9,7 @@ const spots = () => db.collection("courtyard");
 /** The least time between two moves of one visitor. */
 const MIN_GAP_MS = 100;
 /** A presence channel holds at most this many members. */
-const MAX_MEMBERS = 100;
+const MAX_MEMBERS = 10000;
 
 const unauthorized = () =>
   NextResponse.json({ error: "Sign in first." }, { status: 401 });

@@ -14,6 +14,8 @@ const icons = {
   mail: "M3 6h18v12H3V6Zm0 1 9 7 9-7",
   search: "M10.5 4a6.5 6.5 0 1 0 .1 0ZM15.5 15.5 21 21",
   user: "M12 4a4 4 0 1 0 .1 0ZM4 21c0-10 16-10 16 0",
+  left: "M15 5l-7 7 7 7",
+  right: "M9 5l7 7-7 7",
   temple: "M3 9c4 0 7-2 9-5 2 3 5 5 9 5M5 10h14M7 10v10M17 10v10M10 20v-6h4v6M4 20h16",
 };
 export type IconName = keyof typeof icons;
