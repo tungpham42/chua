@@ -6,8 +6,8 @@ import { breathPhase, stopBreath, unlockBreath } from "@/lib/breath";
 const TOTAL = 3;
 const phases = [
   { key: "in", seconds: 4, scale: 1 },
-  { key: "hold", seconds: 2, scale: 1 },
-  { key: "out", seconds: 6, scale: 0.55 },
+  { key: "hold", seconds: 7, scale: 1 },
+  { key: "out", seconds: 8, scale: 0.55 },
 ] as const;
 
 export default function Breathing({
