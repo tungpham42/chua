@@ -14,11 +14,28 @@
 /* Each language has its own painted lettering, so its rows need no tooltip. */
 .hotspot--row .hotspot__tip, .hotspot--bar .hotspot__tip { display: none; }
 .gate__menu { padding: 0.75rem 0.75rem 1.5rem; }
+.gate__menu [role="group"] a { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
+.gate__boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: 36rem; margin: 0.75rem auto 0; }
+.board__list { display: grid; align-content: start; gap: 0.25rem; }
+.gate__boards .board-item { min-height: 2.75rem; overflow-wrap: anywhere; }
+.gate__boards .board-item svg { flex-shrink: 0; }
 .gate__notice { position: fixed; left: 50%; bottom: 12%; z-index: 40; translate: -50% 0; border-radius: 999px; border: 2px solid #e8ad35; background: #fff6e2; padding: 0.4rem 1.4rem; box-shadow: 0 10px 24px rgb(30 12 0 / 0.4); }
-/* A wide screen shows the painting alone. */
-@media (min-width: 1024px) { .gate__menu { display: none; } }
-/* Too small to tap on a phone: the boards below take over. */
-@media (max-width: 767px) { .gate__painted-ui { display: none; } .hotspot__tip { display: none; } }
+/* Narrow phones: one board above the other, each listing its rooms in two columns where they fit. */
+@media (max-width: 389px) {
+  .gate__boards { grid-template-columns: minmax(0, 1fr); }
+  .board__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
+}
+/* Phones and small tablets: painted buttons are too small to tap, so the boards below take over and the
+   painting is cropped to the buildings (x 230 to 1442, y 0 to 810 of the 1672 x 941 original). */
+@media (max-width: 1023px) {
+  .gate__view { position: relative; flex-shrink: 0; overflow: hidden; width: min(100%, calc(100svh * 1212 / 810)); aspect-ratio: 1212 / 810; margin: 0 auto; }
+  /* The painted toolbar would peek in at the top right: cover it with a mirror image of the leaves beside it. */
+  .gate__view::after { content: ""; position: absolute; top: 0; right: 0; width: calc(100% * 74 / 1212); height: calc(100% * 95 / 810); background: var(--painting) 80.98% 0 / calc(100% * 1672 / 74) auto; scale: -1 1; mask-image: linear-gradient(#000 80%, transparent); pointer-events: none; }
+  .gate__frame { width: calc(100% * 1672 / 1212); margin: 0 0 0 calc(-100% * 230 / 1212); }
+  .gate__painted-ui, .hotspot__tip { display: none; }
+}
+/* A wide landscape screen shows the painting alone. */
+@media (min-width: 1280px) and (orientation: landscape) { .gate__menu { display: none; } }
 
 /* ---------- shared by the rooms ---------- */
 .room { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; padding: 4.5rem 0 4rem; }

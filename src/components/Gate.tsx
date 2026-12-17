@@ -123,13 +123,13 @@ export default function Gate({
     );
   }
 
-  /** The signboards again as real text: for phones, where the painted ones are too small. */
+  /** The signboards again as real text: for phones and tablets, where the painted ones are too small. */
   function board(heading: string, items: (Spot & { icon: IconName })[]) {
     return (
       <nav aria-label={heading} className="board">
         <Icon name="lotus" className="mx-auto size-8 text-gold-light" />
         <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">{heading}</h2>
-        <ul className="space-y-1">
+        <ul className="board__list">
           {items.map((i) => (
             <li key={i.label}>
               <Link href={href(i.to!)} onClick={i.act} className="board-item">
@@ -147,24 +147,27 @@ export default function Gate({
     <main className="gate">
       <h1 className="sr-only">{title}</h1>
       <div aria-hidden className="gate__backdrop" style={{ backgroundImage: `url(${painting})` }} />
-      <div className="gate__frame">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={painting} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
-        {places.map((s) => hotspot(s, "place"))}
-        <div className="gate__painted-ui">
-          {practices.map((s) => hotspot(s, "row"))}
-          {spaces.map((s) => hotspot(s, "row"))}
-          {bar.map((s) => hotspot(s, "bar"))}
-          {tools.map((s) => hotspot(s, "tool"))}
-          <Link
-            href={`/${other}`}
-            hrefLang={other}
-            lang={other}
-            aria-label={languageLabel}
-            className="hotspot hotspot--tool"
-            style={place([1565, 22, 1632, 66])}
-            onClick={() => (document.cookie = `NEXT_LOCALE=${other}; path=/; max-age=31536000; samesite=lax`)}
-          />
+      {/* Small screens crop the painting to its buildings, so they are drawn larger (see rooms.css). */}
+      <div className="gate__view" style={{ "--painting": `url(${painting})` } as React.CSSProperties}>
+        <div className="gate__frame">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={painting} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
+          {places.map((s) => hotspot(s, "place"))}
+          <div className="gate__painted-ui">
+            {practices.map((s) => hotspot(s, "row"))}
+            {spaces.map((s) => hotspot(s, "row"))}
+            {bar.map((s) => hotspot(s, "bar"))}
+            {tools.map((s) => hotspot(s, "tool"))}
+            <Link
+              href={`/${other}`}
+              hrefLang={other}
+              lang={other}
+              aria-label={languageLabel}
+              className="hotspot hotspot--tool"
+              style={place([1565, 22, 1632, 66])}
+              onClick={() => (document.cookie = `NEXT_LOCALE=${other}; path=/; max-age=31536000; samesite=lax`)}
+            />
+          </div>
         </div>
       </div>
 
@@ -172,7 +175,7 @@ export default function Gate({
         <div className="flex justify-center">
           <LanguageSwitcher current={lang} label={languageLabel} />
         </div>
-        <div className="mx-auto mt-3 grid max-w-xl grid-cols-2 gap-3">
+        <div className="gate__boards">
           {board(t.practices, practices)}
           {board(t.spaces, [
             ...spaces,
