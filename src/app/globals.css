@@ -154,6 +154,29 @@ body {
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
 }
 
+/* A line that travels once around the ring during each phase. Only transform
+   is animated, so it stays smooth on phones. */
+.breath-sweep {
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(
+    transparent 0 55%,
+    var(--color-gold) 80%,
+    var(--color-gold-dark) 100%
+  );
+  /* Cut out the middle, leaving a 4px band on the rim. */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: breath-sweep linear forwards;
+}
+@keyframes breath-sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* ---------- incense, candles, bell ---------- */
 .incense-smoke {
   fill: none;
@@ -389,6 +412,7 @@ body {
     transition: none;
     transform: scale(0.8) !important;
   }
+  .breath-sweep,
   .bell-ring,
   .ripple {
     display: none;

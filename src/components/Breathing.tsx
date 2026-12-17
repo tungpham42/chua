@@ -60,6 +60,15 @@ export default function Breathing({
           className="absolute inset-0 rounded-full border border-gold/40"
         />
         <div aria-hidden className="breath-orb absolute inset-0" style={size} />
+        {phase && (
+          // A new key restarts the sweep, so each phase is exactly one lap.
+          <div
+            key={step}
+            aria-hidden
+            className="breath-sweep"
+            style={{ animationDuration: `${phase.seconds}s` }}
+          />
+        )}
         <p
           aria-live="polite"
           className="font-display relative max-w-[10rem] text-2xl leading-snug"
