@@ -14,24 +14,46 @@ export const clampSpot = ({ u, v }: Spot): Spot => ({
   v: Math.min(1, Math.max(0, v)),
 });
 
-const names = [
-  "Sen",
-  "Trúc",
-  "Mai",
-  "Tùng",
-  "Cúc",
-  "Lan",
-  "Đa",
-  "Bồ Đề",
-  "Mây",
-  "Suối",
-  "Trăng",
-  "Gió",
-  "Nắng",
-  "Sương",
-  "Hạc",
-  "Nghê",
-];
+// The bank of Buddhist names: two words, a first from one list and a last from another, kept apart for men
+// and women. To add words, extend a list; names already given to visitors do not change (see usernames.ts).
+const words = (list: string) => list.split(" ");
+
+export const nameBank = {
+  male: {
+    first: words(
+      "Ngộ Minh Huệ Thiện Trí Tâm Đức Tánh Hải Thanh Trừng Thật Tế Đại Nguyên Quang Phước Bảo Tịnh Như Hòa An Kiến Chứng Giác Tổ Đạo Pháp Chánh Chân Chơn Viên Thông Quảng Nhuận Bổn Từ Phong Hoằng Viễn Hạnh Giải Siêu Đạt Linh Phổ Tường Khai Định Vĩnh",
+    ),
+    last: words(
+      "Huy Minh Đức An Thành Phúc Tâm Trí Bảo Dũng Lâm Quang Khôi Nam Hòa Tín Nghĩa Kiệt Tuấn Việt Nhân Nhật Gia Tài Khánh Khang Phong Sơn Hải Long Vũ Quân Kiên Cường Thịnh Đạt Tùng Lộc Hưng Nguyên Bình Tường Vinh Thiện Quý Đăng Phú Toàn Thắng Trung",
+    ),
+  },
+  female: {
+    first: words(
+      "Giác Diệu Huệ Tịnh Tâm Tuệ Thiện Minh An Ngọc Thanh Nhã Bảo Pháp Chánh Phương Tánh Đại Tế Tường Trừng Nguyên Bổn Hoằng Viễn Diễm Chân Chơn Như Liên Hạnh Từ Phúc Quảng Viên Phổ Nhuận Hòa Hải Thảo Kim Trúc Vân Quỳnh Hương Nguyệt Nhẫn Di Xuân",
+    ),
+    last: words(
+      "Yến Anh Linh Châu Ngọc Mai Lan Hương Hoa Hạnh An Tâm Minh Hà Thu Xuân Vân Quỳnh Trúc Diễm Thúy Huyền Như Lệ Thư Chi Hân Nhi Vy My Trâm Đào Dung Oanh Phương Thảo Ngân Khanh Tiên Tuyết Nhung Loan Hiền Nghi Uyên Giao Ái Tường Diệu Thiên",
+    ),
+  },
+};
+
+/** Pairs that read as an everyday word or a title rather than a name. Add to this list after review. */
+const excluded = new Set([
+  "An Toàn",
+  "Đại Gia",
+  "Đại Tiên",
+  "Siêu Nhân",
+  "Thông Gia",
+]);
+
+/** Every name on offer, once each: no doubled word ("Minh Minh"), and none of the excluded pairs. */
+export const buddhistNames: string[] = [
+  ...new Set(
+    Object.values(nameBank).flatMap(({ first, last }) =>
+      first.flatMap((a) => last.filter((b) => b !== a).map((b) => `${a} ${b}`)),
+    ),
+  ),
+].filter((name) => !excluded.has(name));
 
 /** FNV-1a: a small, stable number from a Firebase uid. */
 export function hashUid(uid: string) {
@@ -41,10 +63,18 @@ export function hashUid(uid: string) {
   return h >>> 0;
 }
 
-/** The anonymous username. It follows from the uid alone, so nobody can pick or borrow one. */
-export function usernameFor(uid: string) {
-  const h = hashUid(uid);
-  return `${names[h % names.length]} ${String((h >>> 8) % 10000).padStart(4, "0")}`;
+/** How many names are tried before a number is added. */
+const TRIES = 50;
+
+/**
+ * The names to try for a visitor, in order; they follow from the uid, so nobody can pick one. The first
+ * TRIES are two words. After those come numbered ones ("Minh An 2"), so the supply never runs out.
+ */
+export function nameCandidate(uid: string, attempt: number) {
+  const name =
+    buddhistNames[hashUid(`${uid}:${attempt}`) % buddhistNames.length];
+  const round = Math.floor(attempt / TRIES);
+  return round ? `${name} ${round + 1}` : name;
 }
 
 /** Where a visitor first appears: somewhere near the foot of the stone path. */

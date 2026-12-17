@@ -1,6 +1,6 @@
 "use client";
 import { useCourtyard } from "./CourtyardProvider";
-import { hashUid, usernameFor } from "@/lib/courtyard";
+import { hashUid } from "@/lib/courtyard";
 import { seatVisitors } from "@/lib/seats";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -41,6 +41,7 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
   const { status, me, members, enter } = useCourtyard();
   const joined = status === "joined";
   const seats = seatVisitors(members.map((m) => m.uid));
+  const names = new Map(members.map((m) => [m.uid, m.name]));
 
   return (
     <div className="mx-auto mt-8 max-w-3xl rounded-3xl border-4 border-double border-gold-dark/60 bg-cream-deep px-3 py-6 text-wood-dark md:px-6">
@@ -67,7 +68,7 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
               <Seat uid={uid} own={own} />
               {uid !== null && (
                 <span className={`mt-1 whitespace-nowrap rounded-full px-1.5 text-[0.68rem] md:px-2 md:text-xs ${own ? "bg-gold font-semibold" : "bg-ivory/90 text-wood"}`}>
-                  {usernameFor(uid)}
+                  {names.get(uid)}
                   {own && <span className="max-md:block"> ({courtyard.you})</span>}
                 </span>
               )}

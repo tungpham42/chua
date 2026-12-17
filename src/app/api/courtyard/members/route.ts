@@ -2,17 +2,18 @@ import { NextResponse } from "next/server";
 import { COURTYARD_CHANNEL, type Move } from "@/lib/courtyard";
 import { db } from "@/lib/firebase-admin";
 import { pusher } from "@/lib/pusher";
+import { namesOf } from "@/lib/usernames";
 
 // A presence channel can only be joined by signing in, but a guest who has not entered the courtyard
 // should still see who is there. This is that view: the channel's current members and where they stand.
-// It is read-only, and holds nothing that members do not already see of each other (a uid and a place).
+// It is read-only, and holds nothing that members do not already see of each other (a uid, a name and a place).
 
 /** A presence channel holds at most this many members. */
 const MAX_MEMBERS = 100;
 /** Every guest polls this, so one answer is shared for a few seconds instead of asking Pusher each time. */
 const CACHE_MS = 3000;
 
-type Member = { uid: string } & Partial<Move>;
+type Member = { uid: string; name?: string } & Partial<Move>;
 let cached: { at: number; members: Member[] } | undefined;
 let pending: Promise<Member[]> | undefined;
 
@@ -30,7 +31,8 @@ async function load(): Promise<Member[]> {
       const data = d.data();
       if (data) spots.set(d.id, { u: data.u, v: data.v, at: data.at });
     }
-  return ids.map((uid) => ({ uid, ...spots.get(uid) }));
+  const names = await namesOf(ids);
+  return ids.map((uid) => ({ uid, name: names.get(uid), ...spots.get(uid) }));
 }
 
 /** Who is in the courtyard now, with the last place of each. No sign-in needed. */

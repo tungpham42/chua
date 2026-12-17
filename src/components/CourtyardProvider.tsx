@@ -16,7 +16,6 @@ import {
   COURTYARD_CHANNEL,
   MOVE_EVENT,
   spawnFor,
-  usernameFor,
   type Move,
   type Spot,
 } from "@/lib/courtyard";
@@ -191,7 +190,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
       const sync = (channel: PresenceChannel) =>
         setMembers(
-          Object.keys(channel.members.members).map((uid) => ({ uid, name: usernameFor(uid) })),
+          Object.keys(channel.members.members).map((uid) => ({ uid, name: visitors.current.get(uid)?.name ?? "" })),
         );
       /** Applies a position unless we already know a newer one. */
       const place = (uid: string, move: Move) => {
@@ -200,9 +199,10 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       };
 
       /** A member starts at the place they last left, if they have one. */
-      const add = (uid: string, info?: Partial<Move>) => {
-        if (!visitors.current.has(uid))
-          visitors.current.set(uid, { uid, name: usernameFor(uid), ...spawnFor(uid), at: 0 });
+      const add = (uid: string, info?: Partial<Visitor>) => {
+        const known = visitors.current.get(uid);
+        if (!known) visitors.current.set(uid, { uid, name: info?.name ?? "", ...spawnFor(uid), at: 0 });
+        else if (info?.name) known.name = info.name;
         if (info?.u !== undefined && info.v !== undefined && info.at !== undefined)
           place(uid, { u: info.u, v: info.v, at: info.at });
       };
@@ -228,7 +228,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           // Everyone still shows up, at their starting places until they next move.
         }
       });
-      channel.bind("pusher:member_added", (m: { id: string; info?: Partial<Move> }) => {
+      channel.bind("pusher:member_added", (m: { id: string; info?: Partial<Visitor> }) => {
         add(m.id, m.info);
         sync(channel);
       });
@@ -256,14 +256,14 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           const res = await fetch("/api/courtyard/members", { cache: "no-store" });
           if (res.ok && !stop) {
             const { members: list } = (await res.json()) as {
-              members: ({ uid: string } & Partial<Move>)[];
+              members: ({ uid: string; name?: string } & Partial<Move>)[];
             };
             const ids = new Set(list.map((m) => m.uid));
             for (const uid of visitors.current.keys()) if (!ids.has(uid)) visitors.current.delete(uid);
             for (const m of list) {
               let v = visitors.current.get(m.uid);
               if (!v) {
-                v = { uid: m.uid, name: usernameFor(m.uid), ...spawnFor(m.uid), at: 0 };
+                v = { uid: m.uid, name: m.name ?? "", ...spawnFor(m.uid), at: 0 };
                 visitors.current.set(m.uid, v);
               }
               if (m.u !== undefined && m.v !== undefined && m.at !== undefined && m.at > v.at)
@@ -273,7 +273,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             setMembers((old) =>
               old.length === list.length && old.every((o, i) => o.uid === list[i].uid)
                 ? old
-                : list.map((m) => ({ uid: m.uid, name: usernameFor(m.uid) })),
+                : list.map((m) => ({ uid: m.uid, name: m.name ?? "" })),
             );
           }
         } catch {

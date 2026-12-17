@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { COURTYARD_CHANNEL, usernameFor } from "@/lib/courtyard";
+import { COURTYARD_CHANNEL } from "@/lib/courtyard";
 import { db, verifyAnonymous } from "@/lib/firebase-admin";
 import { pusher } from "@/lib/pusher";
+import { claimName } from "@/lib/usernames";
 
 /** Lets an anonymous visitor subscribe to the courtyard, under the name that goes with their uid. */
 export async function POST(req: Request) {
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
     pusher().authorizeChannel(socketId, channelName, {
       user_id: user.uid,
       user_info: {
-        name: usernameFor(user.uid),
+        name: await claimName(user.uid),
         ...(saved && { u: saved.u, v: saved.v, at: saved.at }),
       },
     }),
