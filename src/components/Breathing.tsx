@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { breathPhase, stopBreath, unlockBreath } from "@/lib/breath";
 
 const TOTAL = 3;
 const phases = [
@@ -18,6 +19,7 @@ export default function Breathing({
 }) {
   // Step counts phases from the start: -1 is idle, TOTAL * phases.length is finished.
   const [step, setStep] = useState(-1);
+  const [sound, setSound] = useState(true);
   const end = TOTAL * phases.length;
   const running = step >= 0 && step < end;
   const phase = running ? phases[step % phases.length] : null;
@@ -32,6 +34,17 @@ export default function Breathing({
   useEffect(() => {
     onBreath?.(phase ? phase.scale : null);
   }, [phase, onBreath]);
+
+  // Breathe in, hold and breathe out each get their own soft sound.
+  useEffect(() => {
+    if (!sound || !phase) {
+      stopBreath();
+      return;
+    }
+    breathPhase(phase.key, phase.seconds);
+  }, [phase, sound]);
+
+  useEffect(() => stopBreath, []);
 
   const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
   const size = {
@@ -60,13 +73,29 @@ export default function Breathing({
             .replace("{n}", String(Math.floor(step / phases.length) + 1))
             .replace("{total}", String(TOTAL))}
       </p>
-      <button
-        type="button"
-        onClick={() => setStep(running ? -1 : 0)}
-        className="btn-ghost mt-2"
-      >
-        {running ? t.stop : t.start}
-      </button>
+      <div className="mt-2 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            unlockBreath();
+            setStep(running ? -1 : 0);
+          }}
+          className="btn-ghost"
+        >
+          {running ? t.stop : t.start}
+        </button>
+        <button
+          type="button"
+          aria-pressed={sound}
+          onClick={() => {
+            unlockBreath();
+            setSound((on) => !on);
+          }}
+          className="btn-ghost"
+        >
+          {sound ? t.soundOff : t.soundOn}
+        </button>
+      </div>
     </div>
   );
 }
