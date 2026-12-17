@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Incense from "./Incense";
 import SamplePicker from "./SamplePicker";
+import { RoomSign, Vignette } from "./Scenery";
 import TieuStage from "./TieuStage";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
@@ -18,11 +19,17 @@ export default function MemorialCorner({ locale, t, deities: names, you }: { loc
   const anyLit = Object.keys(lit).length > 0;
 
   return (
-    <section id="tuong-niem" className="relative overflow-hidden bg-gradient-to-b from-[#e4d3a0] via-[#d7c58f] to-[#b9a56c] pb-24 pt-20">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_50%_0%,#fff3c455,transparent_70%)]" />
+    <section className="room room-memorial">
+      {/* evening: a moon, and lanterns drifting on the water */}
+      <div aria-hidden className="memorial-moon" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64">
+        {[6, 17, 29, 68, 80, 91].map((x, i) => (
+          <span key={x} className="float-lamp" style={{ left: `${x}%`, bottom: `${20 + (i % 3) * 55}px`, animationDelay: `${-i * 1.3}s` }} />
+        ))}
+      </div>
+      <RoomSign title={t.title} body={t.body} />
       <div className="relative mx-auto max-w-3xl px-5 text-center">
-        <span className="plaque">{t.title}</span>
-        <p className="lede mt-8 text-wood-dark/80">{t.body}</p>
+        <Vignette art="tuong-niem" className="mx-auto max-w-lg" />
 
         {/* a low altar: two candles, the burner, memorial tablets */}
         <div className="relative mx-auto mt-10 max-w-xl">
@@ -61,13 +68,13 @@ export default function MemorialCorner({ locale, t, deities: names, you }: { loc
               type="button"
               onClick={() => setDeity(d)}
               aria-pressed={d === deity}
-              className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors ${d === deity ? "border-wood-dark bg-wood-dark text-ivory" : "border-wood/40 text-wood hover:border-wood-dark"}`}
+              className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-cream/40 text-cream hover:border-gold"}`}
             >
               {names[d].name}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-wood-dark">{t.before.replace("{name}", names[deity].name)}</p>
+        <p className="mt-3 text-cream">{t.before.replace("{name}", names[deity].name)}</p>
         <button type="button" onClick={offerIncense} disabled={burning} className="btn-primary mt-3 disabled:cursor-default disabled:opacity-60">
           {burning ? t.burning : t.incense}
         </button>
@@ -87,7 +94,7 @@ export default function MemorialCorner({ locale, t, deities: names, you }: { loc
         </div>
 
         {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
-        <div className="paper mx-auto mt-6 max-w-2xl">
+        <div id="loi-nguyen" className="paper mx-auto mt-6 max-w-2xl scroll-mt-6 text-wood-dark">
           <Prayers key={deity} deity={deity} locale={locale} t={t} />
         </div>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { localeCookie, locales, type Locale } from "@/i18n/config";
 
 const names: Record<Locale, string> = { vi: "Tiếng Việt", en: "English" };
@@ -10,10 +11,11 @@ export default function LanguageSwitcher({
   current: Locale;
   label: string;
 }) {
-  function choose(e: React.MouseEvent<HTMLAnchorElement>, locale: Locale) {
+  // Stay on the same page after switching.
+  const rest = usePathname().split("/").slice(2).join("/");
+  const hrefFor = (locale: Locale) => (rest ? `/${locale}/${rest}` : `/${locale}`);
+  function choose(locale: Locale) {
     document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
-    // Stay on the same section after switching.
-    e.currentTarget.href = `/${locale}${window.location.hash}`;
   }
 
   return (
@@ -25,13 +27,13 @@ export default function LanguageSwitcher({
       {locales.map((l) => (
         <a
           key={l}
-          href={`/${l}`}
+          href={hrefFor(l)}
           hrefLang={l}
           lang={l}
           title={names[l]}
           aria-label={names[l]}
           aria-current={l === current ? "true" : undefined}
-          onClick={(e) => choose(e, l)}
+          onClick={() => choose(l)}
           className={`rounded-full px-3 py-1 font-semibold transition-colors ${l === current ? "bg-wood text-ivory" : "text-wood hover:text-wood-dark"}`}
         >
           {l.toUpperCase()}

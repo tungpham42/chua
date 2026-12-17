@@ -22,6 +22,9 @@ type Ctx = {
   /** Bumped whenever the visitor does something a novice should react to (a bow, a bell). */
   bows: number;
   bow: () => void;
+  /** Recitations counted for each statue, kept while the visitor walks between pages. */
+  counts: Partial<Record<Deity, number>>;
+  setCounts: React.Dispatch<React.SetStateAction<Partial<Record<Deity, number>>>>;
 };
 
 const TempleCtx = createContext<Ctx | null>(null);
@@ -35,6 +38,7 @@ export function TempleProvider({ children }: { children: React.ReactNode }) {
   const [deity, setDeity] = useState<Deity>("thich-ca");
   const [lit, setLit] = useState<Partial<Record<Deity, number>>>({});
   const [bows, setBows] = useState(0);
+  const [counts, setCounts] = useState<Partial<Record<Deity, number>>>({});
 
   // Each stick of incense burns for a minute.
   useEffect(() => {
@@ -60,8 +64,8 @@ export function TempleProvider({ children }: { children: React.ReactNode }) {
   const bow = useCallback(() => setBows((n) => n + 1), []);
 
   const value = useMemo(
-    () => ({ deity, setDeity, lit, offerIncense, bows, bow }),
-    [deity, lit, offerIncense, bows, bow],
+    () => ({ deity, setDeity, lit, offerIncense, bows, bow, counts, setCounts }),
+    [deity, lit, offerIncense, bows, bow, counts],
   );
   return <TempleCtx.Provider value={value}>{children}</TempleCtx.Provider>;
 }

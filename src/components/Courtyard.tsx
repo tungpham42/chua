@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CurvedRoof, Tree } from "./Architecture";
+import { Blossoms, RoomSign, Vignette } from "./Scenery";
 import CourtyardStage, { sizeAt, spotAt } from "./CourtyardStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { NO_WALK } from "./TieuStage";
@@ -187,13 +188,11 @@ export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
   );
 
   return (
-    <section
-      id="san"
-      className="relative bg-gradient-to-b from-ivory via-[#eef0cf] to-[#dbe7b9] pb-10"
-    >
-      <div className="section pb-6">
-        <span className="plaque">{t.title}</span>
-        <p className="lede mt-8">{t.body}</p>
+    <section className="room room-yard">
+      <Blossoms />
+      <RoomSign title={t.title} body={t.body} />
+      <Vignette art="san" className="relative mx-auto max-w-md" />
+      <div className="relative mx-auto max-w-5xl px-5 py-4 text-center">
         <div role="status" className="mt-4 text-sm text-leaf-dark">
           {status === "joining" && <p>{t.joining}</p>}
           {status === "error" && <p>{t.joinError}</p>}

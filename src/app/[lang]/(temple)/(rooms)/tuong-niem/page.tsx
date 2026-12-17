@@ -1,0 +1,9 @@
+import MemorialCorner from "@/components/MemorialCorner";
+import { localeOf, roomMetadata, type PageProps } from "@/lib/room-page";
+
+export const generateMetadata = roomMetadata("tuong-niem");
+
+export default async function MemorialPage(props: PageProps) {
+  const { lang, t } = await localeOf(props);
+  return <MemorialCorner locale={lang} t={t.memorial} deities={t.hall.deities} you={t.courtyard.you} />;
+}

@@ -138,145 +138,7 @@ body {
       linear-gradient(#8b5e3a, #6b4426);
   }
 
-  /* The entrance menus have different jobs and different visual identities. */
-  .entry-menu {
-    width: 100%;
-    padding: 1.15rem;
-    border-radius: 1.4rem;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 16px 38px rgb(67 45 23 / 0.12);
-  }
-  .entry-menu--practice {
-    color: #55371f;
-    border: 1px solid rgb(166 124 82 / 0.28);
-    background: rgb(255 250 239 / 0.95);
-  }
-  .entry-menu--spaces {
-    color: #314b32;
-    border: 1px solid rgb(79 125 74 / 0.24);
-    background: linear-gradient(160deg, rgb(247 250 235 / 0.97), rgb(230 239 216 / 0.95));
-  }
-  .entry-menu__eyebrow {
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    line-height: 1.5;
-    opacity: 0.68;
-  }
-  .entry-menu__title {
-    margin-top: 0.25rem;
-    margin-bottom: 0.85rem;
-    font-family: var(--font-display);
-    font-size: 1.65rem;
-    line-height: 1.1;
-  }
-  .entry-menu__list {
-    display: grid;
-    gap: 0.3rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .entry-menu__item {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 0.6rem;
-    border: 0;
-    border-radius: 0.8rem;
-    padding: 0.55rem 0.45rem;
-    color: inherit;
-    text-align: left;
-    font: inherit;
-    font-size: 0.82rem;
-    line-height: 1.35;
-    background: transparent;
-    cursor: pointer;
-    transition: background-color 160ms ease, transform 160ms ease;
-  }
-  .entry-menu__item:hover {
-    background: rgb(255 255 255 / 0.72);
-    transform: translateX(2px);
-  }
-  .entry-menu__item:focus-visible {
-    outline: 2px solid var(--color-gold-dark);
-    outline-offset: 2px;
-  }
-  .entry-menu__number {
-    display: inline-grid;
-    width: 1.65rem;
-    height: 1.65rem;
-    flex: 0 0 1.65rem;
-    place-items: center;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.72);
-    color: #98703b;
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-  }
-  .entry-menu__label {
-    flex: 1;
-  }
-  .entry-menu__arrow {
-    font-size: 1rem;
-    opacity: 0.5;
-  }
 
-  .tam-bao-section {
-    padding: 1.5rem 0.25rem 0;
-  }
-  .tam-bao-eyebrow {
-    color: #9a7440;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-  }
-  .tam-bao-card {
-    min-height: 15rem;
-    padding: 1.4rem;
-    border: 1px solid rgb(166 124 82 / 0.24);
-    border-radius: 1.35rem;
-    background: rgb(255 255 255 / 0.74);
-    box-shadow: 0 12px 32px rgb(67 45 23 / 0.06);
-  }
-  .tam-bao-card__mark {
-    display: grid;
-    width: 3rem;
-    height: 3rem;
-    place-items: center;
-    border-radius: 1rem;
-    color: #9b7138;
-    background: #f4ead2;
-  }
-  .tam-bao-card__mark svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .tam-bao-card__label {
-    margin-top: 1rem;
-    color: #98703b;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 1023px) {
-    .entry-menu {
-      max-width: 100%;
-      padding: 0.85rem;
-    }
-    .entry-menu__title {
-      font-size: 1.35rem;
-    }
-    .entry-menu__item {
-      font-size: 0.76rem;
-    }
-  }
 }
 
 /* ---------- breathing ---------- */
@@ -380,20 +242,7 @@ body {
   }
 }
 
-/* ---------- the gate ---------- */
-.gate-door {
-  transition: transform 1.8s cubic-bezier(0.5, 0, 0.2, 1);
-  transform-box: fill-box;
-}
-.gate-door.left {
-  transform-origin: 0% 50%;
-}
-.gate-door.right {
-  transform-origin: 100% 50%;
-}
-.gate-open .gate-door {
-  transform: scaleX(0.1);
-}
+/* ---------- lanterns ---------- */
 .lantern-sway {
   transform-box: fill-box;
   transform-origin: 50% 0%;
@@ -559,8 +408,5 @@ body {
   .light-shaft,
   .bell-swing.ringing {
     animation: none;
-  }
-  .gate-door {
-    transition: none;
   }
 }
