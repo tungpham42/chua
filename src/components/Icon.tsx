@@ -10,6 +10,10 @@ const icons = {
   jewels: "M12 3l3 4-3 4-3-4 3-4ZM6 12l3 4-3 4-3-4 3-4Zm12 0 3 4-3 4-3-4 3-4Z",
   scroll: "M6 4h12v16H6V4Zm-2 0h16M4 20h16M9 8h6M9 12h6M9 16h4",
   leaf: "M12 21v-6M12 15C4 14 4 7 12 3c8 4 8 11 0 12Z",
+  heart: "M12 20C5 15 3 12 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 6-9 11Z",
+  mail: "M3 6h18v12H3V6Zm0 1 9 7 9-7",
+  search: "M10.5 4a6.5 6.5 0 1 0 .1 0ZM15.5 15.5 21 21",
+  user: "M12 4a4 4 0 1 0 .1 0ZM4 21c0-10 16-10 16 0",
   temple: "M3 9c4 0 7-2 9-5 2 3 5 5 9 5M5 10h14M7 10v10M17 10v10M10 20v-6h4v6M4 20h16",
 };
 export type IconName = keyof typeof icons;

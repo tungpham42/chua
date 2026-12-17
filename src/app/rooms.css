@@ -3,16 +3,28 @@
 /* ---------- the gate ---------- */
 .gate { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: #43230f; }
 .gate__backdrop { position: absolute; inset: -40px; z-index: -1; background: center / cover; filter: blur(22px) brightness(0.7); }
-.gate__frame { position: relative; width: min(100%, calc(100svh * 1672 / 941)); margin: 0 auto; }
+.gate__frame { position: relative; container-type: inline-size; width: min(100%, calc(100svh * 1672 / 941)); margin: 0 auto; }
 .hotspot { position: absolute; display: block; cursor: pointer; border-radius: 1rem; }
-.hotspot:hover, .hotspot:focus-visible { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 6px rgb(255 214 106 / 0.75); background: rgb(255 240 180 / 0.12); }
-.hotspot--row { border-radius: 0.5rem; }
-.hotspot--bar { border-radius: 999px; }
-.hotspot--tool { border-radius: 999px; }
-.hotspot__tip { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; white-space: nowrap; border-radius: 999px; border: 1px solid #e8ad35; background: #43230f; padding: 0 0.7rem; font-size: 0.75rem; color: #ffe08a; opacity: 0; pointer-events: none; }
-.hotspot:hover .hotspot__tip, .hotspot:focus-visible .hotspot__tip { opacity: 1; }
-/* Each language has its own painted lettering, so its rows need no tooltip. */
-.hotspot--row .hotspot__tip, .hotspot--bar .hotspot__tip { display: none; }
+.hotspot:hover, .hotspot:focus-visible { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 6px rgb(255 214 106 / 0.75); background: rgb(255 240 180 / 0.14); }
+.hotspot--altar { border-radius: 999px 999px 0.4rem 0.4rem; }
+/* Name tags: little wooden boards in the manner of the one over the door. */
+.gate__tag, .gate__plaque, .gate__tagline { position: absolute; left: 50%; translate: -50% -50%; white-space: nowrap; font-family: var(--font-display); line-height: 1.5; color: #ffe9a8; border: 1px solid #e8ad35; background: linear-gradient(#6b3a18, #3f200d); }
+.gate__tag { border-radius: 999px; padding: 0.1em 0.8em; font-size: clamp(0.75rem, 1.05cqw, 1.2rem); box-shadow: 0 4px 10px rgb(40 18 0 / 0.45); transition: color 0.2s, background 0.2s; }
+.hotspot:hover .gate__tag, .hotspot:focus-visible .gate__tag { background: linear-gradient(#ffd66a, #e8a62c); color: #43230f; }
+.gate__plaque { bottom: 0; translate: -50% 0; min-width: 96%; border-radius: 0.2em; padding: 0 0.25em; text-align: center; font-size: clamp(0.56rem, 0.72cqw, 0.85rem); }
+.gate__tagline { top: 31.4%; border-radius: 999px; padding: 0.1em 1.2em; font-size: clamp(0.6rem, 1.05cqw, 1.2rem); pointer-events: none; }
+.gate__tools { position: absolute; top: 2.2%; right: 1.6%; display: flex; align-items: center; gap: 0.25rem; border-radius: 999px; background: rgb(255 246 226 / 0.94); padding: 0.25rem 0.35rem; box-shadow: 0 6px 16px rgb(40 18 0 / 0.3); }
+.gate__tool { display: grid; width: 2.25rem; height: 2.25rem; cursor: pointer; place-items: center; border-radius: 999px; }
+.gate__tool:hover, .gate__bar-item:hover { background: #f3e4b8; }
+/* The two bars lie on the empty stone path. */
+.gate__dock { position: absolute; bottom: 1.8%; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.9cqw; white-space: nowrap; font-size: clamp(0.7rem, 0.95cqw, 1.1rem); line-height: 1.6; }
+.gate__dock ul { display: flex; }
+.gate__practices { border: 2px solid #e8ad35; border-radius: 999px; background: linear-gradient(rgb(122 67 29 / 0.94), rgb(74 36 16 / 0.94)); padding: 0.3cqw 0.6cqw; color: #fff1cc; box-shadow: 0 10px 24px rgb(40 18 0 / 0.35); }
+.gate__practice { display: flex; align-items: center; gap: 0.45em; border-radius: 999px; padding: 0.45em 0.9em; }
+.gate__practice:hover { background: rgb(255 224 138 / 0.22); }
+.gate__bar { border: 2px solid #e8ad35; border-radius: 999px; background: rgb(255 246 226 / 0.95); padding: 0.25cqw; color: #43230f; box-shadow: 0 10px 24px rgb(40 18 0 / 0.35); }
+.gate__bar-item { display: flex; min-width: 7.2em; cursor: pointer; flex-direction: column; align-items: center; border-radius: 999px; padding: 0.3em 0.8em; }
+.gate__bar-item[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
 .gate__menu { padding: 0.75rem 0.75rem 1.5rem; }
 .gate__menu [role="group"] a { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
 .gate__boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: 36rem; margin: 0.75rem auto 0; }
@@ -25,14 +37,12 @@
   .gate__boards { grid-template-columns: minmax(0, 1fr); }
   .board__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
 }
-/* Phones and small tablets: painted buttons are too small to tap, so the boards below take over and the
-   painting is cropped to the buildings (x 230 to 1442, y 0 to 810 of the 1672 x 941 original). */
+/* Phones and small tablets: the painted places are too small to tap, so the boards below take over (only the
+   temple doors stay live) and the painting is cropped to x 182 to 1490, y 0 to 900 of the 1672 x 941 original. */
 @media (max-width: 1023px) {
-  .gate__view { position: relative; flex-shrink: 0; overflow: hidden; width: min(100%, calc(100svh * 1212 / 810)); aspect-ratio: 1212 / 810; margin: 0 auto; }
-  /* The painted toolbar would peek in at the top right: cover it with a mirror image of the leaves beside it. */
-  .gate__view::after { content: ""; position: absolute; top: 0; right: 0; width: calc(100% * 74 / 1212); height: calc(100% * 95 / 810); background: var(--painting) 80.98% 0 / calc(100% * 1672 / 74) auto; scale: -1 1; mask-image: linear-gradient(#000 80%, transparent); pointer-events: none; }
-  .gate__frame { width: calc(100% * 1672 / 1212); margin: 0 0 0 calc(-100% * 230 / 1212); }
-  .gate__painted-ui, .hotspot__tip { display: none; }
+  .gate__view { flex-shrink: 0; overflow: hidden; width: min(100%, calc(100svh * 1308 / 900)); aspect-ratio: 1308 / 900; margin: 0 auto; }
+  .gate__frame { width: calc(100% * 1672 / 1308); margin: 0 0 0 calc(-100% * 182 / 1308); }
+  .gate__wide, .gate__tag { display: none; }
 }
 /* A wide landscape screen shows the painting alone. */
 @media (min-width: 1280px) and (orientation: landscape) { .gate__menu { display: none; } }

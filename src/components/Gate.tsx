@@ -8,12 +8,14 @@ import { useCourtyard } from "./CourtyardProvider";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
 import { rooms } from "@/lib/pages";
+import type { Deity } from "@/lib/deities";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-/** Size of both paintings, /public/cong.webp and cong-en.webp. Hotspots are given in their pixels. */
+/** Size of the painting, /public/cong-chua.webp. Positions are given in its pixels. */
 const W = 1672;
 const H = 941;
+const PAINTING = "/cong-chua.webp";
 type Box = [left: number, top: number, right: number, bottom: number];
 const place = ([l, t, r, b]: Box) => ({
   left: `${(l / W) * 100}%`,
@@ -22,13 +24,22 @@ const place = ([l, t, r, b]: Box) => ({
   height: `${((b - t) / H) * 100}%`,
 });
 
-type Spot = {
+type Item = {
   label: string;
-  box: Box;
+  icon: IconName;
   /** Path after the language, "" for the gate itself. Leave out for things not yet open. */
   to?: string;
   act?: () => void;
 };
+/** Something in the painting that leads to a room, with a wooden name tag `tag` percent down its box. */
+type Spot = Item & { to: string; box: Box; tag: number };
+
+// The three figures painted inside the doors, each with a plaque of real text over the painted one.
+const altars: { deity: Deity; box: Box }[] = [
+  { deity: "a-di-da", box: [739, 354, 796, 449] },
+  { deity: "thich-ca", box: [798, 328, 874, 449] },
+  { deity: "quan-am", box: [876, 354, 933, 449] },
+];
 
 export default function Gate({
   lang,
@@ -42,10 +53,9 @@ export default function Gate({
   languageLabel: string;
 }) {
   const router = useRouter();
-  const { offerIncense, bow } = useTemple();
+  const { setDeity, offerIncense, bow } = useTemple();
   const { status, enter } = useCourtyard();
   const [notice, setNotice] = useState("");
-  const other: Locale = lang === "vi" ? "en" : "vi";
 
   // Links saved from the old single page (/vi#kinh-duong) lead to the room's own page.
   useEffect(() => {
@@ -68,75 +78,84 @@ export default function Gate({
     if (status !== "joined") enter();
   }
 
-  const painting = lang === "vi" ? "/cong.webp" : "/cong-en.webp";
   const n = t.names;
-  const places: Spot[] = [
-    { label: n["chanh-dien"], to: "chanh-dien", box: [600, 178, 1070, 455] },
-    { label: n["kinh-duong"], to: "kinh-duong", box: [345, 218, 585, 385] },
-    { label: n["thien-duong"], to: "thien-duong", box: [1140, 235, 1355, 385] },
-    { label: n["thinh-chuong"], to: "thinh-chuong", box: [250, 352, 475, 505] },
-    { label: n["tuong-niem"], to: "tuong-niem", box: [1140, 432, 1385, 525] },
-    { label: n["thu-vien"], to: "thu-vien", box: [255, 510, 580, 690] },
-    { label: t.activity, to: "san", act: join, box: [1090, 530, 1440, 685] },
-    { label: n["tam-bao"], to: "tam-bao", box: [755, 628, 935, 722] },
+  // The six hanging banners, nearest first on each side, and the carved stone.
+  const banners: Spot[] = [
+    { label: n["kinh-duong"], icon: "scroll", to: "kinh-duong", box: [210, 262, 290, 500], tag: 34 },
+    { label: n["thinh-chuong"], icon: "bell", to: "thinh-chuong", box: [400, 334, 450, 490], tag: 32 },
+    { label: n["thu-vien"], icon: "book", to: "thu-vien", box: [505, 372, 542, 485], tag: 35 },
+    { label: n.san, icon: "leaf", to: "san", act: join, box: [1132, 372, 1169, 485], tag: 35 },
+    { label: n["tuong-niem"], icon: "flame", to: "tuong-niem", box: [1224, 334, 1274, 490], tag: 32 },
+    { label: n["thien-duong"], icon: "sit", to: "thien-duong", box: [1395, 262, 1477, 500], tag: 34 },
+    { label: n["luu-but"], icon: "leaf", to: "luu-but", box: [22, 328, 198, 500], tag: 82 },
   ];
-  const row = (x1: number, x2: number, y: number): Box => [x1, y - 24, x2, y + 24];
-  const practices: (Spot & { icon: IconName })[] = [
-    { label: t.incense, icon: "flame", to: "tuong-niem", act: offerIncense, box: row(22, 220, 351) },
-    { label: t.recite, icon: "beads", to: "niem-phat", box: row(22, 220, 404) },
-    { label: t.prayer, icon: "lotus", to: "tuong-niem#loi-nguyen", box: row(22, 220, 457) },
-    { label: t.bell, icon: "bell", to: "thinh-chuong", act: ring, box: row(22, 220, 511) },
-    { label: t.meditate, icon: "sit", to: "thien-duong", box: row(22, 220, 565) },
+  const hall: Spot = { label: n["chanh-dien"], icon: "temple", to: "chanh-dien", box: [690, 305, 982, 540], tag: 90 };
+  const practices: Item[] = [
+    { label: t.incense, icon: "flame", to: "tuong-niem", act: offerIncense },
+    { label: t.recite, icon: "beads", to: "niem-phat" },
+    { label: t.prayer, icon: "lotus", to: "tuong-niem#loi-nguyen" },
+    { label: t.bell, icon: "bell", to: "thinh-chuong", act: ring },
+    { label: t.meditate, icon: "sit", to: "thien-duong" },
   ];
-  const spaces: (Spot & { icon: IconName })[] = [
-    { label: n["chanh-dien"], icon: "temple", to: "chanh-dien", box: row(1462, 1660, 350) },
-    { label: n["kinh-duong"], icon: "scroll", to: "kinh-duong", box: row(1462, 1660, 398) },
-    { label: n["thien-duong"], icon: "sit", to: "thien-duong", box: row(1462, 1660, 445) },
-    { label: n["tuong-niem"], icon: "flame", to: "tuong-niem", box: row(1462, 1660, 492) },
-    { label: n["thu-vien"], icon: "book", to: "thu-vien", box: row(1462, 1660, 539) },
-    { label: t.activity, icon: "people", to: "san", act: join, box: row(1462, 1660, 586) },
+  const bar: Item[] = [
+    { label: t.home, icon: "home", to: "" },
+    { label: t.about, icon: "lotus", to: "gioi-thieu" },
+    { label: t.study, icon: "jewels", to: "tam-bao" },
+    { label: t.qa, icon: "people" },
+    { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
+    { label: t.contact, icon: "mail" },
   ];
-  const bar: (Spot & { icon: IconName })[] = [
-    { label: t.home, icon: "home", to: "", box: [335, 848, 490, 925] },
-    { label: t.about, icon: "lotus", to: "gioi-thieu", box: [500, 848, 635, 925] },
-    { label: t.study, icon: "leaf", to: "tam-bao", box: [690, 848, 815, 925] },
-    { label: t.qa, icon: "jewels", box: [890, 848, 990, 925] },
-    { label: t.wish, icon: "lotus", to: "tuong-niem#loi-nguyen", box: [1052, 848, 1205, 925] },
-    { label: t.contact, icon: "people", box: [1268, 848, 1372, 925] },
+  const tools: Item[] = [
+    { label: t.search, icon: "search" },
+    { label: t.notices, icon: "bell" },
+    { label: t.account, icon: "user", to: "san", act: join },
   ];
-  const tools: Spot[] = [
-    { label: t.search, box: [1390, 22, 1434, 66] },
-    { label: t.notices, box: [1446, 22, 1490, 66] },
-    { label: t.account, to: "san", act: join, box: [1505, 22, 1549, 66] },
+  // Phones and tablets list every room here, where the painted places are too small to tap.
+  const spaces: Item[] = [
+    hall,
+    ...banners,
+    { label: n["tam-bao"], icon: "jewels", to: "tam-bao" },
+    { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu" },
   ];
 
   const href = (to: string) => (to ? `/${lang}/${to}` : `/${lang}`);
-  const soon = (label: string) => setNotice(t.soon.replace("{name}", label));
 
-  function hotspot(s: Spot, kind: string) {
-    const props = { className: `hotspot hotspot--${kind}`, style: place(s.box), "aria-label": s.label };
-    const tip = <span className="hotspot__tip" aria-hidden>{s.label}</span>;
-    return s.to === undefined ? (
-      <button key={`${kind}${s.label}`} type="button" {...props} onClick={() => soon(s.label)}>{tip}</button>
+  /** A link, or a "coming soon" button for things not yet open. */
+  function item(i: Item, className: string, iconOnly = false) {
+    const inner = (
+      <>
+        <Icon name={i.icon} />
+        {!iconOnly && <span>{i.label}</span>}
+      </>
+    );
+    const name = iconOnly ? { "aria-label": i.label, title: i.label } : {};
+    return i.to === undefined ? (
+      <button type="button" className={className} {...name} onClick={() => setNotice(t.soon.replace("{name}", i.label))}>
+        {inner}
+      </button>
     ) : (
-      <Link key={`${kind}${s.label}`} href={href(s.to)} {...props} onClick={s.act}>{tip}</Link>
+      <Link href={href(i.to)} className={className} {...name} onClick={i.act} aria-current={i.to === "" ? "page" : undefined}>
+        {inner}
+      </Link>
     );
   }
 
-  /** The signboards again as real text: for phones and tablets, where the painted ones are too small. */
-  function board(heading: string, items: (Spot & { icon: IconName })[]) {
+  function spot(s: Spot, className = "") {
+    return (
+      <Link key={s.to} href={href(s.to)} className={`hotspot ${className}`} style={place(s.box)} onClick={s.act}>
+        <span className="gate__tag" style={{ top: `${s.tag}%` }}>{s.label}</span>
+      </Link>
+    );
+  }
+
+  function board(heading: string, items: Item[]) {
     return (
       <nav aria-label={heading} className="board">
         <Icon name="lotus" className="mx-auto size-8 text-gold-light" />
         <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">{heading}</h2>
         <ul className="board__list">
           {items.map((i) => (
-            <li key={i.label}>
-              <Link href={href(i.to!)} onClick={i.act} className="board-item">
-                <Icon name={i.icon} />
-                {i.label}
-              </Link>
-            </li>
+            <li key={i.label}>{item(i, "board-item")}</li>
           ))}
         </ul>
       </nav>
@@ -146,27 +165,55 @@ export default function Gate({
   return (
     <main className="gate">
       <h1 className="sr-only">{title}</h1>
-      <div aria-hidden className="gate__backdrop" style={{ backgroundImage: `url(${painting})` }} />
-      {/* Small screens crop the painting to its buildings, so they are drawn larger (see rooms.css). */}
-      <div className="gate__view" style={{ "--painting": `url(${painting})` } as React.CSSProperties}>
+      <div aria-hidden className="gate__backdrop" style={{ backgroundImage: `url(${PAINTING})` }} />
+      {/* Small screens crop the painting towards the temple, so it is drawn larger (see rooms.css). */}
+      <div className="gate__view">
         <div className="gate__frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={painting} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
-          {places.map((s) => hotspot(s, "place"))}
-          <div className="gate__painted-ui">
-            {practices.map((s) => hotspot(s, "row"))}
-            {spaces.map((s) => hotspot(s, "row"))}
-            {bar.map((s) => hotspot(s, "bar"))}
-            {tools.map((s) => hotspot(s, "tool"))}
-            <Link
-              href={`/${other}`}
-              hrefLang={other}
-              lang={other}
-              aria-label={languageLabel}
-              className="hotspot hotspot--tool"
-              style={place([1565, 22, 1632, 66])}
-              onClick={() => (document.cookie = `NEXT_LOCALE=${other}; path=/; max-age=31536000; samesite=lax`)}
-            />
+          <img src={PAINTING} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
+          <p className="gate__tagline">{t.tagline}</p>
+
+          <nav aria-label={t.spaces} className="gate__places">
+            {spot(hall, "hotspot--hall")}
+            {banners.map((s) => spot(s, "gate__wide"))}
+            {altars.map((a) => (
+              <Link
+                key={a.deity}
+                href={href("chanh-dien")}
+                className="hotspot hotspot--altar gate__wide"
+                style={place(a.box)}
+                onClick={() => {
+                  setDeity(a.deity);
+                  bow();
+                }}
+              >
+                <span className="gate__plaque">{t.altar[a.deity]}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <div className="gate__tools gate__wide">
+            {tools.map((i) => (
+              <span key={i.label} className="contents">{item(i, "gate__tool", true)}</span>
+            ))}
+            <LanguageSwitcher current={lang} label={languageLabel} />
+          </div>
+
+          <div className="gate__dock gate__wide">
+            <nav aria-label={t.practices} className="gate__practices">
+              <ul>
+                {practices.map((i) => (
+                  <li key={i.label}>{item(i, "gate__practice")}</li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label={title} className="gate__bar">
+              <ul>
+                {bar.map((i) => (
+                  <li key={i.label}>{item(i, "gate__bar-item")}</li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </div>
       </div>
@@ -177,13 +224,7 @@ export default function Gate({
         </div>
         <div className="gate__boards">
           {board(t.practices, practices)}
-          {board(t.spaces, [
-            ...spaces,
-            { label: n["tam-bao"], icon: "jewels", to: "tam-bao", box: [0, 0, 0, 0] },
-            { label: n["thinh-chuong"], icon: "bell", to: "thinh-chuong", box: [0, 0, 0, 0] },
-            { label: n["luu-but"], icon: "leaf", to: "luu-but", box: [0, 0, 0, 0] },
-            { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu", box: [0, 0, 0, 0] },
-          ])}
+          {board(t.spaces, spaces)}
         </div>
       </div>
 
