@@ -29,6 +29,25 @@ export type CourtyardStatus = "idle" | "joining" | "joined" | "error" | "admin";
 /** The least time between two messages of our own position. */
 const SEND_GAP_MS = 200;
 
+/**
+ * Remembered in this browser once the visitor has entered the courtyard. Switching language is a full page
+ * load, so without it the visitor would drop out of the courtyard and stay out until they pressed the button
+ * again on the other language's page.
+ */
+const JOINED_KEY = "courtyard:joined";
+const rememberJoined = () => {
+  try {
+    localStorage.setItem(JOINED_KEY, "1");
+  } catch {}
+};
+const wasJoined = () => {
+  try {
+    return localStorage.getItem(JOINED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 type Ctx = {
   status: CourtyardStatus;
   /** Our own uid once entered. */
@@ -194,6 +213,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         setMe(user.uid);
         sync(channel);
         setStatus("joined");
+        rememberJoined();
         try {
           const res = await fetch(`/api/courtyard?ids=${ids.join(",")}`, {
             headers: { Authorization: `Bearer ${await idToken()}` },
@@ -217,6 +237,12 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       fail();
     }
   }, [leave]);
+
+  // Back on a page of either language after having entered: step in again, so the visitor stays in the
+  // one courtyard (the channel is shared by every language) instead of vanishing for the others.
+  useEffect(() => {
+    if (wasJoined()) enter();
+  }, [enter]);
 
   // Signing in as someone else (the admin panel, another tab) takes us out of the courtyard.
   useEffect(
