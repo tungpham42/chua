@@ -37,77 +37,80 @@ export default function MemorialCorner({
 
   return (
     <section className="room room-memorial">
-      <h1 className={locale === "vi" ? "sr-only" : "heading mb-4 px-5 text-center"}>{t.title}</h1>
+      <h1
+        className={
+          locale === "vi" ? "sr-only" : "heading mb-4 px-5 text-center"
+        }
+      >
+        {t.title}
+      </h1>
       <MemorialWall locale={locale} t={ancestors} lit={anyLit} />
 
       <div className="corner corner--memorial mt-4 text-center">
         <div className="tile">
-        <p className="lede">{t.body}</p>
+          <p className="lede">{t.body}</p>
 
-        <div
-          role="group"
-          aria-label={t.choose}
-          className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2"
-        >
-          {deities.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDeity(d)}
-              aria-pressed={d === deity}
-              className={`min-h-11 cursor-pointer rounded-2xl border px-2 py-1.5 text-sm leading-snug text-balance transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-wood/40 text-wood hover:border-gold-dark"}`}
-            >
-              {names[d].name}
-            </button>
-          ))}
-        </div>
-        <p className="mt-3 text-wood">
-          {t.before.replace("{name}", names[deity].name)}
-        </p>
-        <button
-          type="button"
-          onClick={offerIncense}
-          disabled={burning}
-          className="btn-primary mt-3 disabled:cursor-default disabled:opacity-60"
-        >
-          {burning ? t.burning : t.incense}
-        </button>
+          <div
+            role="group"
+            aria-label={t.choose}
+            className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2"
+          >
+            {deities.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDeity(d)}
+                aria-pressed={d === deity}
+                className={`min-h-11 cursor-pointer rounded-2xl border px-2 py-1.5 text-sm leading-snug text-balance transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-wood/40 text-wood hover:border-gold-dark"}`}
+              >
+                {names[d].name}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-wood">
+            {t.before.replace("{name}", names[deity].name)}
+          </p>
+          <button
+            type="button"
+            onClick={offerIncense}
+            disabled={burning}
+            className="btn-primary mt-3 disabled:cursor-default disabled:opacity-60"
+          >
+            {burning ? t.burning : t.incense}
+          </button>
 
-        <div className="relative mx-auto mt-2 h-56 max-w-md md:h-64">
-          {/* Once in the courtyard, the real visitors in this corner stand praying or sit; before that, two novices do. */}
-          {status === "joined" ? (
-            <RoomStage
-              room="memorial"
-              label={t.scene}
-              className="absolute inset-0"
-              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
-              you={you}
-              lit={burning}
-              bow={bows}
-              standing="pray"
-            />
-          ) : (
-            <TieuStage
-              label={t.scene}
-              className="absolute inset-0"
-              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
-              lit={burning}
-              bow={bows}
-              tieus={[
-                { pose: "pray", x: -0.5, z: 0 },
-                { pose: "pray", x: 0.5, z: 0.1, you: true, name: you },
-              ]}
-            />
-          )}
-        </div>
-        <RoomControls t={courtyard} withJoin />
+          <div className="relative mx-auto mt-2 h-56 max-w-md md:h-64">
+            {/* Once in the courtyard, the real visitors in this corner stand praying or sit; before that, two novices do. */}
+            {status === "joined" ? (
+              <RoomStage
+                room="memorial"
+                label={t.scene}
+                className="absolute inset-0"
+                camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+                you={you}
+                lit={burning}
+                bow={bows}
+                standing="pray"
+              />
+            ) : (
+              <TieuStage
+                label={t.scene}
+                className="absolute inset-0"
+                camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+                lit={burning}
+                bow={bows}
+                tieus={[
+                  { pose: "pray", x: -0.5, z: 0 },
+                  { pose: "pray", x: 0.5, z: 0.1, you: true, name: you },
+                ]}
+              />
+            )}
+          </div>
+          <RoomControls t={courtyard} withJoin />
         </div>
 
         {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
-        <div
-          id="loi-nguyen"
-          className="tile paper scroll-mt-6 text-wood-dark"
-        >
+        <div id="loi-nguyen" className="tile paper scroll-mt-6 text-wood-dark">
           <Prayers key={deity} deity={deity} locale={locale} t={t} />
         </div>
       </div>
