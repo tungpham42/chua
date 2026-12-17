@@ -154,11 +154,6 @@ export default function Gate({
     { label: t.study, icon: "jewels", to: "tam-bao" },
     { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
   ];
-  const tools: Item[] = [
-    { label: t.search, icon: "search" },
-    { label: t.notices, icon: "bell" },
-    { label: t.account, icon: "user", to: "san", act: join },
-  ];
   // Phones and tablets list every room here, where the painted places are too small to tap.
   const spaces: Item[] = [
     hall,
@@ -274,11 +269,6 @@ export default function Gate({
           </nav>
 
           <div className="gate__tools gate__wide">
-            {tools.map((i) => (
-              <span key={i.label} className="contents">
-                {item(i, "gate__tool", true)}
-              </span>
-            ))}
             <LanguageSwitcher current={lang} label={languageLabel} />
           </div>
 
