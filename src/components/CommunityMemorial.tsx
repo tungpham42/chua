@@ -213,27 +213,6 @@ export default function CommunityMemorial({
       </div>
 
       <div className="relative mx-auto mt-6 max-w-2xl px-4 text-center">
-        <p className="lede">{memorial.body}</p>
-        <div
-          role="group"
-          aria-label={memorial.choose}
-          className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2"
-        >
-          {deities.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDeity(d)}
-              aria-pressed={d === deity}
-              className={`min-h-11 cursor-pointer rounded-2xl border px-2 py-1.5 text-sm leading-snug text-balance transition-colors ${d === deity ? "border-gold bg-gold text-wood-dark font-semibold" : "border-wood/40 text-wood hover:border-gold-dark"}`}
-            >
-              {names[d].name}
-            </button>
-          ))}
-        </div>
-        <p className="mt-3 text-wood">
-          {memorial.before.replace("{name}", names[deity].name)}
-        </p>
         <button
           type="button"
           onClick={offerIncense}
