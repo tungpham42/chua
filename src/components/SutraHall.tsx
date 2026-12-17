@@ -3,7 +3,7 @@ import { useState } from "react";
 import { RoomSign, Vignette } from "./Scenery";
 import TieuStage from "./TieuStage";
 import { useTemple } from "./TempleContext";
-import { knockWood } from "@/lib/bell";
+import { knockWoodFish } from "@/lib/woodfish";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 export default function SutraHall({ t, you }: { t: Dictionary["sutra"]; you: string }) {
@@ -13,7 +13,7 @@ export default function SutraHall({ t, you }: { t: Dictionary["sutra"]; you: str
   const finished = step >= t.lines.length;
 
   function knock() {
-    knockWood();
+    knockWoodFish();
     setPulse((p) => p + 1);
     setStep((s) => (s >= t.lines.length ? 1 : s + 1));
   }
