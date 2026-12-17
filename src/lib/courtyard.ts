@@ -90,7 +90,7 @@ export function nameCandidate(uid: string, gender: Gender, attempt: number) {
 export function spawnFor(uid: string): Spot {
   const h = hashUid(uid);
   return {
-    u: 0.38 + ((h % 1000) / 1000) * 0.24,
+    u: 0.15 + ((h % 1000) / 1000) * 0.7,
     v: 0.55 + (((h >>> 10) % 1000) / 1000) * 0.35,
   };
 }

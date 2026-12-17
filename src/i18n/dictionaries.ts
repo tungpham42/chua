@@ -38,7 +38,7 @@ const en = {
     bellHint: "Listen until the sound is gone.",
     you: "You",
     scene:
-      "The temple courtyard with a lotus pond, garden, stone path and bell tower",
+      "The temple courtyard with a lotus pond, garden, stone path, pavilion and bell",
     novices: "Visitors in the courtyard",
   },
   hall: {
@@ -299,7 +299,7 @@ const vi: Dictionary = {
     bell: "Thỉnh chuông",
     bellHint: "Lắng nghe cho đến khi tiếng chuông tan hẳn.",
     you: "Bạn",
-    scene: "Sân chùa với hồ sen, vườn cây, đường đá và gác chuông",
+    scene: "Sân chùa với hồ sen, đường đá cuội, mái đình và chuông đồng",
     novices: "Khách đang ở trong sân chùa",
   },
   hall: {

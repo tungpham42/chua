@@ -10,13 +10,20 @@ import { hashUid, type Spot } from "@/lib/courtyard";
 
 /** The picture the novices stand in (the courtyard's SVG viewBox). */
 const W = 1200;
-const H = 640;
-/** Where the grounds begin and end, from top to bottom of the picture. */
-const FAR = 312;
-const NEAR = 606;
+const H = 675;
+/**
+ * The white pebble path in the painting, traced as [y, left edge, right edge] from the pavilion steps to
+ * the front. Novices stand on it: u runs across the path and v runs down it.
+ */
+const PATH = [
+  [372, 585, 655], [390, 610, 705], [410, 595, 728], [430, 545, 690], [450, 522, 668], [470, 548, 728],
+  [490, 575, 790], [515, 545, 808], [545, 480, 800], [575, 420, 760], [605, 372, 752], [645, 320, 785],
+] as const;
+const FAR = PATH[0][0];
+const NEAR = PATH[PATH.length - 1][0];
 /** Height in picture units of a novice at the far and near edges. */
-const SIZE_FAR = 52;
-const SIZE_NEAR = 128;
+const SIZE_FAR = 40;
+const SIZE_NEAR = 124;
 /** A novice's height in scene units, and the downward tilt of the camera. */
 const MODEL = 1.9;
 const TILT = 0.3;
@@ -24,8 +31,26 @@ const TILT = 0.3;
 const SPEED = 230;
 
 export const sizeAt = (v: number) => SIZE_FAR + (SIZE_NEAR - SIZE_FAR) * v;
+/** The left and right edges of the path at height y, kept within its two ends. */
+function edges(y: number) {
+  const at = Math.min(NEAR, Math.max(FAR, y));
+  const i = Math.max(1, PATH.findIndex(([py]) => py >= at));
+  const [y0, l0, r0] = PATH[i - 1];
+  const [y1, l1, r1] = PATH[i];
+  const k = (at - y0) / (y1 - y0);
+  return { left: l0 + (l1 - l0) * k, right: r0 + (r1 - r0) * k };
+}
 /** The spot under a point of the picture, given as fractions of its width and height. */
-export const spotAt = (x: number, y: number): Spot => ({ u: x, v: (y * H - FAR) / (NEAR - FAR) });
+export const spotAt = (x: number, y: number): Spot => {
+  const { left, right } = edges(y * H);
+  return { u: (x * W - left) / (right - left), v: (y * H - FAR) / (NEAR - FAR) };
+};
+/** The point of the picture where a spot lies: the reverse of spotAt. */
+const point = ({ u, v }: Spot) => {
+  const y = FAR + v * (NEAR - FAR);
+  const { left, right } = edges(y);
+  return { x: left + u * (right - left), y };
+};
 
 type Body = { tieu: Tieu; live: Live; x: number; y: number; heading: number; label: HTMLSpanElement };
 
@@ -89,8 +114,6 @@ export default function CourtyardStage({
       const v = new THREE.Vector3();
       let look: { x: number; y: number } | null = null;
 
-      const point = (s: Spot) => ({ x: s.u * W, y: FAR + s.v * (NEAR - FAR) });
-
       function discard(uid: string, body: Body) {
         scene.remove(body.tieu.root);
         body.tieu.root.traverse((o) => {
@@ -137,6 +160,9 @@ export default function CourtyardStage({
           if (walking) {
             b.x += (dx / dist) * SPEED * dt;
             b.y += (dy / dist) * SPEED * dt;
+            // follow the bends of the path, not a straight line over the pond
+            const { left, right } = edges(b.y);
+            b.x = Math.min(right, Math.max(left, b.x));
           } else {
             b.x = target.x;
             b.y = target.y;
