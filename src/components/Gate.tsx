@@ -60,7 +60,8 @@ export default function Gate({
   // Links saved from the old single page (/vi#kinh-duong) lead to the room's own page.
   useEffect(() => {
     const room = window.location.hash.slice(1);
-    if (room !== "cong" && (rooms as readonly string[]).includes(room)) router.replace(`/${lang}/${room}`);
+    if (room !== "cong" && (rooms as readonly string[]).includes(room))
+      router.replace(`/${lang}/${room}`);
   }, [lang, router]);
 
   useEffect(() => {
@@ -82,15 +83,64 @@ export default function Gate({
   const n = t.names;
   // The six hanging banners, nearest first on each side, and the carved stone.
   const banners: Spot[] = [
-    { label: n["kinh-duong"], icon: "scroll", to: "kinh-duong", box: [210, 262, 290, 500], tag: 34 },
-    { label: n["thinh-chuong"], icon: "bell", to: "thinh-chuong", box: [400, 334, 450, 490], tag: 32 },
-    { label: n["thu-vien"], icon: "book", to: "thu-vien", box: [505, 372, 542, 485], tag: 35 },
-    { label: n.san, icon: "leaf", to: "san", act: join, box: [1132, 372, 1169, 485], tag: 35 },
-    { label: n["tuong-niem"], icon: "flame", to: "tuong-niem", box: [1224, 334, 1274, 490], tag: 32 },
-    { label: n["thien-duong"], icon: "sit", to: "thien-duong", box: [1395, 262, 1477, 500], tag: 34 },
-    { label: n["luu-but"], icon: "leaf", to: "luu-but", box: [22, 328, 198, 500], tag: 82 },
+    {
+      label: n["kinh-duong"],
+      icon: "scroll",
+      to: "kinh-duong",
+      box: [210, 262, 290, 500],
+      tag: 34,
+    },
+    {
+      label: n["thinh-chuong"],
+      icon: "bell",
+      to: "thinh-chuong",
+      box: [400, 334, 450, 490],
+      tag: 32,
+    },
+    {
+      label: n["thu-vien"],
+      icon: "book",
+      to: "thu-vien",
+      box: [505, 372, 542, 485],
+      tag: 35,
+    },
+    {
+      label: n.san,
+      icon: "leaf",
+      to: "san",
+      act: join,
+      box: [1132, 372, 1169, 485],
+      tag: 35,
+    },
+    {
+      label: n["tuong-niem"],
+      icon: "flame",
+      to: "tuong-niem",
+      box: [1224, 334, 1274, 490],
+      tag: 32,
+    },
+    {
+      label: n["thien-duong"],
+      icon: "sit",
+      to: "thien-duong",
+      box: [1395, 262, 1477, 500],
+      tag: 34,
+    },
+    {
+      label: n["luu-but"],
+      icon: "leaf",
+      to: "luu-but",
+      box: [22, 328, 198, 500],
+      tag: 82,
+    },
   ];
-  const hall: Spot = { label: n["chanh-dien"], icon: "temple", to: "chanh-dien", box: [690, 305, 982, 540], tag: 90 };
+  const hall: Spot = {
+    label: n["chanh-dien"],
+    icon: "temple",
+    to: "chanh-dien",
+    box: [690, 305, 982, 540],
+    tag: 90,
+  };
   const practices: Item[] = [
     { label: t.incense, icon: "flame", to: "tuong-niem", act: offerIncense },
     { label: t.recite, icon: "beads", to: "niem-phat" },
@@ -102,9 +152,7 @@ export default function Gate({
     { label: t.home, icon: "home", to: "" },
     { label: t.about, icon: "lotus", to: "gioi-thieu" },
     { label: t.study, icon: "jewels", to: "tam-bao" },
-    { label: t.qa, icon: "people" },
     { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
-    { label: t.contact, icon: "mail" },
   ];
   const tools: Item[] = [
     { label: t.search, icon: "search" },
@@ -131,11 +179,22 @@ export default function Gate({
     );
     const name = iconOnly ? { "aria-label": i.label, title: i.label } : {};
     return i.to === undefined ? (
-      <button type="button" className={className} {...name} onClick={() => setNotice(t.soon.replace("{name}", i.label))}>
+      <button
+        type="button"
+        className={className}
+        {...name}
+        onClick={() => setNotice(t.soon.replace("{name}", i.label))}
+      >
         {inner}
       </button>
     ) : (
-      <Link href={href(i.to)} className={className} {...name} onClick={i.act} aria-current={i.to === "" ? "page" : undefined}>
+      <Link
+        href={href(i.to)}
+        className={className}
+        {...name}
+        onClick={i.act}
+        aria-current={i.to === "" ? "page" : undefined}
+      >
         {inner}
       </Link>
     );
@@ -143,8 +202,16 @@ export default function Gate({
 
   function spot(s: Spot, className = "") {
     return (
-      <Link key={s.to} href={href(s.to)} className={`hotspot ${className}`} style={place(s.box)} onClick={s.act}>
-        <span className="gate__tag" style={{ top: `${s.tag}%` }}>{s.label}</span>
+      <Link
+        key={s.to}
+        href={href(s.to)}
+        className={`hotspot ${className}`}
+        style={place(s.box)}
+        onClick={s.act}
+      >
+        <span className="gate__tag" style={{ top: `${s.tag}%` }}>
+          {s.label}
+        </span>
       </Link>
     );
   }
@@ -153,7 +220,9 @@ export default function Gate({
     return (
       <nav aria-label={heading} className="board">
         <Icon name="lotus" className="mx-auto size-8 text-gold-light" />
-        <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">{heading}</h2>
+        <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">
+          {heading}
+        </h2>
         <ul className="board__list">
           {items.map((i) => (
             <li key={i.label}>{item(i, "board-item")}</li>
@@ -166,12 +235,23 @@ export default function Gate({
   return (
     <main className="gate">
       <h1 className="sr-only">{title}</h1>
-      <div aria-hidden className="gate__backdrop" style={{ backgroundImage: `url(${PAINTING})` }} />
+      <div
+        aria-hidden
+        className="gate__backdrop"
+        style={{ backgroundImage: `url(${PAINTING})` }}
+      />
       {/* Small screens crop the painting towards the temple, so it is drawn larger (see rooms.css). */}
       <div className="gate__view">
         <div className="gate__frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PAINTING} alt={t.art} width={W} height={H} fetchPriority="high" className="block h-auto w-full" />
+          <img
+            src={PAINTING}
+            alt={t.art}
+            width={W}
+            height={H}
+            fetchPriority="high"
+            className="block h-auto w-full"
+          />
           <p className="gate__tagline">{t.tagline}</p>
 
           <nav aria-label={t.spaces} className="gate__places">
@@ -195,7 +275,9 @@ export default function Gate({
 
           <div className="gate__tools gate__wide">
             {tools.map((i) => (
-              <span key={i.label} className="contents">{item(i, "gate__tool", true)}</span>
+              <span key={i.label} className="contents">
+                {item(i, "gate__tool", true)}
+              </span>
             ))}
             <LanguageSwitcher current={lang} label={languageLabel} />
           </div>
@@ -229,7 +311,9 @@ export default function Gate({
         </div>
       </div>
 
-      <p role="status" className={`gate__notice ${notice ? "" : "sr-only"}`}>{notice}</p>
+      <p role="status" className={`gate__notice ${notice ? "" : "sr-only"}`}>
+        {notice}
+      </p>
     </main>
   );
 }
