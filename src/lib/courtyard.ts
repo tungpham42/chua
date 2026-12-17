@@ -14,12 +14,30 @@ export const clampSpot = ({ u, v }: Spot): Spot => ({
   v: Math.min(1, Math.max(0, v)),
 });
 
-const names = ["Sen", "Trúc", "Mai", "Tùng", "Cúc", "Lan", "Đa", "Bồ Đề", "Mây", "Suối", "Trăng", "Gió", "Nắng", "Sương", "Hạc", "Nghê"];
+const names = [
+  "Sen",
+  "Trúc",
+  "Mai",
+  "Tùng",
+  "Cúc",
+  "Lan",
+  "Đa",
+  "Bồ Đề",
+  "Mây",
+  "Suối",
+  "Trăng",
+  "Gió",
+  "Nắng",
+  "Sương",
+  "Hạc",
+  "Nghê",
+];
 
 /** FNV-1a: a small, stable number from a Firebase uid. */
 export function hashUid(uid: string) {
   let h = 2166136261;
-  for (let i = 0; i < uid.length; i++) h = Math.imul(h ^ uid.charCodeAt(i), 16777619);
+  for (let i = 0; i < uid.length; i++)
+    h = Math.imul(h ^ uid.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
@@ -32,5 +50,8 @@ export function usernameFor(uid: string) {
 /** Where a visitor first appears: somewhere near the foot of the stone path. */
 export function spawnFor(uid: string): Spot {
   const h = hashUid(uid);
-  return { u: 0.38 + ((h % 1000) / 1000) * 0.24, v: 0.55 + (((h >>> 10) % 1000) / 1000) * 0.35 };
+  return {
+    u: 0.38 + ((h % 1000) / 1000) * 0.24,
+    v: 0.55 + (((h >>> 10) % 1000) / 1000) * 0.35,
+  };
 }
