@@ -8,8 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 // The sitting places of the main hall: cushions of brown cloth laid in rows on a reed mat, with an aisle
 // down the middle. The anonymous visitors who are in the temple now each sit on one.
 
-const ROBES = ["#c08a4e", "#a9744a", "#b98f5f"];
-const SASHES = ["#d9a441", "#fbf5e6", "#c8664a"];
+const ROBES = ["#c9bec2", "#c2bdca", "#cdc1ba"];
 
 /** A brown cloth cushion (bồ đoàn), with a novice on it when the seat is taken. */
 function Seat({ uid, own }: { uid: string | null; own: boolean }) {
@@ -24,14 +23,25 @@ function Seat({ uid, own }: { uid: string | null; own: boolean }) {
       <ellipse cx="50" cy="74" rx="42" ry="14" fill="url(#seat-cloth)" />
       <ellipse cx="50" cy="74" rx="34" ry="10" fill="none" stroke="#e6cf8f" strokeOpacity=".7" strokeDasharray="3 3" />
       {uid && (
-        <g stroke="#3a2212" strokeWidth="1.5" strokeLinejoin="round">
-          {/* crossed legs and robe */}
-          <path d="M22 74 C22 66 34 64 38 56 C40 44 60 44 62 56 C66 64 78 66 78 74 C70 82 30 82 22 74Z" fill={ROBES[h % ROBES.length]} />
-          <path d="M42 49 L58 68" fill="none" stroke={own ? "#4f7d4a" : SASHES[(h >>> 4) % SASHES.length]} strokeWidth="4" />
-          <ellipse cx="50" cy="68" rx="7" ry="4" fill="#f4d2ad" />
-          {/* shaven head, eyes closed */}
-          <circle cx="50" cy="31" r="17" fill="#f4d2ad" />
-          <path d="M40 32 q4 3 8 0 M52 32 q4 3 8 0 M46 40 q4 3 8 0" fill="none" strokeLinecap="round" />
+        <g stroke="#8d6a58" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+          {/* crossed legs, robe and wide sleeves */}
+          <path d="M20 76 C20 67 32 65 36 58 C39 47 61 47 64 58 C68 65 80 67 80 76 C70 84 30 84 20 76Z" fill={ROBES[h % ROBES.length]} />
+          <path d="M39 53 C31 58 30 68 37 71 L49 65 M61 53 C69 58 70 68 63 71 L51 65" fill="none" />
+          <path d="M41 49 L53 63 M59 49 L47 63" fill="none" stroke="#80573a" strokeWidth="3.5" />
+          {/* big shaven head, ears, a laughing face */}
+          <circle cx="30.5" cy="33" r="4.5" fill="#ffdcc6" />
+          <circle cx="69.5" cy="33" r="4.5" fill="#ffdcc6" />
+          <ellipse cx="50" cy="29" rx="20" ry="19" fill="#ffe0cb" />
+          <g stroke="none" fill="#ff9d8f" opacity=".55">
+            <circle cx="37.5" cy="35" r="3.6" />
+            <circle cx="62.5" cy="35" r="3.6" />
+          </g>
+          <path d="M38.5 30 q3.5 -4.5 7 0 M54.5 30 q3.5 -4.5 7 0" fill="none" stroke="#3a2212" strokeWidth="1.8" />
+          <path d="M45 37 H55 C54.5 45 45.5 45 45 37Z" fill="#8a2f2b" stroke="none" />
+          <ellipse cx="50" cy="41.6" rx="2.8" ry="1.3" fill="#ee8279" stroke="none" />
+          {/* joined palms and a loop of wooden beads */}
+          <path d="M50 49 C47 53 45.5 58 46.5 63 H53.5 C54.5 58 53 53 50 49Z M50 51 V62" fill="#ffe0cb" />
+          <path d="M43.5 61 C42 75 58 75 56.5 61" fill="none" stroke="#b06f2e" strokeWidth="3.4" strokeDasharray="0.1 3.8" />
         </g>
       )}
     </svg>

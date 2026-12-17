@@ -45,11 +45,21 @@ type Props = {
   lit?: boolean;
 };
 
-const SKINS = ["#f4d2ad", "#e9b98c", "#d9a273", "#f7dcc0"];
-const ROBES = ["#a2723f", "#8f6038", "#9b6b3f"];
-const SASHES = ["#4f7d4a", "#d9a441", "#fbf5e6", "#c8664a"];
+const SKINS = ["#ffe0cb", "#fbd5bb", "#f6c9a8", "#ffe7d6"];
+/** Dove-grey robes, each with the slightly deeper tone of its belt and front panel. */
+const ROBES = [
+  ["#c9bec2", "#b5a9af"],
+  ["#c2bdca", "#ada7b8"],
+  ["#cdc1ba", "#b9aba3"],
+];
+const COLLAR = "#80573a";
+const BEAD = "#b06f2e";
 const INK = 0x3a2212;
+/** A softer brown than the ink of the features, for the line around each shape. */
+const LINE = 0x8d6a58;
 const UP = { x: 0, y: 1, z: 0 };
+/** Where standing feet rest, far enough forward to peek out under the hem. */
+const FOOT_Z = 0.36;
 /** How fast the visitor's novice walks, in scene units per second. */
 const WALK_SPEED = 2.2;
 /** Clicks on these keep their own meaning and never move the novice. */
@@ -65,11 +75,11 @@ export type Shared = {
 };
 
 export function shared(THREE: T): Shared {
-  const gradient = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
+  const gradient = new THREE.DataTexture(new Uint8Array([178, 222, 255]), 3, 1, THREE.RedFormat);
   gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
   gradient.needsUpdate = true;
   const cache = new Map<string, ThreeNS.MeshToonMaterial>();
-  const outline = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+  const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
 
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -112,8 +122,9 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   const { pose } = spec;
   const seated = pose === "sit" || pose === "chant";
   const skin = SKINS[idx % SKINS.length];
-  const robeColor = ROBES[idx % ROBES.length];
-  const sashColor = spec.you ? "#4f7d4a" : SASHES[(idx + 1) % SASHES.length];
+  const [robeColor, shade] = ROBES[idx % ROBES.length];
+  /** Eyes closed in calm for quiet poses, curved up in laughter for the others. */
+  const serene = pose === "sit" || pose === "chant" || pose === "pray";
 
   const root = new THREE.Group();
   root.position.z = spec.z ?? 0;
@@ -166,76 +177,104 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   pivot.add(inner);
   root.add(pivot);
 
-  // robe, sash, collar
+  // long robe in layers, crossed brown collar
   const profile = seated
     ? [[0, 0], [0.72, 0], [0.7, 0.1], [0.52, 0.3], [0.34, 0.58], [0.25, 0.74], [0, 0.74]]
-    : [[0, 0], [0.46, 0], [0.44, 0.12], [0.38, 0.45], [0.3, 0.75], [0.24, 0.86], [0, 0.86]];
+    : [[0, 0.1], [0.44, 0.1], [0.43, 0.18], [0.37, 0.48], [0.31, 0.7], [0.23, 0.86], [0, 0.86]];
   const neckY = seated ? 0.74 : 0.86;
-  inner.add(solid(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 28), robeColor, 1.04));
-  const sashY = seated ? 0.28 : 0.42;
-  const sashR = seated ? 0.54 : 0.385;
-  const sash = solid(new THREE.TorusGeometry(sashR, 0.05, 10, 32), sashColor, 1.1);
-  sash.rotation.x = Math.PI / 2;
-  sash.position.y = sashY;
-  inner.add(sash);
-  const knot = solid(new THREE.SphereGeometry(0.075, 12, 10), sashColor, 1.1);
-  knot.position.set(0.12, sashY, sashR);
-  inner.add(knot);
-  const collar = solid(new THREE.TorusGeometry(0.24, 0.05, 10, 24), "#f6ecd0", 1.1);
+  inner.add(solid(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 28), robeColor, 1.035));
+  const beltY = seated ? 0.3 : 0.47;
+  const beltR = seated ? 0.52 : 0.372;
+  const belt = solid(new THREE.TorusGeometry(beltR, 0.032, 8, 32), shade, 1.04);
+  belt.rotation.x = Math.PI / 2;
+  belt.position.y = beltY;
+  inner.add(belt);
+  if (!seated) {
+    const panel = solid(new THREE.BoxGeometry(0.2, 0.36, 0.035), shade, 1.06);
+    panel.position.set(-0.07, 0.29, 0.415);
+    panel.rotation.x = -0.18;
+    inner.add(panel);
+  }
+  const collar = solid(new THREE.TorusGeometry(0.215, 0.04, 10, 24), COLLAR, 1.06);
   collar.rotation.x = Math.PI / 2;
   collar.position.y = neckY - 0.01;
   inner.add(collar);
+  for (const s of [-1, 1]) {
+    const path = new THREE.CatmullRomCurve3(
+      [[s * 0.18, neckY, 0.16], [s * 0.11, neckY - 0.12, 0.29], [s * -0.02, neckY - 0.25, 0.345]].map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    );
+    inner.add(new THREE.Mesh(new THREE.TubeGeometry(path, 12, 0.034, 8), sh.mat(COLLAR)));
+  }
   const neck = solid(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 12), skin, 1.1);
   neck.position.y = neckY + 0.04;
   inner.add(neck);
 
-  // head: round, shaven, big eyes
+  // head: big, round and shaven, with a laughing face
   const headPivot = new THREE.Group();
-  headPivot.position.y = neckY + 0.42;
+  headPivot.position.y = neckY + 0.46;
   inner.add(headPivot);
-  const head = solid(new THREE.SphereGeometry(0.5, 28, 20), skin, 1.035);
-  head.scale.set(1, 0.94, 0.96);
+  const R = 0.52;
+  const SY = 0.95;
+  const SZ = 0.95;
+  const head = solid(new THREE.SphereGeometry(R, 32, 24), skin, 1.025);
+  head.scale.set(1, SY, SZ);
   headPivot.add(head);
-  for (const s of [-1, 1]) {
-    const ear = solid(new THREE.SphereGeometry(0.09, 10, 8), skin, 1.1);
-    ear.scale.set(0.5, 1, 0.8);
-    ear.position.set(s * 0.49, -0.03, 0);
-    headPivot.add(ear);
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: "#f19a86", transparent: true, opacity: 0.75 }));
-    cheek.scale.set(1.1, 0.7, 0.3);
-    cheek.position.set(s * 0.3, -0.12, 0.4);
-    headPivot.add(cheek);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.02), new THREE.MeshBasicMaterial({ color: INK }));
-    brow.position.set(s * 0.17, 0.16, 0.45);
-    brow.rotation.z = s * -0.12;
-    headPivot.add(brow);
-  }
-  const eyes: ThreeNS.Group[] = [];
-  for (const s of [-1, 1]) {
-    const eye = new THREE.Group();
-    eye.position.set(s * 0.17, 0.04, 0.43);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshBasicMaterial({ color: "#2a1810" }));
-    ball.scale.set(1, 1.25, 0.6);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
-    shine.position.set(0.02, 0.03, 0.05);
-    eye.add(ball, shine);
-    headPivot.add(eye);
-    eyes.push(eye);
-  }
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshToonMaterial({ color: "#e2a77f" }));
-  nose.position.set(0, -0.04, 0.48);
-  headPivot.add(nose);
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 20, Math.PI), new THREE.MeshBasicMaterial({ color: "#8a3a2a" }));
-  mouth.rotation.z = Math.PI;
-  mouth.position.set(0, -0.1, 0.465);
-  headPivot.add(mouth);
 
-  // arms are two capsules re-aimed each frame between shoulder and hand
+  /** Lays a flat feature on the face at (x, y), turned to follow the curve of the head. */
+  const onFace = (o: ThreeNS.Object3D, x: number, y: number, lift2 = 0.012) => {
+    const z = SZ * Math.sqrt(Math.max(0, R * R - x * x - (y / SY) ** 2));
+    const n = new THREE.Vector3(x, y / (SY * SY), z / (SZ * SZ)).normalize();
+    o.position.set(x, y, z).addScaledVector(n, lift2);
+    o.lookAt(o.position.clone().add(n));
+    headPivot.add(o);
+  };
+  const flat = (geo: ThreeNS.BufferGeometry, color: string | number, opacity = 1) =>
+    new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
+  /** A curved stroke: arched like a hill, or like a bowl when turned over. */
+  const arc = (r: number, thick: number, color: string | number, bowl = false) => {
+    const g = new THREE.Group();
+    const m = flat(new THREE.TorusGeometry(r, thick, 6, 20, Math.PI * 0.8), color);
+    m.rotation.z = Math.PI * (bowl ? 1.1 : 0.1);
+    m.position.y = (bowl ? r : -r) * 0.6;
+    g.add(m);
+    return g;
+  };
+
+  for (const s of [-1, 1]) {
+    const ear = solid(new THREE.SphereGeometry(0.11, 14, 12), skin, 1.09);
+    ear.scale.set(0.6, 1, 0.8);
+    ear.position.set(s * 0.52, -0.05, 0);
+    headPivot.add(ear);
+    const lobe = flat(new THREE.SphereGeometry(0.05, 10, 8), "#f3ab98");
+    lobe.scale.set(0.5, 1, 0.5);
+    lobe.position.set(s * 0.555, -0.05, 0.075);
+    headPivot.add(lobe);
+    onFace(flat(new THREE.CircleGeometry(0.085, 20), "#ff9d8f", 0.5), s * 0.29, -0.11, 0.008);
+    onFace(arc(0.075, 0.009, "#a9806a"), s * 0.19, 0.15);
+    onFace(arc(0.07, 0.018, INK, serene), s * 0.19, 0.02, 0.022);
+  }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), sh.mat("#f2b89c"));
+  onFace(nose, 0, -0.07, 0.004);
+  const mouth = new THREE.Group();
+  if (pose === "sit" || pose === "pray") {
+    mouth.add(arc(0.07, 0.014, "#a04a3c", true));
+  } else {
+    const open = flat(new THREE.CircleGeometry(0.11, 24, Math.PI, Math.PI), "#8a2f2b");
+    const tongue = flat(new THREE.CircleGeometry(0.055, 18), "#ee8279");
+    tongue.scale.y = 0.55;
+    tongue.position.set(0, -0.068, 0.002);
+    mouth.add(open, tongue);
+  }
+  onFace(mouth, 0, -0.14, 0.016);
+
+  // arms are wide sleeves, re-aimed each frame between shoulder and hand
   const shoulderY = neckY - 0.1;
-  const shoulders = [new THREE.Vector3(-0.26, shoulderY, 0.02), new THREE.Vector3(0.26, shoulderY, 0.02)];
-  const arms = shoulders.map(() => solid(new THREE.CapsuleGeometry(0.085, 1, 4, 10), robeColor, 1.06));
-  const hands = shoulders.map(() => solid(new THREE.SphereGeometry(0.08, 12, 10), skin, 1.1));
+  const shoulders = [new THREE.Vector3(-0.24, shoulderY, 0.02), new THREE.Vector3(0.24, shoulderY, 0.02)];
+  const arms = shoulders.map(() => solid(new THREE.CylinderGeometry(0.14, 0.085, 1, 16), robeColor, 1.05));
+  const hands = shoulders.map(() => solid(new THREE.SphereGeometry(0.075, 12, 10), skin, 1.1));
   inner.add(...arms, ...hands);
+  // palms pressed together stand tall and thin
+  if (pose === "greet" || pose === "pray") hands.forEach((h) => h.scale.set(0.65, 1.4, 0.85));
   const handTo = [new THREE.Vector3(), new THREE.Vector3()];
   const upV = new THREE.Vector3(UP.x, UP.y, UP.z);
   const tmp = new THREE.Vector3();
@@ -244,19 +283,44 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     const a = arms[i];
     const from = shoulders[i];
     const to = handTo[i];
-    a.position.copy(from).add(to).multiplyScalar(0.5);
     dir.copy(to).sub(from);
+    a.position.copy(from).addScaledVector(dir, 0.44);
     const len = dir.length();
     a.quaternion.setFromUnitVectors(upV, dir.normalize());
-    a.scale.set(1, len / 1.17, 1);
+    a.scale.set(1, len * 0.88, 1);
     hands[i].position.copy(to);
   }
 
-  // feet
+  // a loop of wooden prayer beads over the joined hands
+  let beads: ThreeNS.Group | null = null;
+  if (pose === "greet" || pose === "pray") {
+    beads = new THREE.Group();
+    const loop = new THREE.CatmullRomCurve3(
+      [[-0.14, 0.62, 0.43], [-0.11, 0.49, 0.45], [0, 0.42, 0.46], [0.11, 0.49, 0.45], [0.14, 0.62, 0.43], [0, 0.65, 0.48]].map(
+        ([x, y, z]) => new THREE.Vector3(x, y, z),
+      ),
+      true,
+    );
+    const bead = new THREE.SphereGeometry(0.028, 8, 6);
+    for (const at of loop.getSpacedPoints(24).slice(1)) {
+      const m = new THREE.Mesh(bead, sh.mat(BEAD));
+      m.position.copy(at);
+      beads.add(m);
+    }
+    inner.add(beads);
+  }
+
+  // feet: cream slippers with tan soles, bare when sitting cross-legged
   const feet = [-1, 1].map((s) => {
-    const f = solid(new THREE.SphereGeometry(0.1, 10, 8), seated ? skin : "#5b3a22", 1.1);
-    f.scale.set(1, 0.6, 1.5);
-    f.position.set(s * (seated ? 0.2 : 0.15), seated ? 0.12 : 0.05, seated ? 0.64 : 0.22);
+    const f = solid(new THREE.SphereGeometry(0.11, 12, 10), seated ? skin : "#f7ecd9", 1.09);
+    f.scale.set(1, 0.6, 1.4);
+    f.position.set(s * (seated ? 0.2 : 0.15), seated ? 0.12 : 0.065, seated ? 0.64 : FOOT_Z);
+    if (!seated) {
+      const sole = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), sh.mat("#d99a5b"));
+      sole.scale.y = 0.35;
+      sole.position.y = -0.07;
+      f.add(sole);
+    }
     inner.add(f);
     return f;
   });
@@ -301,7 +365,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
       tip.position.set(dx, 0.47, 0);
       sticks.add(s, tip);
     }
-    sticks.position.set(0, 0.62, 0.32);
+    sticks.position.set(0, 0.64, 0.45);
     sticks.rotation.x = -0.25;
     inner.add(sticks);
   }
@@ -316,8 +380,6 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   let bowStart = -10;
   let lastTap = -10;
   let nextTap = 1.2 + idx * 0.7;
-  let nextBlink = 2 + idx;
-  let blinkStart = -1;
   let seenPulse = live.pulse;
   let seenBow = live.bow;
   let heading = 0;
@@ -344,15 +406,6 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
       lastTap = t;
       nextTap = t + 2.2;
     }
-
-    // blinking
-    if (t > nextBlink) {
-      blinkStart = t;
-      nextBlink = t + 2.5 + Math.abs(Math.sin(t * 7.3 + phase)) * 3;
-    }
-    const b = blinkStart >= 0 ? clamp(1 - Math.sin(clamp((t - blinkStart) / 0.16, 0, 1) * Math.PI), 0.08, 1) : 1;
-    const eyeY = pose === "sit" ? 0.12 : b;
-    for (const e of eyes) e.scale.y = eyeY;
 
     // bowing: a slow "xá" every so often for greeters and pray-ers, and whenever the visitor acts
     if (!walking && (pose === "greet" || pose === "pray") && t > 3 + idx * 2.3 && (t + idx * 2.3) % 9 < 0.05) bowStart = t;
@@ -388,8 +441,8 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
       pivot.position.y += Math.abs(Math.sin(step)) * 0.05;
       feet.forEach((f, i) => {
         const s = i ? -1 : 1;
-        f.position.z = 0.1 + Math.sin(step) * 0.2 * s;
-        f.position.y = 0.05 + Math.max(0, Math.cos(step) * s) * 0.09;
+        f.position.z = 0.26 + Math.sin(step) * 0.16 * s;
+        f.position.y = 0.065 + Math.max(0, Math.cos(step) * s) * 0.09;
       });
     };
     const swingArms = () => {
@@ -399,12 +452,12 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     // feet go back under the robe once a walker stops
     if (!seated && !walking)
       feet.forEach((f) => {
-        f.position.y = 0.05;
-        f.position.z = 0.22;
+        f.position.y = 0.065;
+        f.position.z = FOOT_Z;
       });
     const joined = (lift2 = 0) => {
-      handTo[0].set(-0.05, 0.64 + lift2, 0.3);
-      handTo[1].set(0.05, 0.64 + lift2, 0.3);
+      handTo[0].set(-0.048, 0.64 + lift2, 0.42);
+      handTo[1].set(0.048, 0.64 + lift2, 0.42);
     };
 
     switch (pose) {
@@ -451,7 +504,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
         mallet!.position.copy(handTo[1]).add(tmp.set(0, -0.02, 0.1));
         mallet!.rotation.x = Math.PI / 2 - 0.2;
         mo!.scale.setScalar(1 - 0.07 * Math.exp(-Math.max(since, 0) * 18));
-        mouth.scale.y = 1 + 2.4 * (0.5 + 0.5 * Math.sin(t * 8 + phase));
+        mouth.scale.y = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 8 + phase));
         break;
       }
       case "sit": {
@@ -461,6 +514,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
       }
     }
     if (walking) walk();
+    if (beads) beads.visible = !walking;
     aim(0);
     aim(1);
     if (ring) (ring.material as ThreeNS.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 2.4);
@@ -530,8 +584,8 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
       el.prepend(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.add(new THREE.HemisphereLight("#fff3d6", "#c9a66b", 1.5));
-      const sun = new THREE.DirectionalLight("#ffe2b0", 2.2);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#c4bccb", 1.9));
+      const sun = new THREE.DirectionalLight("#fff4ea", 1.5);
       sun.position.set(2.5, 5, 4);
       scene.add(sun);
 

@@ -96,8 +96,8 @@ export default function CourtyardStage({
       renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
       el.prepend(renderer.domElement);
       const scene = new THREE.Scene();
-      scene.add(new THREE.HemisphereLight("#fff3d6", "#c9a66b", 1.5));
-      const sun = new THREE.DirectionalLight("#ffe2b0", 2.2);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#c4bccb", 1.9));
+      const sun = new THREE.DirectionalLight("#fff4ea", 1.5);
       sun.position.set(2.5, 5, 4);
       scene.add(sun);
 
