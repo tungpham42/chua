@@ -21,6 +21,9 @@ const roomIcons: Record<Room, IconName> = {
   "gia-dinh": "lotus",
 };
 
+// The family page is private, so it is reached by its address, not from the bar.
+const navRooms = rooms.filter((room) => room !== "gia-dinh");
+
 /** The cream bar from the foot of the gate, carried into every room. */
 export default function TempleNav({
   lang,
@@ -112,7 +115,7 @@ export default function TempleNav({
         <div className="temple-nav__strip">
           {arrow("start")}
           <ul ref={list}>
-            {rooms.map((room) => (
+            {navRooms.map((room) => (
               <li key={room}>
                 <Link
                   href={roomPath(lang, room)}
@@ -137,7 +140,7 @@ export default function TempleNav({
         className="temple-map"
       >
         <ul>
-          {rooms.map((room) => (
+          {navRooms.map((room) => (
             <li key={room}>
               <Link
                 href={roomPath(lang, room)}
