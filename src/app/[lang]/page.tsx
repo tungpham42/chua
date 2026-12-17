@@ -32,7 +32,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <PathNav items={path} label={t.nav.label} />
           <Gate lang={lang} t={t.gate} navLabel={t.gate.nav} languageLabel={t.nav.language} you={t.courtyard.you} />
           <Courtyard t={t.courtyard} />
-          <MainHall t={t.hall} you={t.courtyard.you} />
+          <MainHall t={t.hall} courtyard={t.courtyard} />
           <SutraHall lang={lang} t={t.sutra} reflect={t.reflect} you={t.courtyard.you} />
           <MeditationHall t={t.zen} you={t.courtyard.you} />
           <MemorialCorner locale={lang} t={t.memorial} deities={t.hall.deities} you={t.courtyard.you} />

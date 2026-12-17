@@ -69,6 +69,11 @@ const en = {
     bow: "Bow",
     beads: "Prayer beads",
     scene: "Novices greeting the altar of the Three Jewels",
+    seats: "Sitting places",
+    seatsBody:
+      "Brown cloth cushions for the anonymous visitors who are here now. The one with the golden ring is yours.",
+    sit: "Take a seat",
+    seated: "Seated in the hall: {n}",
   },
   sutra: {
     nav: "Sutra hall",
@@ -249,6 +254,11 @@ const vi: Dictionary = {
     bow: "Xá",
     beads: "Chuỗi hạt",
     scene: "Các chú tiểu xá chào trước ban thờ Tam Bảo",
+    seats: "Chỗ ngồi",
+    seatsBody:
+      "Bồ đoàn bọc vải nâu cho khách ẩn danh đang có mặt. Chỗ có vòng vàng là của bạn.",
+    sit: "Vào chỗ ngồi",
+    seated: "Đang ngồi trong chánh điện: {n} người",
   },
   sutra: {
     nav: "Kinh đường",

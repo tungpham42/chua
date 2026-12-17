@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import BuddhaStatue from "./BuddhaStatue";
+import HallSeats from "./HallSeats";
 import TieuStage from "./TieuStage";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
@@ -80,10 +81,10 @@ function Beads({ n, label }: { n: number; label: string }) {
 
 export default function MainHall({
   t,
-  you,
+  courtyard,
 }: {
   t: Dictionary["hall"];
-  you: string;
+  courtyard: Dictionary["courtyard"];
 }) {
   const { deity, setDeity, bow, bows } = useTemple();
   const [counts, setCounts] = useState<Partial<Record<Deity, number>>>({});
@@ -193,11 +194,13 @@ export default function MainHall({
             tieus={[
               { pose: "greet", x: -0.7, z: 0.2 },
               { pose: "greet", x: 0.7, z: 0.2 },
-              { pose: "greet", x: 0, z: 1.2, scale: 1.1, you: true, name: you },
+              { pose: "greet", x: 0, z: 1.2, scale: 1.1, you: true, name: courtyard.you },
             ]}
             bow={bows}
           />
         </div>
+
+        <HallSeats t={t} courtyard={courtyard} />
 
         <div className="paper mx-auto mt-6 max-w-2xl text-center text-wood-dark">
           <h3 className="font-display text-3xl">{current.name}</h3>
