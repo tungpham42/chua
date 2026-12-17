@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Courtyard from "@/components/Courtyard";
 import { CourtyardProvider } from "@/components/CourtyardProvider";
-import HallScene from "@/components/HallScene";
+import Gate from "@/components/Gate";
 import MainHall from "@/components/MainHall";
 import MeditationHall from "@/components/MeditationHall";
 import MemorialCorner from "@/components/MemorialCorner";
@@ -30,7 +30,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <CourtyardProvider>
         <main>
           <PathNav items={path} label={t.nav.label} />
-          <HallScene lang={lang} />
+          <Gate lang={lang} t={t.gate} navLabel={t.nav.label} languageLabel={t.nav.language} you={t.courtyard.you} />
           <Courtyard t={t.courtyard} />
           <MainHall t={t.hall} courtyard={t.courtyard} />
           <SutraHall lang={lang} t={t.sutra} reflect={t.reflect} you={t.courtyard.you} />
@@ -38,7 +38,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <MemorialCorner locale={lang} t={t.memorial} deities={t.hall.deities} you={t.courtyard.you} />
           <footer className="bg-[#b9a56c] px-6 pb-12 pt-6 text-center text-sm text-wood-dark">
             <p className="font-display text-lg">{t.footer.farewell}</p>
-            <p className="mt-2 opacity-70">© {new Date().getFullYear()} Bodhisara · bodhisara.com</p>
+            <p className="mt-2 opacity-70">© {new Date().getFullYear()} BODHISARA · bodhisara.com</p>
           </footer>
         </main>
       </CourtyardProvider>

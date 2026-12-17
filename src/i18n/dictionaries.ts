@@ -2,9 +2,9 @@ import type { Locale } from "./config";
 
 const en = {
   meta: {
-    title: "Bodhisara — a temple to walk into",
+    title: "BODHISARA — a temple to walk into",
     description:
-      "Walk through the gate of Bodhisara: stroll the courtyard, bow in the main hall, read sutras, sit in meditation and light incense in remembrance.",
+      "Walk through the gate of BODHISARA: stroll the courtyard, bow in the main hall, read sutras, sit in meditation and light incense in remembrance.",
   },
   nav: { label: "Path through the temple", language: "Language" },
   gate: {
@@ -41,9 +41,9 @@ const en = {
   hall: {
     nav: "Main hall",
     title: "The main hall",
-    plaque: "Three Jewels",
-    body: "The altar of the Three Jewels: Buddha, Dharma, Sangha. Choose a statue, join your palms and recite the name, bead by bead.",
-    choose: "Choose a statue",
+    plaque: "Main Hall",
+    body: "A welcoming space to pay respects and practice. The Three Jewels are explained separately below as Buddha, Dharma and Sangha.",
+    choose: "Choose a name to recite",
     deities: {
       "thich-ca": {
         name: "Shakyamuni Buddha",
@@ -63,12 +63,32 @@ const en = {
         chant: "Namo Mahakarunika Avalokiteshvara Bodhisattva",
       },
     },
+    tamBao: {
+      eyebrow: "THE THREE JEWELS",
+      title: "The Three Jewels",
+      intro: "The Three Jewels are the three foundations of Buddhist life: the Buddha, the Dharma and the Sangha.",
+      buddha: {
+        label: "Buddha Jewel",
+        name: "Buddha",
+        body: "The Awakened One, whose wisdom and compassion show the path to awakening.",
+      },
+      dharma: {
+        label: "Dharma Jewel",
+        name: "Dharma",
+        body: "The Buddha's teaching and the path of practice that guide understanding and liberation.",
+      },
+      sangha: {
+        label: "Sangha Jewel",
+        name: "Sangha",
+        body: "The community of noble practitioners who preserve, practice and pass on the Dharma.",
+      },
+    },
     chant: "Recite",
     count: "{n} / 108",
     reset: "Start over",
     bow: "Bow",
     beads: "Prayer beads",
-    scene: "Novices greeting the altar of the Three Jewels",
+    scene: "Novices greeting the main Buddha altar",
     seats: "Sitting places",
     seatsBody:
       "Brown cloth cushions for the anonymous visitors who are here now. The one with the golden ring is yours.",
@@ -189,9 +209,9 @@ export type Dictionary = typeof en;
 
 const vi: Dictionary = {
   meta: {
-    title: "Bodhisara — ngôi chùa nhỏ để về",
+    title: "BODHISARA — ngôi chùa nhỏ để về",
     description:
-      "Bước qua cổng chùa Bodhisara: dạo sân chùa, lễ Phật nơi chánh điện, đọc kinh, ngồi thiền và thắp nén nhang tưởng nhớ.",
+      "Bước qua cổng chùa BODHISARA: dạo sân chùa, lễ Phật nơi chánh điện, đọc kinh, ngồi thiền và thắp nén nhang tưởng nhớ.",
   },
   nav: { label: "Lối đi trong chùa", language: "Ngôn ngữ" },
   gate: {
@@ -226,9 +246,9 @@ const vi: Dictionary = {
   hall: {
     nav: "Chánh điện",
     title: "Chánh điện",
-    plaque: "Tam Bảo",
-    body: "Ban thờ Tam Bảo: Phật, Pháp, Tăng. Chọn một tôn tượng, chắp tay và niệm danh hiệu theo từng hạt chuỗi.",
-    choose: "Chọn tôn tượng",
+    plaque: "Chánh Điện",
+    body: "Không gian chiêm bái và thực tập. Ý nghĩa Tam Bảo được giới thiệu riêng bên dưới qua ba ngôi báu: Phật, Pháp và Tăng.",
+    choose: "Chọn danh hiệu để niệm",
     deities: {
       "thich-ca": {
         name: "Phật Thích Ca",
@@ -248,12 +268,32 @@ const vi: Dictionary = {
         chant: "Nam Mô Đại Bi Quán Thế Âm Bồ Tát",
       },
     },
+    tamBao: {
+      eyebrow: "BA NGÔI BÁU",
+      title: "Tam Bảo",
+      intro: "Tam Bảo là ba ngôi báu nương tựa trong đời sống Phật tử: Phật, Pháp và Tăng.",
+      buddha: {
+        label: "Phật Bảo",
+        name: "Phật",
+        body: "Bậc giác ngộ, chỉ đường bằng trí tuệ, từ bi và sự tỉnh thức.",
+      },
+      dharma: {
+        label: "Pháp Bảo",
+        name: "Pháp",
+        body: "Giáo pháp của Đức Phật, soi sáng con đường hiểu biết và thực hành.",
+      },
+      sangha: {
+        label: "Tăng Bảo",
+        name: "Tăng",
+        body: "Tăng đoàn những người tu học chân chính, gìn giữ, thực hành và truyền trao Chánh pháp.",
+      },
+    },
     chant: "Niệm",
     count: "{n} / 108",
     reset: "Niệm lại từ đầu",
     bow: "Xá",
     beads: "Chuỗi hạt",
-    scene: "Các chú tiểu xá chào trước ban thờ Tam Bảo",
+    scene: "Các chú tiểu xá chào trước bàn thờ Phật",
     seats: "Chỗ ngồi",
     seatsBody:
       "Bồ đoàn bọc vải nâu cho khách ẩn danh đang có mặt. Chỗ có vòng vàng là của bạn.",

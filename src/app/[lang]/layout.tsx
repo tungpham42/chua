@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     openGraph: {
       type: "website",
-      siteName: "Bodhisara",
+      siteName: "BODHISARA",
       url: `/${lang}`,
       locale: ogLocales[lang],
       title,

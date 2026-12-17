@@ -15,6 +15,91 @@ const pillars = [
   { x: 548, w: 26, words: ["HỶ", "XẢ"] },
 ];
 
+const entryCopy = {
+  vi: {
+    practiceEyebrow: "NHỮNG ĐIỀU CÓ THỂ THỰC HÀNH",
+    practiceTitle: "Thực hành",
+    spaceEyebrow: "DẠO BƯỚC TRONG CHÙA",
+    spaceTitle: "Không gian",
+    incense: "Thắp hương",
+    recite: "Niệm Phật",
+    prayer: "Cầu nguyện",
+    bell: "Thỉnh chuông",
+    meditation: "Thiền định",
+    mainHall: "Chánh điện",
+    sutra: "Kinh đường",
+    zen: "Thiền đường",
+    memorial: "Góc tưởng niệm",
+    courtyard: "Sân chùa",
+  },
+  en: {
+    practiceEyebrow: "WAYS TO PRACTICE",
+    practiceTitle: "Practices",
+    spaceEyebrow: "PLACES TO VISIT",
+    spaceTitle: "Temple spaces",
+    incense: "Offer incense",
+    recite: "Recite the Buddha's name",
+    prayer: "Offer a prayer",
+    bell: "Ring the bell",
+    meditation: "Meditate",
+    mainHall: "Main hall",
+    sutra: "Sutra hall",
+    zen: "Meditation hall",
+    memorial: "Remembrance",
+    courtyard: "Courtyard",
+  },
+} as const;
+
+type EntryItem = { label: string; href?: string; onClick?: () => void };
+
+function EntryPanel({
+  eyebrow,
+  title,
+  items,
+  variant,
+  className,
+}: {
+  eyebrow: string;
+  title: string;
+  items: EntryItem[];
+  variant: "practice" | "spaces";
+  className: string;
+}) {
+  return (
+    <nav
+      className={`entry-menu entry-menu--${variant} self-center ${className}`}
+      aria-label={title}
+    >
+      <p className="entry-menu__eyebrow">{eyebrow}</p>
+      <h2 className="entry-menu__title">{title}</h2>
+      <ol className="entry-menu__list">
+        {items.map((item, index) => {
+          const content = (
+            <>
+              <span className="entry-menu__number" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="entry-menu__label">{item.label}</span>
+              <span className="entry-menu__arrow" aria-hidden="true">→</span>
+            </>
+          );
+          return (
+            <li key={item.label}>
+              {item.href ? (
+                <a href={item.href} className="entry-menu__item">{content}</a>
+              ) : (
+                <button type="button" onClick={item.onClick} className="entry-menu__item">
+                  {content}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 export default function Gate({
   lang,
   t,
@@ -29,8 +114,30 @@ export default function Gate({
   you: string;
 }) {
   const [open, setOpen] = useState(false);
-  const { bow, bows } = useTemple();
+  const { bow, bows, offerIncense } = useTemple();
   const { status, enter: joinCourtyard } = useCourtyard();
+  const labels = entryCopy[lang];
+
+  function goTo(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Actions are intentionally separate from the physical places listed on the other side.
+  const practices: EntryItem[] = [
+    { label: labels.incense, onClick: () => { offerIncense(); goTo("tuong-niem"); } },
+    { label: labels.recite, href: "#niem-phat" },
+    { label: labels.prayer, onClick: () => goTo("tuong-niem") },
+    { label: labels.bell, onClick: () => { ringBell(150); bow(); } },
+    { label: labels.meditation, href: "#thien-duong" },
+  ];
+
+  const spaces: EntryItem[] = [
+    { label: labels.mainHall, href: "#chanh-dien" },
+    { label: labels.sutra, href: "#kinh-duong" },
+    { label: labels.zen, href: "#thien-duong" },
+    { label: labels.memorial, href: "#tuong-niem" },
+    { label: labels.courtyard, href: "#san" },
+  ];
 
   function enter() {
     // Stepping inside gives the visitor an anonymous name and a place in the courtyard.
@@ -85,7 +192,7 @@ export default function Gate({
 
       <header className="relative z-20 flex items-center justify-between gap-4 px-5 py-5 md:px-12">
         <span className="font-display text-2xl tracking-wide text-wood-dark">
-          Bodhisara
+          BODHISARA
         </span>
         <LanguageSwitcher current={lang} label={languageLabel} />
       </header>
@@ -100,12 +207,11 @@ export default function Gate({
         </button>
       </div>
 
-      <div
-        className={`relative z-10 mx-auto mt-auto w-full ${open ? "gate-open" : ""}`}
-        style={{
-          maxWidth: "min(56rem, max(20rem, calc((100svh - 19rem) * 1.538)))",
-        }}
-      >
+      <div className="relative z-10 mx-auto mt-4 grid w-full max-w-[96rem] grid-cols-1 items-center gap-5 px-4 pb-5 sm:mt-6 lg:mt-auto lg:grid-cols-[minmax(13rem,0.82fr)_minmax(0,2.6fr)_minmax(13rem,0.82fr)] lg:gap-6">
+        <div
+          className={`relative z-10 mx-auto w-full max-w-[56rem] lg:order-2 ${open ? "gate-open" : ""}`}
+          style={{ maxWidth: "min(56rem, 100%)" }}
+        >
         <svg
           viewBox="0 0 800 520"
           role="img"
@@ -322,10 +428,25 @@ export default function Gate({
           ]}
           bow={bows}
         />
+        </div>
+        <EntryPanel
+          eyebrow={labels.practiceEyebrow}
+          title={labels.practiceTitle}
+          items={practices}
+          variant="practice"
+          className="lg:order-1"
+        />
+        <EntryPanel
+          eyebrow={labels.spaceEyebrow}
+          title={labels.spaceTitle}
+          items={spaces}
+          variant="spaces"
+          className="lg:order-3"
+        />
       </div>
       <p
         aria-hidden
-        className="relative z-20 -mt-1 pb-3 text-center text-sm text-ivory/90"
+        className="relative z-20 -mt-1 pb-4 text-center text-sm text-wood-dark/75"
       >
         {t.hint}
       </p>

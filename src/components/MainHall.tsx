@@ -79,6 +79,34 @@ function Beads({ n, label }: { n: number; label: string }) {
   );
 }
 
+function JewelMark({ kind }: { kind: "buddha" | "dharma" | "sangha" }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="size-10">
+      {kind === "buddha" && (
+        <>
+          <path d="M24 8c6 5 7 12 0 18C17 20 18 13 24 8Z" />
+          <path d="M9 19c7-1 12 2 15 8-8 2-13-1-15-8ZM39 19c-7-1-12 2-15 8 8 2 13-1 15-8Z" />
+          <path d="M12 33h24M17 38h14" />
+        </>
+      )}
+      {kind === "dharma" && (
+        <>
+          <path d="M7 12c7-2 13-1 17 3 4-4 10-5 17-3v24c-7-2-13-1-17 3-4-4-10-5-17-3V12Z" />
+          <path d="M24 15v24M12 19h7M29 19h7M12 25h7M29 25h7" />
+        </>
+      )}
+      {kind === "sangha" && (
+        <>
+          <circle cx="24" cy="13" r="5" />
+          <circle cx="11" cy="20" r="4" />
+          <circle cx="37" cy="20" r="4" />
+          <path d="M13 39c0-9 4-14 11-14s11 5 11 14M3 38c0-7 3-11 8-11 2 0 4 1 5 2M45 38c0-7-3-11-8-11-2 0-4 1-5 2" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function MainHall({
   t,
   courtyard,
@@ -101,7 +129,7 @@ export default function MainHall({
   return (
     <section
       id="chanh-dien"
-      className="relative overflow-hidden bg-gradient-to-b from-[#4a2f1a] to-[#2f1c0f] pb-16 pt-24 text-ivory"
+      className="relative overflow-hidden bg-gradient-to-b from-[#f1e3c4] via-[#fff9ec] to-[#efe0bd] pb-16 pt-24 text-wood-dark"
     >
       {/* timber columns and a warm glow behind the altar */}
       {["left-0", "right-0"].map((side) => (
@@ -121,7 +149,7 @@ export default function MainHall({
       <div className="relative mx-auto max-w-4xl px-8 text-center">
         <span className="plaque text-3xl md:text-4xl">{t.plaque}</span>
         <h2 className="heading mt-10">{t.title}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-pretty text-cream/90">
+        <p className="mx-auto mt-4 max-w-xl text-pretty text-[#76583a]">
           {t.body}
         </p>
 
@@ -201,6 +229,34 @@ export default function MainHall({
         </div>
 
         <HallSeats t={t} courtyard={courtyard} />
+
+        <section className="tam-bao-section mx-auto mt-14 max-w-5xl" aria-labelledby="tam-bao-title">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="tam-bao-eyebrow">{t.tamBao.eyebrow}</p>
+            <h3 id="tam-bao-title" className="mt-2 font-display text-3xl font-medium text-wood-dark md:text-4xl">
+              {t.tamBao.title}
+            </h3>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-[#76583a] md:text-base">
+              {t.tamBao.intro}
+            </p>
+          </div>
+          <div className="mt-7 grid gap-4 text-left md:grid-cols-3">
+            {([
+              { kind: "buddha", ...t.tamBao.buddha },
+              { kind: "dharma", ...t.tamBao.dharma },
+              { kind: "sangha", ...t.tamBao.sangha },
+            ] as const).map((jewel) => (
+              <article key={jewel.kind} className="tam-bao-card">
+                <span className="tam-bao-card__mark">
+                  <JewelMark kind={jewel.kind} />
+                </span>
+                <p className="tam-bao-card__label">{jewel.label}</p>
+                <h4 className="mt-1 font-display text-2xl text-wood-dark">{jewel.name}</h4>
+                <p className="mt-3 text-sm leading-7 text-[#76583a]">{jewel.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div id="niem-phat" className="paper scroll-mt-6 mx-auto mt-6 max-w-2xl text-center text-wood-dark">
           <h3 className="font-display text-3xl">{current.name}</h3>
