@@ -437,7 +437,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           });
           if (res.ok && !stop) {
             const { members: list } = (await res.json()) as {
-              members: ({ uid: string; name?: string } & Partial<Move>)[];
+              members: ({ uid: string; name?: string; pose?: Pose } & Partial<Move>)[];
             };
             const ids = new Set(list.map((m) => m.uid));
             for (const uid of visitors.current.keys())
@@ -461,6 +461,22 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
               )
                 Object.assign(v, { u: m.u, v: m.v, at: m.at });
             }
+            // Show them sitting and standing in the rooms as well, so that a guest sees the same halls.
+            let changed = false;
+            for (const uid of poses.current.keys()) {
+              if (!ids.has(uid)) {
+                poses.current.delete(uid);
+                changed = true;
+              }
+            }
+            for (const m of list) {
+              if (!m.pose) continue;
+              const known = poses.current.get(m.uid);
+              if (known && m.pose.at <= known.at) continue;
+              poses.current.set(m.uid, m.pose);
+              if (!known || known.room !== m.pose.room || known.stance !== m.pose.stance) changed = true;
+            }
+            if (changed) setPoseVersion((n) => n + 1);
             // Only re-render when the people changed, not for every step they take.
             setMembers((old) =>
               old.length === list.length &&

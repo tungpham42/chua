@@ -6,8 +6,6 @@ import Icon from "./Icon";
 import RoomControls from "./RoomControls";
 import RoomStage from "./RoomStage";
 import { RoomSign } from "./Scenery";
-import TieuStage from "./TieuStage";
-import { useCourtyard } from "./CourtyardProvider";
 import { useTemple } from "./TempleContext";
 import type { Deity } from "@/lib/deities";
 import type { Locale } from "@/i18n/config";
@@ -28,7 +26,6 @@ export default function MainHall({
   names: Dictionary["pages"]["names"];
 }) {
   const { deity, setDeity, bow, bows } = useTemple();
-  const { status } = useCourtyard();
 
   return (
     <section className="room room-hall">
@@ -64,31 +61,17 @@ export default function MainHall({
 
         <div className="area-stage">
         <div className="relative mx-auto h-56 max-w-3xl md:h-72">
-          {/* Once in the courtyard, the visitors in the hall are the real ones: those who stand walk about here,
-              and those who sit take a cushion below. Before that, novices stand in for them. */}
-          {status === "joined" ? (
-            <RoomStage
-              room="hall"
-              label={t.scene}
-              className="absolute inset-0"
-              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
-              you={courtyard.you}
-              bow={bows}
-              skipSeated
-            />
-          ) : (
-            <TieuStage
-              label={t.scene}
-              className="absolute inset-0"
-              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
-              tieus={[
-                { pose: "greet", x: -0.7, z: 0.2 },
-                { pose: "greet", x: 0.7, z: 0.2 },
-                { pose: "greet", x: 0, z: 1.2, scale: 1.1, you: true, name: courtyard.you },
-              ]}
-              bow={bows}
-            />
-          )}
+          {/* The visitors in the hall are the real ones, guests included: those who stand walk about here,
+              and those who sit take a cushion below. */}
+          <RoomStage
+            room="hall"
+            label={t.scene}
+            className="absolute inset-0"
+            camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+            you={courtyard.you}
+            bow={bows}
+            skipSeated
+          />
         </div>
         <RoomControls t={courtyard} />
         </div>
