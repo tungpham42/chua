@@ -18,6 +18,7 @@ const roomIcons: Record<Room, IconName> = {
   "thu-vien": "book",
   "luu-but": "lotus",
   "gioi-thieu": "people",
+  "gia-dinh": "lotus",
 };
 
 /** The cream bar from the foot of the gate, carried into every room. */
@@ -44,7 +45,9 @@ export default function TempleNav({
   useEffect(() => {
     const el = list.current;
     const current = el?.querySelector<HTMLElement>("[aria-current]");
-    if (el && current) el.scrollLeft = current.offsetLeft - (el.clientWidth - current.clientWidth) / 2;
+    if (el && current)
+      el.scrollLeft =
+        current.offsetLeft - (el.clientWidth - current.clientWidth) / 2;
   }, [path]);
 
   useEffect(() => {
@@ -53,7 +56,9 @@ export default function TempleNav({
     const update = () => {
       const start = el.scrollLeft > 2;
       const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-      setMore((old) => (old.start === start && old.end === end ? old : { start, end }));
+      setMore((old) =>
+        old.start === start && old.end === end ? old : { start, end },
+      );
     };
     update();
     el.addEventListener("scroll", update, { passive: true });
@@ -71,7 +76,10 @@ export default function TempleNav({
     const el = list.current;
     if (!el) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: direction * el.clientWidth * 0.7, behavior: still ? "auto" : "smooth" });
+    el.scrollBy({
+      left: direction * el.clientWidth * 0.7,
+      behavior: still ? "auto" : "smooth",
+    });
   };
 
   const arrow = (side: "start" | "end") => (
@@ -92,29 +100,52 @@ export default function TempleNav({
     <nav aria-label={label} className="temple-nav">
       <div className="temple-nav__bar">
         {/* Small screens cannot show twelve rooms in a row, so all of them also open as one grid. */}
-        <button type="button" popoverTarget="temple-map" aria-label={label} title={label} className="temple-nav__map">
+        <button
+          type="button"
+          popoverTarget="temple-map"
+          aria-label={label}
+          title={label}
+          className="temple-nav__map"
+        >
           <Icon name="grid" />
         </button>
         <div className="temple-nav__strip">
-        {arrow("start")}
-        <ul ref={list}>
-          {rooms.map((room) => (
-            <li key={room}>
-              <Link href={roomPath(lang, room)} aria-current={path === roomPath(lang, room) ? "page" : undefined}>
-                <Icon name={roomIcons[room]} />
-                <span>{names[room]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {arrow("end")}
+          {arrow("start")}
+          <ul ref={list}>
+            {rooms.map((room) => (
+              <li key={room}>
+                <Link
+                  href={roomPath(lang, room)}
+                  aria-current={
+                    path === roomPath(lang, room) ? "page" : undefined
+                  }
+                >
+                  <Icon name={roomIcons[room]} />
+                  <span>{names[room]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {arrow("end")}
         </div>
       </div>
-      <div ref={map} id="temple-map" popover="auto" aria-label={label} className="temple-map">
+      <div
+        ref={map}
+        id="temple-map"
+        popover="auto"
+        aria-label={label}
+        className="temple-map"
+      >
         <ul>
           {rooms.map((room) => (
             <li key={room}>
-              <Link href={roomPath(lang, room)} aria-current={path === roomPath(lang, room) ? "page" : undefined} onClick={() => map.current?.hidePopover()}>
+              <Link
+                href={roomPath(lang, room)}
+                aria-current={
+                  path === roomPath(lang, room) ? "page" : undefined
+                }
+                onClick={() => map.current?.hidePopover()}
+              >
                 <Icon name={roomIcons[room]} />
                 <span>{names[room]}</span>
               </Link>

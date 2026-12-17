@@ -310,6 +310,15 @@ const en = {
     painting:
       "A golden remembrance wall with niches, above an altar with flowers, lotus lamps and an incense burner",
   },
+  family: {
+    body: "This altar is for our family. Please sign in with Google to enter.",
+    signIn: "Sign in with Google",
+    signOut: "Sign out",
+    notAllowed: "{email} is not on the family list. Please choose another account.",
+    loading: "Loading…",
+    error: "Could not sign in. Please try again.",
+    popupBlocked: "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+  },
   admin: {
     title: "Admin",
     password: "Password",
@@ -643,6 +652,15 @@ const vi: Dictionary = {
     next: "Bức tường sau",
     painting:
       "Bức tường tưởng niệm ánh vàng với các ô thờ, phía trước là hương án có hoa, đèn sen và lư hương",
+  },
+  family: {
+    body: "Đây là góc thờ riêng của gia đình. Mời đăng nhập bằng Google để vào.",
+    signIn: "Đăng nhập bằng Google",
+    signOut: "Đăng xuất",
+    notAllowed: "{email} không có trong danh sách gia đình. Mời chọn tài khoản khác.",
+    loading: "Đang tải…",
+    error: "Chưa đăng nhập được. Mời thử lại.",
+    popupBlocked: "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
   },
   admin: {
     title: "Quản trị",
