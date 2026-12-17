@@ -2,17 +2,18 @@
 
 /* Palette of the temple: vàng kem, nâu gỗ, trắng ngà, xanh cây. */
 @theme {
-  --color-ivory: #fbf5e6; /* trắng ngà */
+  --color-ivory: #fff6e2; /* trắng ngà */
   --color-cream: #f3e4b8; /* vàng kem */
   --color-cream-deep: #e6cf8f;
-  --color-wood: #7a5230; /* nâu gỗ */
+  --color-wood: #7c4a22; /* nâu gỗ */
   --color-wood-light: #a67c52;
-  --color-wood-dark: #44291a;
+  --color-wood-dark: #43230f;
   --color-leaf: #4f7d4a; /* xanh cây */
   --color-leaf-light: #8fb878;
   --color-leaf-dark: #2f5a38;
-  --color-gold: #d9a441;
+  --color-gold: #e8ad35;
   --color-gold-dark: #8a5d12;
+  --color-gold-light: #ffe08a;
   --color-lotus: #e58aa0;
   --font-display: "Newsreader Variable", Georgia, serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
@@ -48,7 +49,7 @@ body {
     @apply mx-auto mt-4 max-w-xl text-pretty text-wood;
   }
   .btn-primary {
-    @apply inline-block cursor-pointer rounded-full bg-gold px-7 py-3 font-semibold text-wood-dark transition-shadow;
+    @apply inline-block cursor-pointer rounded-full bg-gradient-to-b from-gold-light to-gold px-7 py-3 font-semibold text-wood-dark transition-shadow;
     box-shadow: 0 2px 0 var(--color-gold-dark);
   }
   .btn-primary:hover {
@@ -97,7 +98,38 @@ body {
 
   /* Sheet of ivory paper or lacquered wood panel that holds the readable controls. */
   .paper {
-    @apply rounded-3xl border border-wood/15 bg-ivory/95 p-5 text-left shadow-[0_10px_30px_-12px_rgb(68_41_26_/_0.35)] md:p-8;
+    @apply rounded-3xl border-2 border-gold/70 bg-ivory/95 p-5 text-left shadow-[0_10px_30px_-12px_rgb(68_41_26_/_0.35)] md:p-8;
+  }
+  /* The carved signboards of the first screen. */
+  .sign,
+  .board {
+    color: var(--color-ivory);
+    border: 3px solid var(--color-gold);
+    background:
+      repeating-linear-gradient(92deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 8px),
+      linear-gradient(#7a431d, #4a2410);
+    box-shadow:
+      inset 0 0 0 3px #43230f,
+      inset 0 0 0 4px rgb(255 224 138 / 0.5),
+      0 12px 24px rgb(30 12 0 / 0.45);
+  }
+  .sign {
+    border-radius: 0.75rem;
+  }
+  .board {
+    border-radius: 3rem 3rem 1rem 1rem;
+    padding: 0.75rem 0.6rem 1rem;
+  }
+  .board-item {
+    @apply flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-left text-sm xl:text-base;
+  }
+  .board-item:is(a, button):hover {
+    background: rgb(255 224 138 / 0.18);
+  }
+  .board-item[aria-current] {
+    background: linear-gradient(#ffd66a, #e8a62c);
+    color: var(--color-wood-dark);
+    font-weight: 600;
   }
   .wood-grain {
     background:

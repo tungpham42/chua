@@ -92,7 +92,7 @@ const en = {
       "May anger loosen its grip, and fear find its rest.",
       "Dew on a lotus leaf will vanish; let what comes also go.",
       "One slow step is already a prayer.",
-      "Nam Mô A Di Đà Phật.",
+      "Namo Amitabha Buddha.",
     ],
     scene:
       "A sutra hall with a bookshelf, lattice window and a novice chanting beside a wooden fish",

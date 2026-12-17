@@ -202,7 +202,7 @@ export default function MainHall({
 
         <HallSeats t={t} courtyard={courtyard} />
 
-        <div className="paper mx-auto mt-6 max-w-2xl text-center text-wood-dark">
+        <div id="niem-phat" className="paper scroll-mt-6 mx-auto mt-6 max-w-2xl text-center text-wood-dark">
           <h3 className="font-display text-3xl">{current.name}</h3>
           <p className="mt-2 text-wood">{current.about}</p>
           <p className="font-display mt-6 text-2xl text-gold-dark">

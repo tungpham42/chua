@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Courtyard from "@/components/Courtyard";
 import { CourtyardProvider } from "@/components/CourtyardProvider";
-import Gate from "@/components/Gate";
+import HallScene from "@/components/HallScene";
 import MainHall from "@/components/MainHall";
 import MeditationHall from "@/components/MeditationHall";
 import MemorialCorner from "@/components/MemorialCorner";
@@ -17,7 +17,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   if (!isLocale(lang)) notFound();
   const t = dictionaries[lang];
   const path = [
-    { id: "cong", title: t.gate.nav },
+    { id: "cong", title: "Bodhisara" },
     { id: "san", title: t.courtyard.nav },
     { id: "chanh-dien", title: t.hall.nav },
     { id: "kinh-duong", title: t.sutra.nav },
@@ -30,7 +30,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <CourtyardProvider>
         <main>
           <PathNav items={path} label={t.nav.label} />
-          <Gate lang={lang} t={t.gate} navLabel={t.gate.nav} languageLabel={t.nav.language} you={t.courtyard.you} />
+          <HallScene lang={lang} />
           <Courtyard t={t.courtyard} />
           <MainHall t={t.hall} courtyard={t.courtyard} />
           <SutraHall lang={lang} t={t.sutra} reflect={t.reflect} you={t.courtyard.you} />
