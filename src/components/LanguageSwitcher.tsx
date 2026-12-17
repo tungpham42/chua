@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { localeCookie, locales, type Locale } from "@/i18n/config";
+import Link from "next/link";
 
 const names: Record<Locale, string> = { vi: "Tiếng Việt", en: "English" };
 
@@ -13,7 +14,8 @@ export default function LanguageSwitcher({
 }) {
   // Stay on the same page after switching.
   const rest = usePathname().split("/").slice(2).join("/");
-  const hrefFor = (locale: Locale) => (rest ? `/${locale}/${rest}` : `/${locale}`);
+  const hrefFor = (locale: Locale) =>
+    rest ? `/${locale}/${rest}` : `/${locale}`;
   function choose(locale: Locale) {
     document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
   }
@@ -25,7 +27,7 @@ export default function LanguageSwitcher({
       className="flex rounded-full border border-wood/30 bg-ivory/70 p-1 text-xs backdrop-blur"
     >
       {locales.map((l) => (
-        <a
+        <Link
           key={l}
           href={hrefFor(l)}
           hrefLang={l}
@@ -37,7 +39,7 @@ export default function LanguageSwitcher({
           className={`rounded-full px-3 py-1 pointer-coarse:px-3.5 pointer-coarse:py-2 font-semibold transition-colors ${l === current ? "bg-wood text-ivory" : "text-wood hover:text-wood-dark"}`}
         >
           {l.toUpperCase()}
-        </a>
+        </Link>
       ))}
     </div>
   );
