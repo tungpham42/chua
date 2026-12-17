@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
+import { watchFloorGestures } from "@/lib/floorGestures";
 import { build, NO_WALK, shared, type Live, type Pose as Look, type Tieu } from "./TieuStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { hashUid } from "@/lib/courtyard";
@@ -271,48 +272,39 @@ export default function RoomStage({
           inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom,
         };
       }
-      /** A tap on a novice makes it bow; a tap on the floor walks us there, standing up first if we sit. */
-      function tap(e: PointerEvent) {
-        const p = toNdc(e);
+      /** Only this room's own scenery counts, not controls or anything floating over it. */
+      function accepts(e: PointerEvent) {
         const target = e.target as Element;
-        if (!p.inside || target.closest(NO_WALK) || !el!.closest("section")?.contains(target)) return;
+        return toNdc(e).inside && !target.closest(NO_WALK) && !!el!.closest("section")?.contains(target);
+      }
+      /** Sends our novice to the place on the floor under the pointer. */
+      function walkUnder(e: PointerEvent) {
+        const p = toNdc(e);
+        if (!latest.current.me) return;
         ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
-        const hit = ray.intersectObjects([...bodies.values()].map((b) => b.tieu.hit), false)[0];
-        if (hit) {
-          [...bodies.values()].find((b) => b.tieu.hit === hit.object)?.tieu.bowNow();
-        } else if (latest.current.me) {
-          const { origin, direction } = ray.ray;
-          // above the horizon there is no floor, so walk to the back
-          const floor = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
-          const z = clamp(floor, zMin, zMax);
-          const edge = Math.max(0.5, 1 - 0.7 / (depthAt(z) * tanHalf * camera.aspect));
-          latest.current.walkTo(clamp(p.x, -edge, edge), z);
-        }
+        const { origin, direction } = ray.ray;
+        // above the horizon there is no floor, so walk to the back
+        const floor = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
+        const z = clamp(floor, zMin, zMax);
+        const edge = Math.max(0.5, 1 - 0.7 / (depthAt(z) * tanHalf * camera.aspect));
+        latest.current.walkTo(clamp(p.x, -edge, edge), z);
         if (reduced.matches) frame(2, 0.016);
       }
-      // A touch that turns into a scroll is not a tap.
-      let press: { id: number; x: number; y: number; scroll: number; at: number } | null = null;
+      /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */
+      function tap(e: PointerEvent) {
+        const p = toNdc(e);
+        ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
+        const hit = ray.intersectObjects([...bodies.values()].map((b) => b.tieu.hit), false)[0];
+        if (hit) [...bodies.values()].find((b) => b.tieu.hit === hit.object)?.tieu.bowNow();
+        else walkUnder(e);
+        if (reduced.matches) frame(2, 0.016);
+      }
       const onMove = (e: PointerEvent) => {
         const p = toNdc(e);
         look = { x: p.x, y: p.y };
       };
-      const onDown = (e: PointerEvent) => {
-        press = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, scroll: window.scrollY, at: e.timeStamp } : null;
-      };
-      const onUp = (e: PointerEvent) => {
-        const from = press;
-        press = null;
-        if (!from || from.id !== e.pointerId) return;
-        const still = Math.hypot(e.clientX - from.x, e.clientY - from.y) <= 10 && Math.abs(window.scrollY - from.scroll) <= 2;
-        if (still && e.timeStamp - from.at < 600) tap(e);
-      };
-      const onCancel = () => {
-        press = null;
-      };
       window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerdown", onDown);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onCancel);
+      const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder });
 
       let raf = 0;
       let timer: ReturnType<typeof setInterval> | undefined;
@@ -334,9 +326,7 @@ export default function RoomStage({
         ro.disconnect();
         io.disconnect();
         window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerdown", onDown);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onCancel);
+        unwatch();
         for (const [uid, body] of bodies) discard(uid, body);
         marker.geometry.dispose();
         (marker.material as ThreeNS.Material).dispose();
