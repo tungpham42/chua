@@ -20,6 +20,12 @@ export async function verifyRequest(req: Request) {
   try { return await adminAuth.verifyIdToken(token); } catch { return null; }
 }
 
+/** The courtyard is only for anonymous accounts: anyone signed in another way is refused. */
+export async function verifyAnonymous(req: Request) {
+  const user = await verifyRequest(req);
+  return user?.firebase.sign_in_provider === "anonymous" ? user : null;
+}
+
 /**
  * The admin must be signed in with a password: a matching email alone is not enough.
  * Revoked or disabled accounts are refused.

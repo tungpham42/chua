@@ -7,7 +7,7 @@ import type * as ThreeNS from "three";
 // three.js is imported on demand, and only once the stage scrolls into view.
 // The visitor's own novice walks to wherever the stage is clicked or tapped.
 
-type T = typeof ThreeNS;
+export type T = typeof ThreeNS;
 
 export type Pose = "greet" | "sweep" | "stroll" | "chant" | "sit" | "pray";
 
@@ -24,7 +24,7 @@ export type TieuSpec = {
   scale?: number;
 };
 
-type Live = { breath: number | null; pulse: number; bow: number; lit: boolean };
+export type Live = { breath: number | null; pulse: number; bow: number; lit: boolean };
 
 /** A place on the floor: nx is its horizontal place on screen (-1 to 1), so it survives a resize. */
 type Spot = { nx: number; z: number };
@@ -53,18 +53,18 @@ const UP = { x: 0, y: 1, z: 0 };
 /** How fast the visitor's novice walks, in scene units per second. */
 const WALK_SPEED = 2.2;
 /** Clicks on these keep their own meaning and never move the novice. */
-const NO_WALK = "a, button, input, select, textarea, label, summary, [role=button], [data-no-walk]";
+export const NO_WALK = "a, button, input, select, textarea, label, summary, [role=button], [data-no-walk]";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-type Shared = {
+export type Shared = {
   mat: (color: string) => ThreeNS.MeshToonMaterial;
   outline: ThreeNS.MeshBasicMaterial;
   shadow: ThreeNS.CanvasTexture;
   dispose: () => void;
 };
 
-function shared(THREE: T): Shared {
+export function shared(THREE: T): Shared {
   const gradient = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
   gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
   gradient.needsUpdate = true;
@@ -98,7 +98,7 @@ function shared(THREE: T): Shared {
   };
 }
 
-type Tieu = {
+export type Tieu = {
   root: ThreeNS.Group;
   hit: ThreeNS.Object3D;
   spec: TieuSpec;
@@ -108,7 +108,7 @@ type Tieu = {
   update: (t: number, dt: number, live: Live, look: { x: number; y: number } | null, ndcX: number, walking?: boolean) => void;
 };
 
-function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): Tieu {
+export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): Tieu {
   const { pose } = spec;
   const seated = pose === "sit" || pose === "chant";
   const skin = SKINS[idx % SKINS.length];

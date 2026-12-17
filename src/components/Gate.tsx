@@ -4,6 +4,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { CurvedRoof, Lantern, Tree } from "./Architecture";
 import TieuStage from "./TieuStage";
 import { useTemple } from "./TempleContext";
+import { useCourtyard } from "./CourtyardProvider";
 import { ringBell } from "@/lib/bell";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -29,8 +30,11 @@ export default function Gate({
 }) {
   const [open, setOpen] = useState(false);
   const { bow, bows } = useTemple();
+  const { status, enter: joinCourtyard } = useCourtyard();
 
   function enter() {
+    // Stepping inside gives the visitor an anonymous name and a place in the courtyard.
+    if (status !== "joined") joinCourtyard();
     if (!open) {
       ringBell(130);
       bow();

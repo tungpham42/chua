@@ -1,7 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CurvedRoof, Tree } from "./Architecture";
-import TieuStage, { type TieuSpec } from "./TieuStage";
+import CourtyardStage, { sizeAt, spotAt } from "./CourtyardStage";
+import { useCourtyard } from "./CourtyardProvider";
+import { NO_WALK } from "./TieuStage";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -113,14 +115,19 @@ function Bamboo({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-export default function Courtyard({
-  t,
-  visitor,
-}: {
-  t: Dictionary["courtyard"];
-  visitor: string;
-}) {
-  const { guests, bows } = useTemple();
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-0.05, 0],
+  ArrowRight: [0.05, 0],
+  ArrowUp: [0, -0.1],
+  ArrowDown: [0, 0.1],
+};
+
+export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
+  const { bows } = useTemple();
+  const { status, me, members, visitors, enter, moveTo } = useCourtyard();
+  const scroller = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const press = useRef<{ x: number; y: number } | null>(null);
   const [ripples, setRipples] = useState<
     { id: number; x: number; y: number }[]
   >([]);
@@ -137,25 +144,42 @@ export default function Courtyard({
     setRipples((r) => [...r.slice(-5), { id, x: p.x, y: p.y }]);
     setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 2500);
   }
+  // On a narrow screen the courtyard is wider than the page: start in the middle of it.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
+  /** Keeps our own novice on screen as it walks. x is 0 to 1 across the picture. */
+  function follow(x: number) {
+    const el = scroller.current;
+    if (!el) return;
+    const at = x * el.scrollWidth - el.scrollLeft;
+    const margin = el.clientWidth * 0.2;
+    if (at < margin) el.scrollLeft += at - margin;
+    else if (at > el.clientWidth - margin) el.scrollLeft += at - el.clientWidth + margin;
+  }
+  /** A click or tap on the grounds: a novice bows, and anywhere else is somewhere to walk to. */
+  function tap(e: React.MouseEvent<HTMLDivElement>) {
+    const from = press.current;
+    press.current = null;
+    // A drag (scrolling a narrow screen) is not a tap.
+    if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10) return;
+    if ((e.target as Element).closest(NO_WALK)) return;
+    const r = scene.current!.getBoundingClientRect();
+    moveTo(spotAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+  }
+  function walk(e: React.KeyboardEvent) {
+    const step = ARROWS[e.key];
+    const self = me ? visitors.current.get(me) : undefined;
+    if (!step || !self) return;
+    e.preventDefault();
+    // Start from inside the grounds, so that a step is never lost at an edge.
+    moveTo({ u: self.u + step[0] * (64 / sizeAt(self.v) + 0.3), v: self.v + step[1] });
+  }
   function ring() {
     ringBell(150);
     setRinging((n) => n + 1);
   }
-
-  const slots = [
-    { pose: "stroll", x: -0.55, z: -0.3 },
-    { pose: "greet", x: 0.5, z: -0.2 },
-    { pose: "stroll", x: 0.1, z: -0.9 },
-    { pose: "greet", x: -0.9, z: -0.6 },
-  ] as const;
-  const tieus: TieuSpec[] = [
-    { pose: "sweep", x: 0.42, z: 0.1 },
-    ...guests.map((g, i) => ({
-      ...slots[i],
-      name: g === "A visitor" ? visitor : g,
-    })),
-    { pose: "greet", x: 0, z: 1.3, scale: 1.1, you: true, name: t.you },
-  ];
 
   const slabs = Array.from(
     { length: 9 },
@@ -170,15 +194,41 @@ export default function Courtyard({
       <div className="section pb-6">
         <span className="plaque">{t.title}</span>
         <p className="lede mt-8">{t.body}</p>
+        <div role="status" className="mt-4 text-sm text-leaf-dark">
+          {status === "joining" && <p>{t.joining}</p>}
+          {status === "error" && <p>{t.joinError}</p>}
+          {status === "admin" && <p>{t.adminBlocked}</p>}
+          {status === "joined" && me && (
+            <p>
+              {t.youAre.replace("{name}", visitors.current.get(me)?.name ?? "")} ·{" "}
+              {t.count.replace("{n}", String(members.length))}
+            </p>
+          )}
+        </div>
+        {(status === "idle" || status === "error") && (
+          <button type="button" onClick={enter} className="btn-primary mt-3">
+            {status === "error" ? t.retry : t.join}
+          </button>
+        )}
       </div>
 
-      <div className="relative mx-auto max-w-6xl [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)] max-md:bg-[linear-gradient(transparent_50%,#6f9c63_50%)] max-md:pb-32">
+      <div ref={scroller} className="mx-auto max-w-6xl overflow-x-auto">
+        <div
+          ref={scene}
+          role="group"
+          tabIndex={0}
+          aria-label={t.hint}
+          className="relative min-w-[46rem]"
+          onPointerDown={(e) => (press.current = { x: e.clientX, y: e.clientY })}
+          onClick={tap}
+          onKeyDown={walk}
+        >
         <svg
           ref={svg}
           viewBox="0 0 1200 640"
           role="img"
           aria-label={t.scene}
-          className="block w-full"
+          className="block w-full md:[mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]"
         >
           <defs>
             <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
@@ -438,7 +488,6 @@ export default function Courtyard({
             ry={POND.ry}
             fill="transparent"
             style={{ cursor: "pointer" }}
-            data-no-walk
             onPointerDown={drop}
           />
 
@@ -542,14 +591,14 @@ export default function Courtyard({
           </g>
         </svg>
 
-        <TieuStage
-          label={t.novices}
-          className="absolute inset-x-0 bottom-0 h-52 md:h-[58%]"
-          camera={{ y: 2.5, z: 11.5, look: 1.1 }}
-          tieus={tieus}
-          bow={bows}
-        />
+        <CourtyardStage label={t.novices} you={t.you} bow={bows} onWalk={follow} />
+        </div>
       </div>
+      <ul className="sr-only" aria-label={t.novices}>
+        {members.map((m) => (
+          <li key={m.uid}>{m.name}</li>
+        ))}
+      </ul>
       <p aria-hidden className="mt-3 text-center text-sm text-wood">
         {t.hint} · {t.bell}
       </p>

@@ -19,8 +19,6 @@ type Ctx = {
   /** When each stick of incense burns out, per statue. */
   lit: Partial<Record<Deity, number>>;
   offerIncense: () => void;
-  /** Names of people who recently left a word here: each is shown as a novice in the courtyard. */
-  guests: string[];
   /** Bumped whenever the visitor does something a novice should react to (a bow, a bell). */
   bows: number;
   bow: () => void;
@@ -36,7 +34,6 @@ export function useTemple() {
 export function TempleProvider({ children }: { children: React.ReactNode }) {
   const [deity, setDeity] = useState<Deity>("thich-ca");
   const [lit, setLit] = useState<Partial<Record<Deity, number>>>({});
-  const [guests, setGuests] = useState<string[]>([]);
   const [bows, setBows] = useState(0);
 
   // Each stick of incense burns for a minute.
@@ -55,22 +52,6 @@ export function TempleProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(id);
   }, [lit]);
 
-  // Recent authors become the novices standing in the courtyard.
-  useEffect(() => {
-    let stale = false;
-    fetch("/api/reflections")
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((items: { author: string }[]) => {
-        if (stale) return;
-        const names = [...new Set(items.map((i) => i.author))].slice(0, 4);
-        setGuests(names);
-      })
-      .catch(() => {});
-    return () => {
-      stale = true;
-    };
-  }, []);
-
   const offerIncense = useCallback(() => {
     ringBell();
     setLit((l) => ({ ...l, [deity]: Date.now() + BURN_MS }));
@@ -79,8 +60,8 @@ export function TempleProvider({ children }: { children: React.ReactNode }) {
   const bow = useCallback(() => setBows((n) => n + 1), []);
 
   const value = useMemo(
-    () => ({ deity, setDeity, lit, offerIncense, guests, bows, bow }),
-    [deity, lit, offerIncense, guests, bows, bow],
+    () => ({ deity, setDeity, lit, offerIncense, bows, bow }),
+    [deity, lit, offerIncense, bows, bow],
   );
   return <TempleCtx.Provider value={value}>{children}</TempleCtx.Provider>;
 }
