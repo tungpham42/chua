@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useCourtyard } from "./CourtyardProvider";
 import Incense from "./Incense";
+import RoomControls from "./RoomControls";
+import RoomStage from "./RoomStage";
 import SamplePicker from "./SamplePicker";
 import { RoomSign, Vignette } from "./Scenery";
 import TieuStage from "./TieuStage";
@@ -13,8 +16,21 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 type Prayer = { id: string; text?: string; texts?: Sample; author: string };
 
-export default function MemorialCorner({ locale, t, deities: names, you }: { locale: Locale; t: Dictionary["memorial"]; deities: Dictionary["hall"]["deities"]; you: string }) {
+export default function MemorialCorner({
+  locale,
+  t,
+  deities: names,
+  you,
+  courtyard,
+}: {
+  locale: Locale;
+  t: Dictionary["memorial"];
+  deities: Dictionary["hall"]["deities"];
+  you: string;
+  courtyard: Dictionary["courtyard"];
+}) {
   const { deity, setDeity, lit, offerIncense, bows } = useTemple();
+  const { status } = useCourtyard();
   const burning = deity in lit;
   const anyLit = Object.keys(lit).length > 0;
 
@@ -80,18 +96,33 @@ export default function MemorialCorner({ locale, t, deities: names, you }: { loc
         </button>
 
         <div className="relative mx-auto mt-2 h-56 max-w-md md:h-64">
-          <TieuStage
-            label={t.scene}
-            className="absolute inset-0"
-            camera={{ y: 1.6, z: 7.5, look: 1.0 }}
-            lit={burning}
-            bow={bows}
-            tieus={[
-              { pose: "pray", x: -0.5, z: 0 },
-              { pose: "pray", x: 0.5, z: 0.1, you: true, name: you },
-            ]}
-          />
+          {/* Once in the courtyard, the real visitors in this corner stand praying or sit; before that, two novices do. */}
+          {status === "joined" ? (
+            <RoomStage
+              room="memorial"
+              label={t.scene}
+              className="absolute inset-0"
+              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+              you={you}
+              lit={burning}
+              bow={bows}
+              standing="pray"
+            />
+          ) : (
+            <TieuStage
+              label={t.scene}
+              className="absolute inset-0"
+              camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+              lit={burning}
+              bow={bows}
+              tieus={[
+                { pose: "pray", x: -0.5, z: 0 },
+                { pose: "pray", x: 0.5, z: 0.1, you: true, name: you },
+              ]}
+            />
+          )}
         </div>
+        <RoomControls t={courtyard} withJoin />
 
         {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
         <div id="loi-nguyen" className="paper mx-auto mt-6 max-w-2xl scroll-mt-6 text-wood-dark">

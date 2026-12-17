@@ -14,6 +14,7 @@ import { auth } from "@/lib/firebase";
 import {
   clampSpot,
   COURTYARD_CHANNEL,
+  hashUid,
   isGender,
   MOVE_EVENT,
   spawnFor,
@@ -21,6 +22,7 @@ import {
   type Move,
   type Spot,
 } from "@/lib/courtyard";
+import { clampFloor, POSE_EVENT, type Pose, type Room, type Stance } from "@/lib/room";
 
 export type Visitor = Move & { uid: string; name: string };
 
@@ -80,6 +82,18 @@ type Ctx = {
   /** Steps into the courtyard. Does nothing while the gender is unknown: pass it the first time. */
   enter: (gender?: Gender) => void;
   moveTo: (spot: Spot) => void;
+  /** How every member sits or stands in the rooms. Read every frame, so it is a ref and does not re-render. */
+  poses: React.RefObject<Map<string, Pose>>;
+  /** Bumped when someone sits, stands or changes room (not for every step), so that seat lists redraw. */
+  poseVersion: number;
+  /** Whether we sit or stand. Visitors start seated. */
+  stance: Stance;
+  stand: () => void;
+  sit: () => void;
+  /** Stands up if seated, and walks to a place on the floor of the room we are in. */
+  walkTo: (nx: number, z: number) => void;
+  /** Says which room we are in now; null when we are in none. Keeps our stance and place. */
+  enterRoom: (room: Room | null) => void;
 };
 
 const CourtyardCtx = createContext<Ctx | null>(null);
@@ -89,6 +103,12 @@ export function useCourtyard() {
     throw new Error("useCourtyard must be used inside <CourtyardProvider>");
   return ctx;
 }
+
+/** A place on a room's floor taken from the uid, so that visitors do not all pile up on one spot. */
+const standSpot = (uid: string) => {
+  const h = hashUid(uid);
+  return { nx: ((h % 1000) / 1000 - 0.5) * 1.2, z: 0.3 + ((h >>> 10) % 100) / 200 };
+};
 
 async function idToken() {
   const user = auth.currentUser;
@@ -110,6 +130,13 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   const sending = useRef(false);
   const gender = useRef<Gender | null>(null);
   const [needsGender, setNeedsGender] = useState(true);
+  const poses = useRef(new Map<string, Pose>());
+  const [poseVersion, setPoseVersion] = useState(0);
+  const [stance, setStance] = useState<Stance>("sit");
+  /** Our own pose, kept while we are out of the courtyard so that coming back finds us as we were. */
+  const myPose = useRef<Pose>({ room: null, stance: "sit", nx: 0, z: 0, at: 0 });
+  const unsentPose = useRef<Pose | null>(null);
+  const sendingPose = useRef(false);
 
   /** keepView: leave what a watching guest sees in place, for the one who is about to enter. */
   const leave = useCallback((keepView = false) => {
@@ -119,9 +146,11 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     pusher.current = null;
     meRef.current = null;
     unsent.current = null;
+    unsentPose.current = null;
     setMe(null);
     if (keepView) return;
     visitors.current.clear();
+    poses.current.clear();
     setMembers([]);
   }, []);
 
@@ -153,6 +182,54 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     }
     sending.current = false;
   }, []);
+
+  /** Sends our latest pose, one request at a time and in order, like our position above. */
+  const flushPose = useCallback(async () => {
+    if (sendingPose.current) return;
+    sendingPose.current = true;
+    while (unsentPose.current && pusher.current) {
+      const pose = unsentPose.current;
+      unsentPose.current = null;
+      let ok = false;
+      try {
+        const res = await fetch("/api/courtyard/pose", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${await idToken()}`,
+          },
+          body: JSON.stringify({ ...pose, socketId: pusher.current?.connection.socket_id }),
+        });
+        ok = res.ok;
+      } catch {}
+      if (!ok) unsentPose.current ??= pose;
+      await new Promise((r) => setTimeout(r, ok ? SEND_GAP_MS : 1000));
+    }
+    sendingPose.current = false;
+  }, []);
+
+  /** Changes our pose and tells the others. Works before we have joined too: the pose goes out on joining. */
+  const setPose = useCallback(
+    (change: Partial<Pick<Pose, "room" | "stance" | "nx" | "z">>) => {
+      const was = myPose.current;
+      const next: Pose = { ...was, ...change, at: Math.max(Date.now(), was.at + 1) };
+      const same = (Object.keys(change) as (keyof typeof change)[]).every((k) => was[k] === next[k]);
+      if (same) return;
+      myPose.current = next;
+      if (next.stance !== was.stance) setStance(next.stance);
+      if (!meRef.current) return;
+      poses.current.set(meRef.current, next);
+      if (next.room !== was.room || next.stance !== was.stance) setPoseVersion((n) => n + 1);
+      unsentPose.current = next;
+      flushPose();
+    },
+    [flushPose],
+  );
+
+  const enterRoom = useCallback((room: Room | null) => setPose({ room }), [setPose]);
+  const sit = useCallback(() => setPose({ stance: "sit" }), [setPose]);
+  const stand = useCallback(() => setPose({ stance: "stand" }), [setPose]);
+  const walkTo = useCallback((nx: number, z: number) => setPose({ stance: "stand", ...clampFloor({ nx, z }) }), [setPose]);
 
   const moveTo = useCallback(
     (spot: Spot) => {
@@ -265,6 +342,26 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           )
             place(uid, { u: info.u, v: info.v, at: info.at });
         };
+        /** Applies a pose unless we already know a newer one. */
+        const placePose = (uid: string, pose: Pose) => {
+          const known = poses.current.get(uid);
+          if (known && pose.at <= known.at) return;
+          poses.current.set(uid, pose);
+          if (!known || known.room !== pose.room || known.stance !== pose.stance) setPoseVersion((n) => n + 1);
+        };
+        const fetchPoses = async (others: string[]) => {
+          if (!others.length) return;
+          try {
+            const res = await fetch(`/api/courtyard/pose?ids=${others.join(",")}`, {
+              headers: { Authorization: `Bearer ${await idToken()}` },
+            });
+            if (res.ok)
+              for (const [uid, pose] of Object.entries<Pose>(await res.json()))
+                if (visitors.current.has(uid)) placePose(uid, pose);
+          } catch {
+            // Everyone is shown seated, until they next sit or stand.
+          }
+        };
         const channel = client.subscribe(COURTYARD_CHANNEL) as PresenceChannel;
         channel.bind("pusher:subscription_error", fail);
         // Fires again after a reconnection, with a fresh member list.
@@ -278,6 +375,16 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           sync(channel);
           setStatus("joined");
           rememberJoined();
+          // Everyone's pose, and ours: what is saved on the server may be left over from an earlier visit.
+          for (const uid of poses.current.keys()) if (!ids.includes(uid)) poses.current.delete(uid);
+          // The first time, we take a place on the floor that follows from our uid; later joins keep our place.
+          const startAt = myPose.current.nx === 0 && myPose.current.z === 0 ? standSpot(user.uid) : {};
+          myPose.current = { ...myPose.current, ...startAt, at: Math.max(Date.now(), myPose.current.at + 1) };
+          poses.current.set(user.uid, myPose.current);
+          unsentPose.current = myPose.current;
+          setPoseVersion((n) => n + 1);
+          flushPose();
+          fetchPoses(ids.filter((uid) => uid !== user.uid));
           try {
             const res = await fetch(`/api/courtyard?ids=${ids.join(",")}`, {
               headers: { Authorization: `Bearer ${await idToken()}` },
@@ -298,7 +405,11 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         );
         channel.bind("pusher:member_removed", (m: { id: string }) => {
           visitors.current.delete(m.id);
+          if (poses.current.delete(m.id)) setPoseVersion((n) => n + 1);
           sync(channel);
+        });
+        channel.bind(POSE_EVENT, ({ uid, ...pose }: Pose & { uid: string }) => {
+          if (uid !== meRef.current) placePose(uid, pose);
         });
         channel.bind(MOVE_EVENT, ({ uid, ...move }: Move & { uid: string }) =>
           place(uid, move),
@@ -307,7 +418,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         fail();
       }
     },
-    [leave],
+    [leave, flushPose],
   );
 
   // A guest who has not entered (or cannot, like the admin) is not on the presence channel, which needs a
@@ -401,7 +512,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CourtyardCtx.Provider
-      value={{ status, me, members, visitors, needsGender, enter, moveTo }}
+      value={{ status, me, members, visitors, needsGender, enter, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
     >
       {children}
     </CourtyardCtx.Provider>

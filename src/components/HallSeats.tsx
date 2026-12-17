@@ -49,9 +49,16 @@ function Seat({ uid, own }: { uid: string | null; own: boolean }) {
 }
 
 export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; courtyard: Dictionary["courtyard"] }) {
-  const { status, me, members, needsGender, enter } = useCourtyard();
+  const { status, me, members, needsGender, enter, poses, poseVersion } = useCourtyard();
   const joined = status === "joined";
-  const seats = seatVisitors(members.map((m) => m.uid));
+  // Only those who sit in the hall take a cushion (a visitor in no room counts as sitting here, as before):
+  // standing up, or sitting in another room, leaves it empty. poseVersion makes this redraw when that changes.
+  const sitting = members.filter((m) => {
+    const p = poses.current.get(m.uid);
+    return !p || (p.stance === "sit" && (p.room === "hall" || p.room === null));
+  });
+  void poseVersion;
+  const seats = seatVisitors(sitting.map((m) => m.uid));
   const names = new Map(members.map((m) => [m.uid, m.name]));
 
   return (
@@ -90,13 +97,13 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
 
       <div role="status" className="mt-5">
         {joined ? (
-          <p>{t.seated.replace("{n}", String(members.length))}</p>
+          <p>{t.seated.replace("{n}", String(sitting.length))}</p>
         ) : status === "admin" ? (
           <p>{courtyard.adminBlocked}</p>
         ) : (
           <>
-            {members.length > 0 && status !== "joining" && (
-              <p className="mb-2">{t.seated.replace("{n}", String(members.length))}</p>
+            {sitting.length > 0 && status !== "joining" && (
+              <p className="mb-2">{t.seated.replace("{n}", String(sitting.length))}</p>
             )}
             {status === "error" && <p className="mb-2">{courtyard.joinError}</p>}
             {needsGender ? (
