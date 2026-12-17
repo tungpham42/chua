@@ -1,0 +1,17 @@
+diff --git a/src/components/AncestorManager.tsx b/src/components/AncestorManager.tsx
+index 40e873f..cf3d6ff 100644
+--- a/src/components/AncestorManager.tsx
++++ b/src/components/AncestorManager.tsx
+@@ -169,9 +169,9 @@ export default function AncestorManager({ locale, t, request }: { locale: Locale
+       );
+       reset();
+       await load();
+-    } catch {
+-      // What was typed stays in the form.
+-      setError(t.saveError);
++    } catch (e) {
++      // What was typed stays in the form. The status tells apart bad data (400), sign-in (403) and server (500) errors.
++      setError(`${t.saveError} [${(e as Error).message}]`);
+     }
+     setBusy(false);
+   }

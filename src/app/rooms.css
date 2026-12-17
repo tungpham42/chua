@@ -124,12 +124,20 @@
 .room-zen { background: linear-gradient(#e8f0e6, #cfe0d3 55%, #e9e1c4); }
 .room-zen .moon-window { width: min(100%, 22rem); aspect-ratio: 1; border-radius: 999px; border-width: 10px; border-color: #6b4426; box-shadow: 0 0 0 3px #e8ad35, 0 0 60px 10px #fff8e0; }
 
-/* ---------- remembrance: evening, with lanterns on the water ---------- */
-.room-memorial { background: linear-gradient(#141b38, #35305a 40%, #8a4f58 65%, #2c4a5a 80%, #10232f); }
-.room-memorial .room-head { z-index: 1; }
-.memorial-moon { position: absolute; right: 8%; top: 5rem; width: 6rem; aspect-ratio: 1; border-radius: 999px; background: #fff3c4; box-shadow: 0 0 60px 20px rgb(255 243 196 / 0.35); }
-.float-lamp { position: absolute; width: 2.4rem; height: 1.7rem; border-radius: 0.4rem 0.4rem 1rem 1rem; background: radial-gradient(circle at 50% 30%, #fff3c4, #f0a030 75%); box-shadow: 0 0 28px 10px rgb(240 160 48 / 0.45); animation: drift 7s ease-in-out infinite; }
-@keyframes drift { 50% { translate: 14px -8px; } }
+/* ---------- remembrance: the golden wall of tablets ---------- */
+.room-memorial { background: linear-gradient(#f6d9a0, #fdf0cf 40%, #f3e4b8); }
+.wall-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+/* Never narrower than 70rem, so that names stay readable and tablets easy to tap. */
+.wall { position: relative; width: 100%; min-width: 70rem; max-width: 104.5rem; margin-inline: auto; container-type: inline-size; }
+.niche { position: absolute; display: flex; cursor: pointer; justify-content: center; align-items: flex-start; border-radius: 45% 45% 4px 4px / 30% 30% 4px 4px; }
+.niche:hover, .niche:focus-visible { background: rgb(255 250 220 / 0.3); box-shadow: 0 0 18px 4px rgb(255 220 120 / 0.8); }
+.tablet { display: flex; width: 74%; height: 72%; margin-top: 9%; align-items: center; justify-content: center; overflow: hidden; padding: 2px; border: 2px solid #e8ad35; border-radius: 999px 999px 3px 3px / 40% 40% 3px 3px; background: linear-gradient(#8a2a16, #561409); box-shadow: 0 3px 8px rgb(80 35 0 / 0.45); }
+.tablet > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: #ffe9a8; font-family: var(--font-display); font-size: max(10px, 0.82cqw); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.nameplate { position: absolute; display: flex; pointer-events: none; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 3px; background: linear-gradient(#7a4a0c, #5a3206); color: #ffe9a8; font-size: max(8px, 0.62cqw); line-height: 1; }
+.wall-turn { width: 2.25rem; height: 2.25rem; cursor: pointer; border-radius: 999px; border: 1px solid #8a5d12; font-size: 1.25rem; line-height: 1; }
+.wall-turn:disabled { cursor: default; opacity: 0.35; }
+.ancestor-card { margin: auto; width: min(26rem, calc(100vw - 2rem)); border: 3px solid #e8ad35; border-radius: 3rem 3rem 1rem 1rem; background: #fff6e2; color: #43230f; box-shadow: 0 24px 60px rgb(30 12 0 / 0.5); }
+.ancestor-card::backdrop { background: rgb(40 18 4 / 0.6); }
 
 /* ---------- bell tower: sunset ---------- */
 .room-bell { background: linear-gradient(#f7b267, #fbd99a 35%, #fff0c9 65%, #9fbd7d 66%, #6f9c63); }
@@ -154,7 +162,7 @@
 .open-book { position: relative; margin-top: 1.5rem; min-height: 16rem; border-radius: 1rem; border: 8px solid #7a1f1c; background: linear-gradient(90deg, #fffaf0 46%, #e9d9ae 50%, #fffaf0 54%); padding: 1.75rem; text-align: center; color: #43230f; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wishing-tree ul > li, .float-lamp { animation: none; }
+  .wishing-tree ul > li { animation: none; }
 }
 
 /* ---------- about: a letter of welcome under the morning sun ---------- */

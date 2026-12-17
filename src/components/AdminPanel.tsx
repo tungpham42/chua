@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { useAuth } from "./AuthProvider";
+import AncestorManager from "./AncestorManager";
 import SampleManager, { type AdminSample } from "./SampleManager";
 import { ADMIN_EMAIL } from "@/lib/admin";
 import type { Deity } from "@/lib/deities";
@@ -33,11 +34,18 @@ type Posts = {
 type Props = {
   locale: Locale;
   t: Dictionary["admin"];
+  ancestors: Dictionary["ancestors"];
   deityNames: Dictionary["hall"]["deities"];
   visitor: string;
 };
 
-export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
+export default function AdminPanel({
+  locale,
+  t,
+  ancestors,
+  deityNames,
+  visitor,
+}: Props) {
   const { user, loading } = useAuth();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -193,6 +201,7 @@ export default function AdminPanel({ locale, t, deityNames, visitor }: Props) {
       <p role="alert" className="mt-3 min-h-6 text-sm text-gold-dark">
         {error}
       </p>
+      <AncestorManager locale={locale} t={ancestors} request={request} />
       {!posts && !error && <p className="text-wood/70">{t.loading}</p>}
       {posts && (
         <section className="mt-4">

@@ -5,5 +5,5 @@ export const generateMetadata = roomMetadata("tuong-niem");
 
 export default async function MemorialPage(props: PageProps) {
   const { lang, t } = await localeOf(props);
-  return <MemorialCorner locale={lang} t={t.memorial} deities={t.hall.deities} you={t.courtyard.you} courtyard={t.courtyard} />;
+  return <MemorialCorner locale={lang} t={t.memorial} deities={t.hall.deities} you={t.courtyard.you} courtyard={t.courtyard} ancestors={t.ancestors} />;
 }

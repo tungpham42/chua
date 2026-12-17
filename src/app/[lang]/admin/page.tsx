@@ -21,13 +21,17 @@ export default async function Admin({ params }: Props) {
   const t = dictionaries[lang];
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 py-12">
-      <a href={`/${lang}`} className="text-sm text-leaf-dark hover:text-gold-dark">
+      <a
+        href={`/${lang}`}
+        className="text-sm text-leaf-dark hover:text-gold-dark"
+      >
         ← {t.admin.back}
       </a>
       <h1 className="heading mt-6">{t.admin.title}</h1>
       <AdminPanel
         locale={lang}
         t={t.admin}
+        ancestors={t.ancestors}
         deityNames={t.hall.deities}
         visitor={t.reflect.visitor}
       />
