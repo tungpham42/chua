@@ -25,8 +25,10 @@ const en = {
     join: "Step inside",
     joining: "Stepping into the courtyard…",
     retry: "Try again",
-    joinError: "Could not enter the courtyard. Check your connection and try again.",
-    adminBlocked: "You are signed in as the admin. Only anonymous visitors appear in the courtyard: sign out first.",
+    joinError:
+      "Could not enter the courtyard. Check your connection and try again.",
+    adminBlocked:
+      "You are signed in as the admin. Only anonymous visitors appear in the courtyard: sign out first.",
     youAre: "Your name here is {name}",
     count: "In the courtyard: {n}",
     bell: "Ring the bell",
@@ -39,7 +41,7 @@ const en = {
   hall: {
     nav: "Main hall",
     title: "The main hall",
-    plaque: "Tam Bảo",
+    plaque: "Three Jewels",
     body: "The altar of the Three Jewels: Buddha, Dharma, Sangha. Choose a statue, join your palms and recite the name, bead by bead.",
     choose: "Choose a statue",
     deities: {
@@ -206,7 +208,8 @@ const vi: Dictionary = {
     joining: "Đang vào sân chùa…",
     retry: "Thử lại",
     joinError: "Chưa vào được sân chùa. Hãy kiểm tra kết nối mạng rồi thử lại.",
-    adminBlocked: "Bạn đang đăng nhập quản trị. Sân chùa chỉ dành cho khách ẩn danh: hãy đăng xuất trước.",
+    adminBlocked:
+      "Bạn đang đăng nhập quản trị. Sân chùa chỉ dành cho khách ẩn danh: hãy đăng xuất trước.",
     youAre: "Tên của bạn ở đây là {name}",
     count: "Trong sân: {n} người",
     bell: "Thỉnh chuông",
