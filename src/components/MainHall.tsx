@@ -48,10 +48,12 @@ export default function MainHall({
                 bow();
               }}
               aria-pressed={d === deity}
-              className={`hall-niche ${d === "thich-ca" ? "w-[38%]" : "w-[31%]"}`}
+              className={`hall-niche ${d === "thich-ca" ? "hall-niche--main" : ""}`}
             >
-              <BuddhaStatue deity={d} className="mx-auto w-full" />
-              <span className="font-display block py-1 text-sm md:text-lg">{t.deities[d].name}</span>
+              <span className="hall-niche__arch">
+                <BuddhaStatue deity={d} className="h-auto w-full" />
+              </span>
+              <span className="hall-niche__name">{t.deities[d].name}</span>
             </button>
           ))}
         </div>

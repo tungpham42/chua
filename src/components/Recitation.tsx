@@ -27,7 +27,7 @@ export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages:
       <div role="group" aria-label={t.choose} className="relative flex justify-center gap-3 px-4 md:gap-8">
         {deities.map((d) => (
           <button key={d} type="button" onClick={() => setDeity(d)} aria-pressed={d === deity} className="medallion">
-            <BuddhaStatue deity={d} className="h-full w-full" />
+            <BuddhaStatue deity={d} className="h-full w-full rounded-full" />
             <span className="sr-only">{t.deities[d].name}</span>
           </button>
         ))}
