@@ -16,6 +16,7 @@ The browser never reads Firestore directly (everything goes through the API rout
 - **Palette**: vàng kem, nâu gỗ, trắng ngà, xanh cây (see `@theme` in `src/app/globals.css`).
 - **Comments and prayers** are chosen from sample sentences, so visitors cannot write their own. Each reader sees them in their own language. No account is needed: visitors are signed in anonymously when they first post.
 - **Remembrance wall**: the admin adds ancestors (full name, dates of birth and death in both the solar and Vietnamese lunar calendar), shown in the 24 niches of `public/art/khu-tuong-niem.webp`, with more walls as needed. Names and dates are public. Records are kept in the `ancestors` collection; the conversion is in `src/lib/lunar.ts`.
+- **Community memorial** (`/tuong-niem`): the same names as lanterns in the hall of `public/art/khu-tuong-niem-cong-dong.webp`. The family wall above is at `/gia-dinh`.
 - **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to add sample sentences (in every site language), choose which ones are offered, and delete added samples, comments and prayers. Built-in samples (`src/lib/samples.ts`) can only be switched off.
 
 The site is in Vietnamese (`/vi`) by default, and in English (`/en`) for visitors who choose it with the language switcher. All interface text lives in `src/i18n/dictionaries.ts`.

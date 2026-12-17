@@ -115,7 +115,7 @@ export default function MemorialCorner({
   );
 }
 
-function Prayers({
+export function Prayers({
   deity,
   locale,
   t,

@@ -165,6 +165,13 @@ const en = {
     midday: "Lunch break",
     evening: "End of day",
   },
+  community: {
+    title: "Community Memorial",
+    painting: "The community memorial hall: a Buddha on a lotus throne, an incense burner in the middle, shelves of memorial lanterns and cushions on both sides of the aisle",
+    signLeft: "Community Memorial",
+    signRight: "In Reverent Memory: Gratitude and Filial Devotion",
+    lanterns: "Memorial lanterns",
+  },
   memorial: {
     nav: "Remembrance",
     title: "The remembrance corner",
@@ -463,6 +470,13 @@ const vi: Dictionary = {
     morning: "Buổi sáng",
     midday: "Nghỉ trưa",
     evening: "Cuối ngày",
+  },
+  community: {
+    title: "Khu Tưởng Niệm Cộng Đồng",
+    painting: "Hội trường tưởng niệm cộng đồng: tượng Phật trên đài sen, lư hương giữa sân, các kệ đèn tưởng niệm và bồ đoàn hai bên lối đi",
+    signLeft: "Khu Tưởng Niệm Cộng Đồng",
+    signRight: "Thành Kính Tưởng Niệm Tri Ân – Báo Hiếu",
+    lanterns: "Đèn tưởng niệm",
   },
   memorial: {
     nav: "Tưởng niệm",

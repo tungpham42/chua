@@ -263,3 +263,48 @@
 .room-about { background: radial-gradient(ellipse at 50% 0, #fff3c4, transparent 60%), linear-gradient(#f6d9a0, #fdf2d6 45%, #dbe7b9); }
 .about-grid { display: grid; gap: 2rem; }
 @media (min-width: 40rem) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 2.5rem; padding-inline: 2.5rem; } }
+
+/* ---------- community memorial: a lantern-lit hall ---------- */
+.room-community { background: linear-gradient(#f3cf8a, #fdf0cf 35%, #fff6e2 70%, #f3e4b8); }
+.community-title { margin-bottom: 1rem; padding: 0 1rem; text-align: center; }
+/* Upright phones see the middle of the painting, the Buddha and the incense burner, as a square. */
+.memorial-view { position: relative; overflow: hidden; width: 100%; max-width: 104.5rem; margin-inline: auto; aspect-ratio: 1; }
+.memorial-frame { position: relative; container-type: inline-size; width: calc(100% * 1672 / 941); margin-left: calc(-100% * 365.5 / 941); }
+.memorial-floor { position: absolute; inset: auto 0 0; height: 40%; pointer-events: none; }
+@media (min-width: 40rem), (orientation: landscape) {
+  .memorial-view { aspect-ratio: 1672 / 941; }
+  .memorial-frame { width: 100%; margin-left: 0; }
+  .community-title--painted { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* A phone held sideways sees the whole hall at once. */
+@media (orientation: landscape) and (max-height: 31rem) { .memorial-view { max-width: calc((100svh - 5rem) * 1672 / 941); } }
+
+/* Translations laid over the painted signs. */
+.memorial-sign { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 0.6cqw; background: #5a320f; padding: 0 0.4cqw; text-align: center; text-wrap: balance; font-family: var(--font-display); font-size: 1.25cqw; line-height: 1.25; color: #ffe9a8; }
+.memorial-sign--left { rotate: 5deg; }
+.memorial-sign--right { rotate: -5deg; }
+
+.memorial-burner { position: absolute; cursor: pointer; border-radius: 40%; }
+.memorial-burner:enabled:hover, .memorial-burner:focus-visible { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 8px rgb(255 214 106 / 0.75); }
+.memorial-burner:disabled { cursor: default; }
+.memorial-lit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.memorial-lit .incense-smoke { stroke: #fff; stroke-width: 3; }
+
+/* The painted lanterns are too small to tap on narrow screens. */
+.memorial-lamp { display: none; }
+@media (min-width: 64rem) {
+  .memorial-lamp { position: absolute; display: block; cursor: pointer; border-radius: 45% 45% 3px 3px; box-shadow: 0 0 8px 2px rgb(255 120 40 / 0.6); }
+  /* A red seal marks each lantern that carries a name. */
+  .memorial-lamp::before { content: ""; position: absolute; left: 50%; top: 52%; width: 34%; height: 42%; translate: -50% -50%; border-radius: 2px; background: #c8301f; box-shadow: 0 0 6px 2px #ffd66a; }
+  .memorial-lamp:hover { z-index: 2; background: rgb(255 240 180 / 0.45); box-shadow: 0 0 0 2px #c8402f, 0 0 18px 6px #ffd66a; }
+  .memorial-lamp:hover::after { content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; white-space: nowrap; border-radius: 999px; border: 1px solid #e8ad35; background: #fff6e2; padding: 0.15rem 0.75rem; font-size: 0.8rem; color: #43230f; box-shadow: 0 6px 14px rgb(30 12 0 / 0.35); }
+}
+
+/* Each name on a lantern of its own, large enough to read and to tap. */
+.lamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6rem, 30%), 1fr)); gap: 1rem 0.5rem; margin-top: 1.25rem; }
+.lamp-grid > li { display: grid; min-width: 0; }
+.lamp { position: relative; display: flex; min-height: 7rem; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; border: 3px solid #c98a1f; border-radius: 50% 50% 0.5rem 0.5rem / 1.75rem 1.75rem 0.5rem 0.5rem; background: radial-gradient(ellipse at 50% 55%, #fffdf2, #ffe6a3 60%, #f4c25a); padding: 1.25rem 0.35rem 0.6rem; box-shadow: 0 0 16px 2px rgb(255 196 74 / 0.55), 0 5px 0 -1px #8a5d12; transition: translate 0.2s; }
+.lamp:hover, .lamp:focus-visible { translate: 0 -0.25rem; }
+.lamp__name { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.3; color: #7a1f10; overflow-wrap: anywhere; text-wrap: balance; }
+.lamp__years { font-size: 0.68rem; color: #7c4a22; }
+@media (prefers-reduced-motion: reduce) { .lamp { transition: none; } }

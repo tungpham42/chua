@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { formatLunar, formatSolar, type Ancestor } from "@/lib/ancestors";
-import { nextAnniversary } from "@/lib/lunar";
+import { useState, type CSSProperties } from "react";
+import AncestorCard, { useAncestors } from "./AncestorCard";
+import type { Ancestor } from "@/lib/ancestors";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -20,43 +20,16 @@ const x = (px: number) => `${(px / W) * 100}%`;
 const y = (px: number) => `${(px / H) * 100}%`;
 
 export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Dictionary["ancestors"]; lit: boolean }) {
-  const [items, setItems] = useState<Ancestor[]>([]);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const { items, state } = useAncestors();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [chosen, setChosen] = useState<Ancestor | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    let stale = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/ancestors", { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (!stale) {
-          setItems(data);
-          setState("ready");
-        }
-      } catch {
-        if (!stale) setState("error");
-      }
-    })();
-    return () => {
-      stale = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (chosen) dialog.current?.showModal();
-  }, [chosen]);
 
   const needle = query.trim().toLocaleLowerCase("vi");
   const found = items.filter((a) => a.fullName.toLocaleLowerCase("vi").includes(needle));
   const walls = Math.max(1, Math.ceil(found.length / PER_WALL));
   const wall = Math.min(page, walls - 1);
   const shown = found.slice(wall * PER_WALL, (wall + 1) * PER_WALL);
-  const anniversary = chosen && nextAnniversary(chosen.death.lunar);
 
   return (
     <>
@@ -136,39 +109,7 @@ export default function MemorialWall({ locale, t, lit }: { locale: Locale; t: Di
         {state === "loading" ? t.loading : state === "error" ? t.loadError : !items.length ? t.empty : !found.length ? t.noMatch : t.hint}
       </p>
 
-      <dialog
-        ref={dialog}
-        onClose={() => setChosen(null)}
-        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        aria-labelledby="ancestor-name"
-        className="ancestor-card"
-      >
-        {chosen && (
-          <div className="p-6 text-center">
-            <h2 id="ancestor-name" className="font-display text-3xl break-words">
-              {chosen.fullName}
-            </h2>
-            <dl className="mt-4 space-y-3">
-              {([[t.birth, chosen.birth], [t.death, chosen.death]] as const).map(([label, d]) => (
-                <div key={label}>
-                  <dt className="text-sm text-leaf-dark">{label}</dt>
-                  <dd>{formatSolar(d.solar, locale)}</dd>
-                  <dd className="text-sm text-wood">{formatLunar(d.lunar, locale)}</dd>
-                </div>
-              ))}
-              {anniversary && (
-                <div className="border-t border-gold/50 pt-3">
-                  <dt className="text-sm text-leaf-dark">{t.anniversary}</dt>
-                  <dd>{formatSolar(anniversary, locale)}</dd>
-                </div>
-              )}
-            </dl>
-            <button type="button" autoFocus onClick={() => dialog.current?.close()} className="btn-ghost mt-5">
-              {t.close}
-            </button>
-          </div>
-        )}
-      </dialog>
+      <AncestorCard locale={locale} t={t} chosen={chosen} onClose={() => setChosen(null)} />
     </>
   );
 }
