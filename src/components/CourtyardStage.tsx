@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
-import type * as ThreeNS from "three";
 import { build, shared, type Live, type Tieu } from "./TieuStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { hashUid, type Spot } from "@/lib/courtyard";
+import { createRenderer, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
 
 // The visitors' novices, drawn over the whole courtyard picture. Unlike the halls' stages, people come
 // and go, and each one's place is given in the picture's own terms, so every screen shows the same scene.
@@ -70,10 +70,8 @@ export default function CourtyardStage({
   const host = useRef<HTMLDivElement>(null);
   const { visitors, me, members } = useCourtyard();
   const latest = useRef({ me, you, bow, onWalk });
-  const redraw = useRef<() => void>(() => {});
   useEffect(() => {
     latest.current = { me, you, bow, onWalk };
-    redraw.current();
   });
 
   const empty = members.length === 0;
@@ -82,7 +80,6 @@ export default function CourtyardStage({
     const el = host.current;
     // Nothing to draw, and no need to fetch three.js, until someone is here.
     if (!el || empty) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let dispose: (() => void) | undefined;
     let cancelled = false;
     let visible = true;
@@ -91,10 +88,7 @@ export default function CourtyardStage({
       const THREE = await import("three");
       if (cancelled || !el) return;
 
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
-      el.prepend(renderer.domElement);
+      const renderer = createRenderer(THREE, el);
       const scene = new THREE.Scene();
       scene.add(new THREE.HemisphereLight("#ffffff", "#c4bccb", 1.9));
       const sun = new THREE.DirectionalLight("#fff4ea", 1.5);
@@ -116,11 +110,8 @@ export default function CourtyardStage({
 
       function discard(uid: string, body: Body) {
         scene.remove(body.tieu.root);
-        body.tieu.root.traverse((o) => {
-          const m = o as ThreeNS.Mesh;
-          m.geometry?.dispose();
-          (m.material as ThreeNS.Material | undefined)?.dispose();
-        });
+        // the shared materials stay for the others, and go with `sh`
+        body.tieu.dispose();
         body.label.remove();
         bodies.delete(uid);
       }
@@ -156,7 +147,7 @@ export default function CourtyardStage({
           const dx = target.x - b.x;
           const dy = target.y - b.y;
           const dist = Math.hypot(dx, dy);
-          const walking = !reduced.matches && dist > SPEED * dt;
+          const walking = dist > SPEED * dt;
           if (walking) {
             b.x += (dx / dist) * SPEED * dt;
             b.y += (dy / dist) * SPEED * dt;
@@ -169,7 +160,7 @@ export default function CourtyardStage({
           }
           // face the way you walk, then turn back to the viewer
           const want = walking ? Math.atan2(dx, dy) : 0;
-          b.heading += Math.atan2(Math.sin(want - b.heading), Math.cos(want - b.heading)) * Math.min(1, dt * 10);
+          b.heading = turnToward(b.heading, want, dt);
 
           const { root } = b.tieu;
           root.scale.setScalar(sizeAt((b.y - FAR) / (NEAR - FAR)) / MODEL);
@@ -205,46 +196,26 @@ export default function CourtyardStage({
 
       function layout() {
         renderer.setSize(el!.clientWidth || 1, el!.clientHeight || 1, false);
-        if (reduced.matches) frame(2, 0.016);
       }
       const ro = new ResizeObserver(layout);
       ro.observe(el);
       const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { rootMargin: "120px" });
       io.observe(el);
-      const onMove = (e: PointerEvent) => {
-        const r = el!.getBoundingClientRect();
-        look = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1) };
-      };
-      window.addEventListener("pointermove", onMove);
+      const stopLook = trackLook(el, (at) => (look = at));
 
-      let raf = 0;
-      let timer: ReturnType<typeof setInterval> | undefined;
-      let last = performance.now();
-      function loop(now: number) {
-        raf = requestAnimationFrame(loop);
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        if (visible && !document.hidden) frame(now / 1000, dt);
-      }
       layout();
-      // With reduced motion nothing animates, but other visitors still move about.
-      if (reduced.matches) timer = setInterval(() => visible && frame(2, 0.016), 500);
-      else raf = requestAnimationFrame(loop);
-      redraw.current = () => {
-        if (reduced.matches) frame(2, 0.016);
-      };
+      // The loop runs whatever the motion setting: visitors still walk about, and the novices themselves
+      // leave out what plays by itself (see calm in TieuStage).
+      const stopLoop = startLoop(frame, () => visible && !document.hidden);
 
       dispose = () => {
-        cancelAnimationFrame(raf);
-        clearInterval(timer);
-        redraw.current = () => {};
+        stopLoop();
         ro.disconnect();
         io.disconnect();
-        window.removeEventListener("pointermove", onMove);
+        stopLook();
         for (const [uid, body] of bodies) discard(uid, body);
         sh.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        releaseRenderer(renderer);
         labels.remove();
       };
     }

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
 import { watchFloorGestures } from "@/lib/floorGestures";
+import { createRenderer, pickNear, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
 import { build, NO_WALK, shared, type Live, type Pose as Look, type Tieu } from "./TieuStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { hashUid } from "@/lib/courtyard";
@@ -96,10 +97,7 @@ export default function RoomStage({
       const THREE = await import("three");
       if (cancelled || !el) return;
 
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
-      el.prepend(renderer.domElement);
+      const renderer = createRenderer(THREE, el);
 
       const scene = new THREE.Scene();
       scene.add(new THREE.HemisphereLight("#ffffff", "#c4bccb", 1.9));
@@ -161,15 +159,14 @@ export default function RoomStage({
           if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
         }
         zMax = Math.max(zMax, zMin + 0.1);
-        if (reduced.matches) frame(2, 0.016);
       }
 
       const tag = (name: string, own: boolean, you: string) => (own ? `${name} (${you})` : name);
 
       function discard(uid: string, body: Body) {
         scene.remove(body.tieu.root);
-        // the materials are shared, and go with `sh`
-        body.tieu.root.traverse((o) => (o as ThreeNS.Mesh).geometry?.dispose());
+        // the shared materials stay, and go with `sh`
+        body.tieu.dispose();
         body.label.remove();
         bodies.delete(uid);
       }
@@ -266,7 +263,7 @@ export default function RoomStage({
             const dz = to.z - b.z;
             const dist = Math.hypot(dx, dz);
             const stride = WALK_SPEED * dt;
-            if (reduced.matches || dist <= stride) {
+            if (dist <= stride) {
               b.nx = to.nx;
               b.z = to.z;
             } else {
@@ -276,9 +273,9 @@ export default function RoomStage({
             }
             // face the way you walk, then turn back to the viewer
             const want = walking ? Math.atan2(dx, dz) : 0;
-            b.heading += Math.atan2(Math.sin(want - b.heading), Math.cos(want - b.heading)) * Math.min(1, dt * 10);
+            b.heading = turnToward(b.heading, want, dt);
           }
-          if (b.sitting) b.heading += (0 - b.heading) * Math.min(1, dt * 10);
+          if (b.sitting) b.heading = turnToward(b.heading, 0, dt);
           const { root } = b.tieu;
           root.position.set(b.nx * halfWidth(b.z), 0, b.z);
           root.rotation.y = b.heading;
@@ -287,7 +284,7 @@ export default function RoomStage({
             if (walking) {
               marker.visible = true;
               marker.position.set(to.nx * halfWidth(to.z), 0.03, to.z);
-              marker.scale.setScalar(1 + 0.15 * Math.sin(t * 8));
+              marker.scale.setScalar(reduced.matches ? 1 : 1 + 0.15 * Math.sin(t * 8));
             }
           }
           b.live.lit = now.lit;
@@ -329,51 +326,41 @@ export default function RoomStage({
         const z = clamp(hit, zMin, zMax);
         const edge = reach(z, false);
         latest.current.walkTo(clamp(p.x, -edge, edge), z);
-        if (reduced.matches) frame(2, 0.016);
       }
       /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */
       function tap(e: PointerEvent) {
         const p = toNdc(e);
         ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
-        const hit = ray.intersectObjects([...bodies.values()].map((b) => b.tieu.hit), false)[0];
-        if (hit) [...bodies.values()].find((b) => b.tieu.hit === hit.object)?.tieu.bowNow();
+        const all = [...bodies.values()].map((b) => b.tieu);
+        const hit = ray.intersectObjects(all.map((x) => x.hit), false)[0];
+        // a fingertip is wider than a small novice: a tap close beside one counts too
+        const touched = hit
+          ? all.find((x) => x.hit === hit.object)
+          : e.pointerType === "mouse"
+            ? undefined
+            : pickNear(THREE, camera, all, p, w, h);
+        if (touched) touched.bowNow();
         else walkUnder(e);
-        if (reduced.matches) frame(2, 0.016);
       }
-      const onMove = (e: PointerEvent) => {
-        const p = toNdc(e);
-        look = { x: p.x, y: p.y };
-      };
-      window.addEventListener("pointermove", onMove);
+      const stopLook = trackLook(el, (at) => (look = at));
       const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder });
 
-      let raf = 0;
-      let timer: ReturnType<typeof setInterval> | undefined;
-      let last = performance.now();
-      function loop(now: number) {
-        raf = requestAnimationFrame(loop);
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        if (visible && !document.hidden) frame(now / 1000, dt);
-      }
       layout();
-      // With reduced motion nothing animates, but other visitors still stand, sit and move about.
-      if (reduced.matches) timer = setInterval(() => visible && frame(2, 0.016), 500);
-      else raf = requestAnimationFrame(loop);
+      // The loop runs whatever the motion setting: visitors still stand, sit and walk about (that is what the
+      // room is for), and the novices themselves leave out what plays by itself.
+      const stopLoop = startLoop(frame, () => visible && !document.hidden);
 
       dispose = () => {
-        cancelAnimationFrame(raf);
-        clearInterval(timer);
+        stopLoop();
         ro.disconnect();
         io.disconnect();
-        window.removeEventListener("pointermove", onMove);
+        stopLook();
         unwatch();
         for (const [uid, body] of bodies) discard(uid, body);
         marker.geometry.dispose();
         (marker.material as ThreeNS.Material).dispose();
         sh.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        releaseRenderer(renderer);
         labels.remove();
       };
     }

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
 import { watchFloorGestures } from "@/lib/floorGestures";
+import { createRenderer, damp, pickNear, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
 
 // Cartoon 3D novice monks (chú tiểu). Each one stands for a guest of the temple.
 // Built from primitives with toon shading and an ink outline, so there are no model files to download.
@@ -68,10 +69,20 @@ export const NO_WALK = "a, button, input, select, textarea, label, summary, [rol
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/**
+ * Whether the visitor asks for less motion (many phones do, through Reduce Motion or a battery saver). Even then
+ * a novice walks where it is sent and bows when touched, because those answer the visitor; only the motion that
+ * plays by itself (breathing, idle bows, sweeping, strolling) is left out.
+ */
+let reducedQuery: MediaQueryList | undefined;
+const calm = () => (reducedQuery ??= window.matchMedia("(prefers-reduced-motion: reduce)")).matches;
+
 export type Shared = {
   mat: (color: string) => ThreeNS.MeshToonMaterial;
   outline: ThreeNS.MeshBasicMaterial;
   shadow: ThreeNS.CanvasTexture;
+  /** Whether a material belongs to the shared set, which outlives each novice. */
+  owns: (m: ThreeNS.Material) => boolean;
   dispose: () => void;
 };
 
@@ -81,6 +92,7 @@ export function shared(THREE: T): Shared {
   gradient.needsUpdate = true;
   const cache = new Map<string, ThreeNS.MeshToonMaterial>();
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
+  const owned = new Set<ThreeNS.Material>([outline]);
 
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -95,11 +107,15 @@ export function shared(THREE: T): Shared {
   return {
     mat: (color) => {
       let m = cache.get(color);
-      if (!m) cache.set(color, (m = new THREE.MeshToonMaterial({ color, gradientMap: gradient })));
+      if (!m) {
+        cache.set(color, (m = new THREE.MeshToonMaterial({ color, gradientMap: gradient })));
+        owned.add(m);
+      }
       return m;
     },
     outline,
     shadow,
+    owns: (m) => owned.has(m),
     dispose: () => {
       gradient.dispose();
       shadow.dispose();
@@ -116,6 +132,8 @@ export type Tieu = {
   label: HTMLElement | null;
   baseX: number;
   bowNow: () => void;
+  /** Frees what this novice alone uses; the shared materials stay for the others. */
+  dispose: () => void;
   update: (t: number, dt: number, live: Live, look: { x: number; y: number } | null, ndcX: number, walking?: boolean) => void;
 };
 
@@ -379,21 +397,30 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   // animation state
   const phase = idx * 1.7;
   let bowStart = -10;
+  let pendingBow = false;
   let lastTap = -10;
   let nextTap = 1.2 + idx * 0.7;
   let seenPulse = live.pulse;
   let seenBow = live.bow;
+  /** Which nine-second round of idle bows we are in, to bow once as a new round begins (and never miss it on a slow screen). */
+  let seenCycle: number | null = null;
   let heading = 0;
   let breathNow = 0.5;
+  /** How far into a walk the novice is, from 0 (standing) to 1 (striding). It eases, so a walk starts and ends smoothly. */
+  let gait = 0;
+  /** Time left to keep striding after the last step, so that a novice sent on in short hops does not stutter. */
+  let hold = 0;
+  /** Where the feet are in their stride. It advances with time, so a change of pace never makes it jump. */
+  let stride = phase;
   const baseX = spec.x;
 
+  /** The next update starts a bow: it needs the clock, which only update has. */
   function bowNow() {
-    bowStart = -999; // replaced below by the time of the next update
     pendingBow = true;
   }
-  let pendingBow = false;
 
   function update(t: number, dt: number, lv: Live, look: { x: number; y: number } | null, ndcX: number, walking: boolean) {
+    const still = calm();
     if (pendingBow) {
       bowStart = t;
       pendingBow = false;
@@ -409,7 +436,9 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     }
 
     // bowing: a slow "xá" every so often for greeters and pray-ers, and whenever the visitor acts
-    if (!walking && (pose === "greet" || pose === "pray") && t > 3 + idx * 2.3 && (t + idx * 2.3) % 9 < 0.05) bowStart = t;
+    const cycle = Math.floor((t + idx * 2.3) / 9);
+    if (seenCycle !== null && cycle !== seenCycle && !walking && !still && (pose === "greet" || pose === "pray")) bowStart = t;
+    seenCycle = cycle;
     const bp = clamp((t - bowStart) / 1.8, 0, 1);
     const bowAng = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.55 : 0;
     pivot.rotation.x = bowAng;
@@ -423,39 +452,39 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     }
     if (pose === "chant") pitch = 0.22;
     if (pose === "sit") pitch = 0.14;
-    headPivot.rotation.y += (yaw - headPivot.rotation.y) * Math.min(1, dt * 5);
-    headPivot.rotation.x += (pitch - headPivot.rotation.x) * Math.min(1, dt * 5);
-    headPivot.rotation.z = Math.sin(t * 0.7 + phase) * 0.03;
+    const ease = damp(5, dt);
+    headPivot.rotation.y += (yaw - headPivot.rotation.y) * ease;
+    headPivot.rotation.x += (pitch - headPivot.rotation.x) * ease;
+    headPivot.rotation.z = still ? 0 : Math.sin(t * 0.7 + phase) * 0.03;
 
-    // idle breath
-    const want = pose === "sit" && lv.breath !== null ? clamp((lv.breath - 0.55) / 0.45, 0, 1) : 0.5 + 0.5 * Math.sin(t * (pose === "sit" ? 0.8 : 1.5) + phase);
-    breathNow += (want - breathNow) * Math.min(1, dt * (pose === "sit" ? 1.2 : 6));
+    // breath: a guide's, when there is one, else a slow idle breath (none when motion is not wanted)
+    const idle = still ? 0.5 : 0.5 + 0.5 * Math.sin(t * (pose === "sit" ? 0.8 : 1.5) + phase);
+    const want = pose === "sit" && lv.breath !== null ? clamp((lv.breath - 0.55) / 0.45, 0, 1) : idle;
+    breathNow += (want - breathNow) * damp(pose === "sit" ? 1.2 : 6, dt);
     const breath = breathNow;
     const amp = pose === "sit" ? 0.045 : 0.014;
     inner.scale.set(1 + amp * 0.5 * breath, 1 + amp * breath, 1 + amp * 0.5 * breath);
 
-    pivot.position.y = HIP + lift;
+    // gait: eased in and out, and kept a moment past the last step
+    hold = walking ? 0.2 : Math.max(0, hold - dt);
+    const striding = !seated && (pose === "stroll" ? !still : walking || hold > 0);
+    gait += ((striding ? 1 : 0) - gait) * damp(striding ? 14 : 10, dt);
+    if (gait < 0.001) gait = 0;
+    stride += dt * (4 + 5 * gait);
+
+    // one walking step: a little bob, and the feet taking turns (they rest under the robe when gait is 0)
+    pivot.position.y = HIP + lift + Math.abs(Math.sin(stride)) * 0.05 * gait;
     mouth.scale.y = 1;
-    const step = t * (walking ? 9 : 4) + phase;
-    /** One walking step: a little bob, and the feet taking turns. */
-    const walk = () => {
-      pivot.position.y += Math.abs(Math.sin(step)) * 0.05;
+    if (!seated)
       feet.forEach((f, i) => {
         const s = i ? -1 : 1;
-        f.position.z = 0.26 + Math.sin(step) * 0.16 * s;
-        f.position.y = 0.065 + Math.max(0, Math.cos(step) * s) * 0.09;
+        f.position.z = FOOT_Z + (0.26 + Math.sin(stride) * 0.16 * s - FOOT_Z) * gait;
+        f.position.y = 0.065 + Math.max(0, Math.cos(stride) * s) * 0.09 * gait;
       });
-    };
     const swingArms = () => {
-      handTo[0].set(-0.34, 0.58, 0.1 + Math.sin(step) * 0.2);
-      handTo[1].set(0.34, 0.58, 0.1 - Math.sin(step) * 0.2);
+      handTo[0].set(-0.34, 0.58, 0.1 + Math.sin(stride) * 0.2 * gait);
+      handTo[1].set(0.34, 0.58, 0.1 - Math.sin(stride) * 0.2 * gait);
     };
-    // feet go back under the robe once a walker stops
-    if (!seated && !walking)
-      feet.forEach((f) => {
-        f.position.y = 0.065;
-        f.position.z = FOOT_Z;
-      });
     const joined = (lift2 = 0) => {
       handTo[0].set(-0.048, 0.64 + lift2, 0.42);
       handTo[1].set(0.048, 0.64 + lift2, 0.42);
@@ -463,8 +492,12 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
 
     switch (pose) {
       case "greet": {
-        if (walking) swingArms();
-        else joined(breath * 0.01);
+        // palms joined while standing, arms swinging while walking, and everything between while it eases
+        const mix = (from: number, to: number) => from + (to - from) * gait;
+        const lift2 = breath * 0.01;
+        const swing = Math.sin(stride) * 0.2;
+        handTo[0].set(mix(-0.048, -0.34), mix(0.64 + lift2, 0.58), mix(0.42, 0.1 + swing));
+        handTo[1].set(mix(0.048, 0.34), mix(0.64 + lift2, 0.58), mix(0.42, 0.1 - swing));
         break;
       }
       case "pray": {
@@ -473,18 +506,22 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
         break;
       }
       case "stroll": {
-        const w = t * 0.4 + phase;
-        const mv = Math.cos(w);
-        const target = mv > 0 ? Math.PI / 2 : -Math.PI / 2;
-        heading += (target - heading) * Math.min(1, dt * 3);
+        if (still) {
+          heading += (0 - heading) * damp(3, dt);
+          root.position.x = rootX;
+        } else {
+          const w = t * 0.4 + phase;
+          const mv = Math.cos(w);
+          const target = mv > 0 ? Math.PI / 2 : -Math.PI / 2;
+          heading += (target - heading) * damp(3, dt);
+          root.position.x = rootX + Math.sin(w) * 0.9;
+        }
         root.rotation.y = heading;
-        root.position.x = rootX + Math.sin(w) * 0.9;
-        walk();
         swingArms();
         break;
       }
       case "sweep": {
-        const sw = Math.sin(t * 2.2 + phase);
+        const sw = still ? 0 : Math.sin(t * 2.2 + phase);
         broom!.rotation.y = sw * 0.5;
         broom!.updateMatrix();
         handTo[0].set(-0.17, 1.05, -0.4).applyMatrix4(broom!.matrix);
@@ -493,18 +530,18 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
         break;
       }
       case "chant": {
-        const since = t - lastTap;
         if (t > nextTap) {
           lastTap = t;
           nextTap = t + 1.7;
         }
-        const down = since < 0.12;
-        const targetY = down ? 0.46 : 0.66;
-        handTo[1].set(0.2, handTo[1].y + (targetY - handTo[1].y) * 0.4 || targetY, 0.62);
+        // the strike is a curve over time, not a window of a few frames, so a slow screen still shows it
+        const since = Math.max(0, t - lastTap);
+        const strike = Math.exp(-since * 16);
+        handTo[1].set(0.2, 0.66 - 0.2 * strike, 0.62);
         handTo[0].set(-0.1, 0.5, 0.32);
         mallet!.position.copy(handTo[1]).add(tmp.set(0, -0.02, 0.1));
         mallet!.rotation.x = Math.PI / 2 - 0.2;
-        mo!.scale.setScalar(1 - 0.07 * Math.exp(-Math.max(since, 0) * 18));
+        mo!.scale.setScalar(1 - 0.07 * Math.exp(-since * 18));
         mouth.scale.y = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 8 + phase));
         break;
       }
@@ -514,12 +551,21 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
         break;
       }
     }
-    if (walking) walk();
-    if (beads) beads.visible = !walking;
+    if (beads) beads.visible = gait < 0.5;
     aim(0);
     aim(1);
-    if (ring) (ring.material as ThreeNS.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 2.4);
+    if (ring) (ring.material as ThreeNS.MeshBasicMaterial).opacity = still ? 0.7 : 0.55 + 0.3 * Math.sin(t * 2.4);
   }
+
+  function dispose() {
+    root.traverse((o) => {
+      const m = o as ThreeNS.Mesh;
+      m.geometry?.dispose();
+      const mat = m.material as ThreeNS.Material | ThreeNS.Material[] | undefined;
+      if (mat) for (const x of Array.isArray(mat) ? mat : [mat]) if (!sh.owns(x)) x.dispose();
+    });
+  }
+
   let rootX = 0;
   const api: Tieu = {
     root,
@@ -528,6 +574,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     label: null,
     baseX,
     bowNow,
+    dispose,
     update: (t, dt, lv, look, ndcX, walking = false) => {
       rootX = pose === "stroll" ? api.root.userData.baseWorldX ?? 0 : rootX;
       update(t, dt, lv, look, ndcX, walking);
@@ -557,6 +604,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
     let visible = false;
     let loading = false;
     let start: (() => void) | undefined;
+    let stopLoop: (() => void) | undefined;
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -579,10 +627,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
       const specs: TieuSpec[] = JSON.parse(key)[0];
       const cam = JSON.parse(key)[1] ?? {};
 
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
-      el.prepend(renderer.domElement);
+      const renderer = createRenderer(THREE, el);
 
       const scene = new THREE.Scene();
       scene.add(new THREE.HemisphereLight("#ffffff", "#c4bccb", 1.9));
@@ -675,7 +720,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         const dz = to.z - from.z;
         const dist = Math.hypot(dx, dz);
         const stride = WALK_SPEED * dt;
-        if (reduced.matches || dist <= stride) {
+        if (dist <= stride) {
           spot.current = to;
           goal.current = null;
           return false;
@@ -714,11 +759,11 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         const walking = move(dt);
         // face the way you walk, then turn back to the viewer
         const want = walking ? Math.atan2(worldX(goal.current!) - worldX(spot.current!), goal.current!.z - spot.current!.z) : 0;
-        heading += Math.atan2(Math.sin(want - heading), Math.cos(want - heading)) * Math.min(1, dt * 10);
+        heading = turnToward(heading, want, dt);
         marker.visible = walking;
         if (walking) {
           marker.position.set(worldX(goal.current!), 0.03, goal.current!.z);
-          marker.scale.setScalar(1 + 0.15 * Math.sin(t * 8));
+          marker.scale.setScalar(reduced.matches ? 1 : 1 + 0.15 * Math.sin(t * 8));
         }
         for (const c of crowd) {
           c.root.position.y = 0;
@@ -743,25 +788,14 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         renderer.render(scene, camera);
       }
 
-      let raf = 0;
-      let last = performance.now();
-      function loop(now: number) {
-        raf = requestAnimationFrame(loop);
-        if (!visible || document.hidden) return;
-        frame(now / 1000, Math.min(0.05, (now - last) / 1000));
-        last = now;
-      }
+      // The loop runs whatever the motion setting: walking is the visitor's own doing, and the novices
+      // themselves leave out what plays by itself (see calm).
       start = () => {
-        cancelAnimationFrame(raf);
-        last = performance.now();
-        if (reduced.matches) frame(2, 0.016);
-        else raf = requestAnimationFrame(loop);
+        stopLoop?.();
+        stopLoop = startLoop(frame, () => visible && !document.hidden);
       };
 
-      const ro = new ResizeObserver(() => {
-        layout();
-        if (reduced.matches) frame(2, 0.016);
-      });
+      const ro = new ResizeObserver(layout);
       ro.observe(el);
 
       // The stage sits over other scenery, so it never takes clicks itself: read them from the window.
@@ -785,7 +819,6 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         const z = clamp(floor, zMin, zMax);
         const edge = Math.max(0.5, 1 - 0.7 / (depthAt(z) * tanHalf * camera.aspect));
         goal.current = { nx: clamp(p.x, -edge, edge), z };
-        if (reduced.matches) frame(2, 0.016);
       }
       /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */
       function tap(e: PointerEvent) {
@@ -794,21 +827,18 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         const bodies = walker ? [...crowd, walker] : crowd;
         const shown = bodies.filter((c) => c.root.visible);
         const hit = ray.intersectObjects(shown.map((c) => c.hit), false)[0];
-        if (hit) shown.find((c) => c.hit === hit.object)?.bowNow();
+        // a fingertip is wider than the novice: a tap close beside one counts too
+        const touched = hit ? shown.find((c) => c.hit === hit.object) : e.pointerType === "mouse" ? undefined : pickNear(THREE, camera, shown, p, w, h);
+        if (touched) touched.bowNow();
         else walkUnder(e);
-        if (reduced.matches) frame(2, 0.016);
       }
-      const onMove = (e: PointerEvent) => {
-        const p = toNdc(e);
-        look = { x: p.x, y: p.y };
-      };
-      window.addEventListener("pointermove", onMove);
+      const stopLook = trackLook(el, (at) => (look = at));
       const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder });
 
       dispose = () => {
-        cancelAnimationFrame(raf);
+        stopLoop?.();
         ro.disconnect();
-        window.removeEventListener("pointermove", onMove);
+        stopLook();
         unwatch();
         scene.traverse((o) => {
           const m = o as ThreeNS.Mesh;
@@ -818,8 +848,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
           else mat?.dispose();
         });
         sh.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        releaseRenderer(renderer);
         labels.remove();
       };
       if (visible) start();
