@@ -12,10 +12,17 @@ import { FLOOR_Z_MAX, FLOOR_Z_MIN, type Room } from "@/lib/room";
 // channel (see CourtyardProvider), so every screen shows the same room. Clicking or tapping the floor walks
 // our own novice there.
 
-/** How fast novices walk, in scene units per second (the same as TieuStage). */
-const WALK_SPEED = 2.2;
+/** How big a novice is on a room's floor, against the full-size novice of TieuStage. Small ones leave room to roam. */
+const NOVICE_SCALE = 0.65;
+/** How fast novices walk, in scene units per second. Smaller novices cover less ground per step. */
+const WALK_SPEED = 1.8;
 /** A standing novice's height in scene units, to keep the head inside the stage at the back of the floor. */
-const NOVICE_HEIGHT = 1.85;
+const NOVICE_HEIGHT = 1.85 * NOVICE_SCALE;
+/** How far from the feet the name tag hangs, in scene units. */
+const NAME_GAP = 0.3 * NOVICE_SCALE;
+/** How much floor a novice takes up sideways (the robe, or the cushion when sitting), to let it touch the edge. */
+const STAND_RADIUS = 0.45 * NOVICE_SCALE;
+const SIT_RADIUS = 0.72 * NOVICE_SCALE;
 /** The camera for a floor panel: high enough that the floor reaches the top edge of the stage. */
 export const FLOOR_CAMERA = { y: 3.8, z: 7.5, look: 0.4 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -130,6 +137,8 @@ export default function RoomStage({
       /** A place is kept as nx (-1 to 1 across) and z (FLOOR_Z_MIN at the back to FLOOR_Z_MAX at the front). */
       const aspect = () => w / h;
       const halfWidth = (z: number) => depthAt(z) * tanHalf * aspect();
+      /** How far to the side (as nx) a novice may stand at depth z: right up to the edge, with its body still in view. */
+      const reach = (z: number, sitting: boolean) => Math.max(0.6, 1 - (sitting ? SIT_RADIUS : STAND_RADIUS) / halfWidth(z));
 
       function layout() {
         w = el!.clientWidth || 1;
@@ -145,7 +154,7 @@ export default function RoomStage({
           if ((-v.y * 0.5 + 0.5) * h >= 2) break;
         }
         for (; zMax > 0; zMax -= 0.05) {
-          v.set(0, -0.05, zMax + 0.3).project(camera);
+          v.set(0, -0.05, zMax + NAME_GAP).project(camera);
           if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
         }
         zMax = Math.max(zMax, zMin + 0.1);
@@ -190,7 +199,7 @@ export default function RoomStage({
 
       function make(uid: string, sitting: boolean, own: boolean, now: typeof latest.current) {
         const live: Live = { breath: null, pulse: 0, bow: own ? now.bow : 0, lit: now.lit };
-        const tieu = build(THREE, { pose: sitting ? "sit" : now.standing, x: 0, you: own }, hashUid(uid) % 12, sh, live);
+        const tieu = build(THREE, { pose: sitting ? "sit" : now.standing, x: 0, you: own, scale: NOVICE_SCALE }, hashUid(uid) % 12, sh, live);
         scene.add(tieu.root);
         const name = visitors.current.get(uid)?.name ?? "";
         const span = document.createElement("span");
@@ -206,7 +215,7 @@ export default function RoomStage({
         const order = [...bodies].sort(([a]) => (a === latest.current.me ? -1 : 1));
         for (const [, b] of order) {
           const at = b.tieu.root.position;
-          v.set(at.x, -0.05, at.z + 0.3).project(camera);
+          v.set(at.x, -0.05, at.z + NAME_GAP).project(camera);
           const half = b.label.offsetWidth / 2;
           const tall = b.label.offsetHeight;
           const x = clamp((v.x * 0.5 + 0.5) * w, half + 2, w - half - 2);
@@ -229,7 +238,9 @@ export default function RoomStage({
         marker.visible = false;
         for (const [uid, b] of bodies) {
           const goal = poses.current.get(uid)!;
-          const to = { nx: clamp(goal.nx, -1, 1), z: clamp(goal.z, zMin, zMax) };
+          const toZ = clamp(goal.z, zMin, zMax);
+          const edge = reach(toZ, b.sitting);
+          const to = { nx: clamp(goal.nx, -edge, edge), z: toZ };
           let walking = false;
           // A place that is not a number would hide this novice for good (every sum from it stays NaN).
           if (!Number.isFinite(b.nx) || !Number.isFinite(b.z)) {
@@ -312,7 +323,7 @@ export default function RoomStage({
         // above the horizon there is no floor, so walk to the back
         const hit = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
         const z = clamp(hit, zMin, zMax);
-        const edge = Math.max(0.5, 1 - 0.7 / halfWidth(z));
+        const edge = reach(z, false);
         latest.current.walkTo(clamp(p.x, -edge, edge), z);
         if (reduced.matches) frame(2, 0.016);
       }

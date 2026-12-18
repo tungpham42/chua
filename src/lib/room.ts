@@ -14,7 +14,7 @@ export const isStance = (value: unknown): value is Stance =>
 export const POSE_EVENT = "pose";
 
 /** How far back and how near a visitor may walk on a room's floor, in the stage's own units. */
-export const FLOOR_Z_MIN = -4.5;
+export const FLOOR_Z_MIN = -8;
 export const FLOOR_Z_MAX = 3;
 
 /**
