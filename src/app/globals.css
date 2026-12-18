@@ -166,20 +166,23 @@ body {
   );
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  /* Own compositor layer so the scale never repaints on phones. */
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-origin: center;
 }
 
-/* A line that travels once around the ring during each phase. Only transform
-   is animated, so it stays smooth on phones. */
-.breath-sweep {
+/* A line that travels once around the ring during each phase. The ring holds
+   the (static) mask; only the gradient inside rotates, and only transform is
+   animated. Masking a spinning element makes mobile browsers re-rasterise it
+   every frame, so the mask stays on the parent. */
+.breath-ring {
   position: absolute;
   inset: -2px;
   border-radius: 9999px;
   pointer-events: none;
-  background: conic-gradient(
-    transparent 0 55%,
-    var(--color-gold) 80%,
-    var(--color-gold-dark) 100%
-  );
+  overflow: hidden;
   /* Cut out the middle, leaving a 4px band on the rim. */
   -webkit-mask: radial-gradient(
     farthest-side,
@@ -191,6 +194,19 @@ body {
     transparent calc(100% - 5px),
     #000 calc(100% - 4px)
   );
+  transform: translateZ(0);
+}
+.breath-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    transparent 0 55%,
+    var(--color-gold) 80%,
+    var(--color-gold-dark) 100%
+  );
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   animation: breath-sweep linear forwards;
 }
 @keyframes breath-sweep {
@@ -434,6 +450,7 @@ body {
     transition: none;
     transform: scale(0.8) !important;
   }
+  .breath-ring,
   .breath-sweep,
   .bell-ring,
   .ripple {

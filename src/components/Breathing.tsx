@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { breathPhase, stopBreath, unlockBreath } from "@/lib/breath";
 
@@ -31,9 +31,44 @@ export default function Breathing({
   }, [step, phase]);
 
   // Tell the novice beside the visitor how full the breath is: 0 empty, 1 full.
+  // Kept in a ref so an inline callback from the parent never re-fires this.
+  const onBreathRef = useRef(onBreath);
   useEffect(() => {
-    onBreath?.(phase ? phase.scale : null);
-  }, [phase, onBreath]);
+    onBreathRef.current = onBreath;
+  });
+  useEffect(() => {
+    onBreathRef.current?.(phase ? phase.scale : null);
+  }, [phase]);
+  useEffect(() => () => onBreathRef.current?.(null), []);
+
+  // Phones throttle timers and suspend audio when the tab is hidden or the
+  // screen locks, which would leave the visuals and sound out of step. End the
+  // session instead of letting it drift.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.hidden) setStep((s) => (s >= 0 && s < end ? -1 : s));
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [end]);
+
+  // Keep the screen awake during a session so it doesn't dim and cut the audio.
+  useEffect(() => {
+    if (!running || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let cancelled = false;
+    navigator.wakeLock
+      .request("screen")
+      .then((l) => {
+        if (cancelled) void l.release();
+        else lock = l;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      void lock?.release().catch(() => {});
+    };
+  }, [running]);
 
   // Breathe in, hold and breathe out each get their own soft sound.
   useEffect(() => {
@@ -62,12 +97,14 @@ export default function Breathing({
         <div aria-hidden className="breath-orb absolute inset-0" style={size} />
         {phase && (
           // A new key restarts the sweep, so each phase is exactly one lap.
-          <div
-            key={step}
-            aria-hidden
-            className="breath-sweep"
-            style={{ animationDuration: `${phase.seconds}s` }}
-          />
+          // The ring (with the mask) stays still; only the gradient inside
+          // rotates, which keeps it on the GPU on phones.
+          <div key={step} aria-hidden className="breath-ring">
+            <div
+              className="breath-sweep"
+              style={{ animationDuration: `${phase.seconds}s` }}
+            />
+          </div>
         )}
         <p
           aria-live="polite"
@@ -89,7 +126,7 @@ export default function Breathing({
             unlockBreath();
             setStep(running ? -1 : 0);
           }}
-          className="btn-ghost"
+          className="btn-ghost touch-manipulation select-none [-webkit-tap-highlight-color:transparent]"
         >
           {running ? t.stop : t.start}
         </button>
@@ -100,7 +137,7 @@ export default function Breathing({
             unlockBreath();
             setSound((on) => !on);
           }}
-          className="btn-ghost"
+          className="btn-ghost touch-manipulation select-none [-webkit-tap-highlight-color:transparent]"
         >
           {sound ? t.soundOff : t.soundOn}
         </button>

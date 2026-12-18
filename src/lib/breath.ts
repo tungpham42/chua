@@ -9,6 +9,12 @@ type Voice = { amp: GainNode; sources: AudioScheduledSourceNode[] };
 const LEVEL = 0.16; // overall loudness; kept low on purpose
 let graph: Graph | null = null;
 let voice: Voice | null = null;
+let primed = false;
+
+/** Resume a suspended or (iOS) "interrupted" context; never throws. */
+function wake(ctx: AudioContext) {
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
+}
 
 function makeBrownNoise(ctx: AudioContext, seconds: number) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -36,6 +42,16 @@ function getGraph(): Graph | null {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
+    // iOS Safari mutes Web Audio when the ringer switch is on silent, unless the
+    // page declares itself as playback audio (Safari 16.4+; ignored elsewhere).
+    try {
+      const session = (
+        navigator as unknown as { audioSession?: { type: string } }
+      ).audioSession;
+      if (session) session.type = "playback";
+    } catch {
+      /* not supported */
+    }
     const ctx = new AC();
     const master = ctx.createGain();
     master.gain.value = LEVEL;
@@ -47,7 +63,21 @@ function getGraph(): Graph | null {
 
 /** Call from a click or key press: browsers only allow sound after one. */
 export function unlockBreath() {
-  void getGraph()?.ctx.resume();
+  const g = getGraph();
+  if (!g) return;
+  wake(g.ctx);
+  if (primed) return;
+  // iOS only treats the context as unlocked once something has played inside
+  // the gesture, so play one silent sample.
+  try {
+    const src = g.ctx.createBufferSource();
+    src.buffer = g.ctx.createBuffer(1, 1, g.ctx.sampleRate);
+    src.connect(g.ctx.destination);
+    src.start(0);
+    primed = true;
+  } catch {
+    /* try again on the next tap */
+  }
 }
 
 /** Fade the current breath away and release its nodes. */
@@ -69,7 +99,7 @@ export function breathPhase(phase: Phase, seconds: number) {
   const g = getGraph();
   if (!g) return;
   stopBreath(0.3);
-  void g.ctx.resume();
+  wake(g.ctx);
   const { ctx, master, noise } = g;
   const now = ctx.currentTime + 0.05;
   const end = now + seconds;
