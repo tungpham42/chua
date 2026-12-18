@@ -1,0 +1,362 @@
+/* Warm, lantern-lit styling for the Three Jewels room.
+   Self-contained: only reads the theme tokens (with fallbacks). */
+
+.stage {
+  --gold: var(--color-gold, #c9a24b);
+  --gold-light: var(--color-gold-light, #efd28a);
+  --gold-dark: var(--color-gold-dark, #8f6a1c);
+  --wood: var(--color-wood, #6b4a2f);
+  --wood-dark: var(--color-wood-dark, #3f2a18);
+  --paper-top: #fffaf0;
+  --paper-bottom: #f6e4bd;
+  position: relative;
+}
+
+/* ---------- ambient scenery ---------- */
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 7rem;
+  width: min(52rem, 140vw);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 213, 120, 0.55) 0%,
+    rgba(255, 170, 80, 0.22) 38%,
+    transparent 68%
+  );
+  animation: breathe 7s ease-in-out infinite;
+}
+
+.wheel {
+  position: absolute;
+  left: 50%;
+  top: 4rem;
+  width: min(46rem, 120vw);
+  translate: -50% 0;
+  color: var(--gold-light);
+  opacity: 0.32;
+  animation: spin 120s linear infinite;
+}
+
+.lantern {
+  position: absolute;
+  top: -0.5rem;
+  left: var(--x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: sway 5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.lantern::before {
+  content: "";
+  width: 2px;
+  height: var(--len);
+  background: linear-gradient(var(--gold-dark), var(--gold));
+}
+.lantern i {
+  display: block;
+  width: 1.9rem;
+  height: 2.5rem;
+  border-radius: 45% 45% 40% 40% / 35% 35% 55% 55%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    #ffd479 0%,
+    #f59a3b 55%,
+    #c2410c 100%
+  );
+  box-shadow:
+    0 0 1.6rem 0.35rem rgba(255, 168, 64, 0.55),
+    inset 0 -0.4rem 0.5rem rgba(120, 40, 0, 0.35);
+  border-top: 3px solid var(--gold-dark);
+  border-bottom: 3px solid var(--gold-dark);
+}
+.lantern::after {
+  content: "";
+  width: 2px;
+  height: 0.8rem;
+  background: var(--gold);
+}
+
+.petal {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: var(--s);
+  height: calc(var(--s) * 1.5);
+  border-radius: 70% 0 70% 0;
+  background: linear-gradient(135deg, #ffd9e4, #f7a8c1);
+  opacity: 0;
+  animation: fall var(--t) linear infinite;
+  animation-delay: var(--d);
+}
+
+/* ---------- steles ---------- */
+
+.row {
+  position: relative;
+  z-index: 1;
+}
+
+.stele {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.25rem 1.5rem 5.5rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px 999px 1.25rem 1.25rem / 7rem 7rem 1.25rem 1.25rem;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 224, 150, 0.7),
+      transparent 60%
+    ),
+    linear-gradient(180deg, var(--paper-top), var(--paper-bottom));
+  box-shadow:
+    0 0 0 6px rgba(239, 210, 138, 0.25),
+    0 1.25rem 2.5rem -0.75rem rgba(80, 40, 10, 0.55),
+    inset 0 0 2rem rgba(201, 162, 75, 0.25);
+  transition:
+    translate 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.stele:hover,
+.stele:focus-within {
+  translate: 0 -0.5rem;
+  box-shadow:
+    0 0 0 6px rgba(239, 210, 138, 0.45),
+    0 1.75rem 3rem -0.75rem rgba(80, 40, 10, 0.6),
+    0 0 3rem rgba(255, 190, 90, 0.45),
+    inset 0 0 2rem rgba(201, 162, 75, 0.3);
+}
+
+@media (min-width: 768px) {
+  .buddha {
+    padding-top: 3.5rem;
+    padding-bottom: 6.5rem;
+    min-height: 40rem;
+    border-width: 3px;
+  }
+  .dharma,
+  .sangha {
+    min-height: 34rem;
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  color: var(--wood-dark);
+  background: radial-gradient(circle at 35% 30%, #fff3c9, var(--gold-light) 70%);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 5px rgba(255, 244, 205, 0.7),
+    0 0 1.5rem rgba(255, 190, 90, 0.6);
+  animation: breathe 6s ease-in-out infinite;
+}
+.mark svg {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.analogy {
+  margin-top: 0.9rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--wood-dark);
+  background: rgba(239, 210, 138, 0.55);
+  border: 1px dashed var(--gold-dark);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  color: var(--gold-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.facts li {
+  padding: 0.3rem 0.8rem;
+  border-radius: 0.75rem 0.25rem 0.75rem 0.25rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--wood-dark);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(201, 162, 75, 0.7);
+}
+
+/* lotus seat */
+.lotus {
+  position: absolute;
+  left: 50%;
+  bottom: -0.1rem;
+  width: 9rem;
+  height: 3.6rem;
+  translate: -50% 0;
+}
+.lotus i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.7rem;
+  height: 3.2rem;
+  margin-left: -0.85rem;
+  border-radius: 50% 50% 8% 8% / 80% 80% 20% 20%;
+  background: linear-gradient(180deg, #fff5f8 0%, #f8b5cb 100%);
+  border: 1px solid #e58aa9;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--r));
+}
+.lotus i:nth-child(1) { --r: -66deg; height: 2.4rem; }
+.lotus i:nth-child(2) { --r: -44deg; height: 2.9rem; }
+.lotus i:nth-child(3) { --r: -22deg; }
+.lotus i:nth-child(4) { --r: 0deg; height: 3.6rem; z-index: 1; }
+.lotus i:nth-child(5) { --r: 22deg; }
+.lotus i:nth-child(6) { --r: 44deg; height: 2.9rem; }
+.lotus i:nth-child(7) { --r: 66deg; height: 2.4rem; }
+
+/* ---------- refuge band ---------- */
+
+.refuge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.75rem;
+  margin: 3.5rem auto 0;
+  max-width: 64rem;
+  padding: 2rem 1.75rem;
+  border: 2px solid var(--gold);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 220, 140, 0.6), transparent 50%),
+    linear-gradient(180deg, var(--paper-top), var(--paper-bottom));
+  box-shadow:
+    0 0 0 6px rgba(239, 210, 138, 0.25),
+    0 1rem 2.5rem -0.75rem rgba(80, 40, 10, 0.55);
+}
+@media (min-width: 768px) {
+  .refuge {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    padding: 2.5rem;
+  }
+}
+
+.vows {
+  display: grid;
+  gap: 0.75rem;
+  counter-reset: vow;
+}
+.vows li {
+  counter-increment: vow;
+  position: relative;
+  padding: 0.7rem 1rem 0.7rem 3.1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(201, 162, 75, 0.7);
+}
+.vows li::before {
+  content: counter(vow);
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--wood-dark);
+  background: radial-gradient(circle at 35% 30%, #fff3c9, var(--gold-light));
+  border: 1px solid var(--gold-dark);
+}
+.pali {
+  display: block;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--wood-dark);
+}
+.vowText {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--wood);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.85; scale: 1; }
+  50% { opacity: 1; scale: 1.05; }
+}
+@keyframes sway {
+  0%, 100% { rotate: -4deg; }
+  50% { rotate: 4deg; }
+}
+@keyframes fall {
+  0% { translate: 0 0; rotate: 0deg; opacity: 0; }
+  10% { opacity: 0.85; }
+  50% { translate: 2.5rem 22rem; rotate: 160deg; }
+  90% { opacity: 0.8; }
+  100% { translate: -1.5rem 46rem; rotate: 320deg; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .wheel,
+  .lantern,
+  .mark {
+    animation: none;
+  }
+  .petal {
+    display: none;
+  }
+  .stele {
+    transition: none;
+  }
+}
