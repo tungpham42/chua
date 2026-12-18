@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { type IconName } from "./Icon";
-import { useShare } from "./ShareProvider";
 import { roomPath, rooms, type Room } from "@/lib/pages";
 
 const roomIcons: Record<Room, IconName> = {
@@ -46,8 +45,20 @@ export default function TempleNav({
   const map = useRef<HTMLDivElement>(null);
   // Which sides of the bar still have rooms out of view.
   const [more, setMore] = useState({ start: false, end: false });
-  // Shown where the device can share or add the page to its home screen; decided after mount to match the server HTML.
-  const { open: openShare, available: canShare } = useShare();
+  // Only browsers with the Web Share API get the button; decided after mount to match the server HTML.
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
+
+  const onShare = async () => {
+    try {
+      await navigator.share({ title: document.title, url: window.location.href });
+    } catch {
+      // Dismissing the share sheet rejects with AbortError; nothing to do.
+    }
+  };
 
   // On a narrow screen the bar scrolls sideways: keep the current room in view.
   useEffect(() => {
@@ -142,7 +153,7 @@ export default function TempleNav({
             aria-label={share}
             title={share}
             className="temple-nav__share"
-            onClick={openShare}
+            onClick={onShare}
           >
             <Icon name="share" />
           </button>

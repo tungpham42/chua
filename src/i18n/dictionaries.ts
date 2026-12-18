@@ -13,24 +13,6 @@ const en = {
     next: "Show more rooms",
     share: "Share this page",
   },
-  share: {
-    title: "Share or keep this page",
-    link: "Share link",
-    copy: "Copy link",
-    copied: "Link copied",
-    install: "Add to Home Screen",
-    close: "Close",
-    iosSteps: [
-      "Tap the Share button on the browser bar.",
-      "Scroll down and choose “Add to Home Screen”.",
-      "Tap “Add” to finish.",
-    ],
-    androidSteps: [
-      "Open the browser menu (⋮).",
-      "Choose “Add to Home screen” or “Install app”.",
-      "Confirm to finish.",
-    ],
-  },
   gate: {
     nav: "Gate",
     title: "The gate is open",
@@ -378,24 +360,6 @@ const vi: Dictionary = {
     previous: "Xem các gian trước",
     next: "Xem thêm các gian",
     share: "Chia sẻ trang này",
-  },
-  share: {
-    title: "Chia sẻ hoặc lưu trang này",
-    link: "Chia sẻ liên kết",
-    copy: "Sao chép liên kết",
-    copied: "Đã sao chép liên kết",
-    install: "Thêm vào màn hình chính",
-    close: "Đóng",
-    iosSteps: [
-      "Chạm nút Chia sẻ trên thanh trình duyệt.",
-      "Kéo xuống và chọn “Thêm vào MH chính”.",
-      "Chạm “Thêm” để hoàn tất.",
-    ],
-    androidSteps: [
-      "Mở menu của trình duyệt (⋮).",
-      "Chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.",
-      "Xác nhận để hoàn tất.",
-    ],
   },
   gate: {
     nav: "Cổng chùa",

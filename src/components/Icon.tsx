@@ -18,8 +18,6 @@ const icons = {
   left: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",
   share: "M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7",
-  copy: "M9 9h11v11H9V9Zm-4 7V4h11",
-  install: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm7 4v8m-4-4h8",
   temple: "M3 9c4 0 7-2 9-5 2 3 5 5 9 5M5 10h14M7 10v10M17 10v10M10 20v-6h4v6M4 20h16",
 };
 export type IconName = keyof typeof icons;

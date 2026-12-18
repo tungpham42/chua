@@ -33,8 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title,
     description,
-    // The name and look under the icon once the page is on a phone's home screen (the icon is apple-icon.png).
-    appleWebApp: { capable: true, title: "BODHISARA", statusBarStyle: "default" },
     openGraph: {
       type: "website",
       siteName: "BODHISARA",
