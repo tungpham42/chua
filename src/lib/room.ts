@@ -1,7 +1,16 @@
 /** What the browser and the server share about where visitors stand in the temple's rooms. */
 
 /** The rooms where a visitor can stand up, walk about and sit down again. */
-export const ROOMS = ["hall", "memorial", "library", "jewels", "zen", "sutra"] as const;
+export const ROOMS = [
+  "hall",
+  "memorial",
+  "library",
+  "jewels",
+  "zen",
+  "sutra",
+  "bell",
+  "recite",
+] as const;
 export type Room = (typeof ROOMS)[number];
 export const isRoom = (value: unknown): value is Room =>
   ROOMS.includes(value as Room);
@@ -53,4 +62,5 @@ export const clampFloor = ({ nx, z }: { nx: number; z: number }) => ({
  * cushions and the hall's floor (RoomStage) always agree on where everyone is.
  */
 export const sitsInHall = (pose: Pose | undefined) =>
-  !pose || (pose.stance === "sit" && (pose.room === "hall" || pose.room === null));
+  !pose ||
+  (pose.stance === "sit" && (pose.room === "hall" || pose.room === null));
