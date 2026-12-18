@@ -8,7 +8,6 @@ import {
 } from "react";
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
-import { RoomSign, Vignette } from "./Scenery";
 import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
 import { deities } from "@/lib/deities";
 import {
@@ -51,12 +50,23 @@ const SPINES: Record<GlyphKind, readonly string[]> = {
 };
 const SPINE_HEIGHTS = ["10rem", "11.5rem", "9.5rem", "12rem", "10.5rem"];
 
-const LANTERNS = [
-  { x: "5%", len: "2.5rem", d: "0s" },
-  { x: "20%", len: "4.5rem", d: "-1.4s" },
-  { x: "80%", len: "4.5rem", d: "-0.8s" },
-  { x: "95%", len: "2.5rem", d: "-2.6s" },
-];
+/** Lights in the painting that breathe: [x, y, radius, opacity], in the painting's own 1672 x 941 units. */
+const GLOWS = [
+  [848, 490, 270, 0.65], // the halo behind the Buddha
+  [850, 160, 95, 0.7], // the lotus above the sign
+  [262, 365, 120, 0.85], // the lantern on the left pillar
+  [1432, 372, 120, 0.85], // the lantern on the right pillar
+  [762, 592, 75, 0.8], // the lamps on the desk
+  [997, 592, 75, 0.8],
+  [848, 345, 45, 0.7], // the lamp hanging under the sign
+  [127, 690, 90, 0.85], // the stone lantern
+] as const;
+
+/** Specks of dust rising through the light: [left %, seconds to rise, size px]. */
+const HERO_MOTES = [
+  [8, 15, 3], [17, 19, 2], [26, 13, 4], [35, 21, 2], [44, 16, 3], [53, 18, 2],
+  [62, 14, 4], [71, 20, 3], [80, 17, 2], [88, 15, 3], [94, 22, 2], [49, 24, 3],
+] as const;
 
 const MOTES = Array.from({ length: 18 }, (_, i) => ({
   x: `${3 + i * 5.4}%`,
@@ -150,6 +160,7 @@ export default function Library({ t }: { t: Dictionary }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [daily, setDaily] = useState<DharmaBook | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
+  const caseRef = useRef<HTMLDivElement>(null);
 
   // what the visitor has read lives in this browser; the book of the day depends on the date
   useEffect(() => {
@@ -230,19 +241,10 @@ export default function Library({ t }: { t: Dictionary }) {
 
   return (
     <section className={`room room-library ${s.stage}`}>
-      {/* lamp light, hanging lanterns and dust motes drifting in the glow */}
+      {/* lamp light and dust motes drifting in the glow behind the page */}
       <div aria-hidden className={s.ambient}>
         <div className={s.glow} />
         <div className={s.beam} />
-        {LANTERNS.map((l) => (
-          <span
-            key={l.x}
-            className={s.lantern}
-            style={css({ "--x": l.x, "--len": l.len, "--d": l.d })}
-          >
-            <i />
-          </span>
-        ))}
         {MOTES.map((m, i) => (
           <span
             key={i}
@@ -258,10 +260,83 @@ export default function Library({ t }: { t: Dictionary }) {
         ))}
       </div>
 
-      <RoomSign title={t.pages.names["thu-vien"]} body={t.pages.libraryBody} />
-      <p className="relative text-center text-xs font-semibold uppercase tracking-[0.3em] text-gold-light">
+      {/* the library gate: one big painting, lanterns glowing, light and dust drifting through it.
+          The sign is part of the painting, so the heading below is for screen readers and search engines. */}
+      <header className={s.hero}>
+        <h1 className="sr-only">{t.pages.names["thu-vien"]}</h1>
+        <figure className={s.heroFrame}>
+          <div className={s.heroArt}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={x.hero.art}
+              alt={x.hero.alt}
+              width={1672}
+              height={941}
+              decoding="async"
+              fetchPriority="high"
+              className="block h-auto w-full"
+            />
+            <svg
+              aria-hidden
+              viewBox="0 0 1672 941"
+              className="pointer-events-none absolute inset-0 size-full mix-blend-screen"
+            >
+              <defs>
+                <radialGradient id="library-glow">
+                  <stop offset="0" stopColor="#fff3bd" stopOpacity=".85" />
+                  <stop offset=".35" stopColor="#ffd97a" stopOpacity=".4" />
+                  <stop offset="1" stopColor="#ffd97a" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {GLOWS.map(([cx, cy, r, o], i) => (
+                <circle
+                  key={`${cx}-${cy}`}
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  opacity={o}
+                  fill="url(#library-glow)"
+                  className="glow-pulse"
+                  style={{ animationDelay: `${-i * 0.7}s` }}
+                />
+              ))}
+            </svg>
+          </div>
+          <span aria-hidden className={`${s.shaft} ${s.shaftA}`} />
+          <span aria-hidden className={`${s.shaft} ${s.shaftB}`} />
+          <span aria-hidden className={s.heroMotes}>
+            {HERO_MOTES.map(([left, d, size], i) => (
+              <i
+                key={i}
+                style={css({
+                  "--x": `${left}%`,
+                  "--d": `${d}s`,
+                  "--s": `${size}px`,
+                  animationDelay: `${-i * 1.7}s`,
+                })}
+              />
+            ))}
+          </span>
+          <span aria-hidden className={`${s.corner} ${s.cornerTl}`} />
+          <span aria-hidden className={`${s.corner} ${s.cornerTr}`} />
+          <span aria-hidden className={`${s.corner} ${s.cornerBl}`} />
+          <span aria-hidden className={`${s.corner} ${s.cornerBr}`} />
+        </figure>
+        <button
+          type="button"
+          className={`${s.cta} ${s.browse}`}
+          onClick={() =>
+            caseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        >
+          {x.hero.browse} <span aria-hidden>↓</span>
+        </button>
+      </header>
+
+      <p className="relative mt-14 text-center text-xs font-semibold uppercase tracking-[0.3em] text-gold-light md:mt-16">
         {x.eyebrow}
       </p>
+      <p className="room-lede">{t.pages.libraryBody}</p>
 
       <dl className={`${s.stats} mx-auto mt-8 max-w-4xl px-4`}>
         {stats.map((stat) => (
@@ -307,7 +382,7 @@ export default function Library({ t }: { t: Dictionary }) {
       )}
 
       <div className={`${s.layout} mx-auto mt-10 max-w-6xl px-3 md:px-6`}>
-        <div className={s.case}>
+        <div ref={caseRef} className={s.case}>
           <label className={s.search}>
             <span className="sr-only">{x.search.label}</span>
             <svg
@@ -386,8 +461,6 @@ export default function Library({ t }: { t: Dictionary }) {
         </div>
 
         <div ref={readerRef} className={s.reader}>
-          <Vignette art="thu-vien" className={`${s.vignette} mx-auto`} />
-
           <div aria-live="polite">
             <article key={book.id} className={s.spread}>
               <div className={`${s.page} ${s.left}`}>

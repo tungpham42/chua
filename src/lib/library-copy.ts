@@ -8,6 +8,8 @@ import type { BookGroup, Lang, Level } from "./books";
  */
 export interface LibraryCopy {
   eyebrow: string;
+  /** The painting of the library and its alt text, one per language (the sign is part of the painting). */
+  hero: { art: string; alt: string; browse: string };
   stats: { books: string; shelves: string; lines: string; read: string };
   search: { label: string; placeholder: string; empty: string };
   kind: { verse: string; name: string; jewel: string; book: string };
@@ -28,6 +30,11 @@ export interface LibraryCopy {
 export const LIBRARY_COPY: Record<Lang, LibraryCopy> = {
   vi: {
     eyebrow: "Góc đọc ấm đèn của chùa",
+    hero: {
+      art: "/art/thu-vien-hall.webp",
+      alt: "Thư viện chùa Bodhisara: mái ngói cong phủ những giá sách gỗ đầy kinh sách quanh bàn đọc, bức tranh Đức Phật tỏa ánh vàng, đèn lồng ấm áp giữa hoa sen và hoa đào",
+      browse: "Xem kệ sách",
+    },
     stats: { books: "Quyển sách", shelves: "Tầng kệ", lines: "Ý chính", read: "Bạn đã đọc" },
     search: { label: "Tìm sách trên kệ", placeholder: "Tìm kinh, tác giả hoặc chủ đề…", empty: "Không có quyển nào phù hợp. Thử một từ khác nhé." },
     kind: { verse: "Bài kệ", name: "Danh hiệu", jewel: "Tam Bảo", book: "Sách" },
@@ -72,6 +79,11 @@ export const LIBRARY_COPY: Record<Lang, LibraryCopy> = {
   },
   en: {
     eyebrow: "The temple's lamp-lit reading nook",
+    hero: {
+      art: "/art/thu-vien-hall-en.webp",
+      alt: "The Bodhisara temple library: a curved tiled roof over wooden shelves of sutras around a reading desk, a golden painting of the Buddha, and glowing lanterns among lotus flowers and cherry blossoms",
+      browse: "Browse the shelves",
+    },
     stats: { books: "Books", shelves: "Shelves", lines: "Key ideas", read: "You have read" },
     search: { label: "Search the shelves", placeholder: "Find a sutra, author or theme…", empty: "No book matches that. Try another word." },
     kind: { verse: "Verses", name: "Holy name", jewel: "Three Jewels", book: "Book" },
