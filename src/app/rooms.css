@@ -106,7 +106,7 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
 @media (min-width: 48rem), (min-width: 36rem) and (orientation: landscape) {
   .corner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .corner--recite { grid-template-areas: "pick ring" "acts ring"; grid-template-rows: auto 1fr; }
-  .corner--sutra { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .corner--sutra { grid-template-columns: minmax(0, 1fr); }
   .corner--bell { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; }
   .corner--zen { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 }
@@ -243,10 +243,48 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
 .scroll::before, .scroll::after { content: ""; position: absolute; left: -0.6rem; right: -0.6rem; height: 1.4rem; border-radius: 999px; background: linear-gradient(#a0683c, #43230f); border-inline: 0.9rem solid #e8ad35; }
 .scroll::before { top: -0.7rem; }
 .scroll::after { bottom: -0.7rem; }
-/* the painting of the hall, in a gilded frame over a dark timber mat; its lanterns glow */
-.sutra-frame { position: relative; overflow: hidden; border-radius: 1.25rem; border: 4px solid #e8ad35; background: #43230f; box-shadow: 0 0 0 4px #43230f, 0 14px 30px rgb(30 12 0 / 0.4); }
-.sutra-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 40px rgb(30 12 0 / 0.35); }
-@media (prefers-reduced-motion: reduce) { .sutra-frame .glow-pulse { animation: none; } }
+/* The hall is one big stage: the painting fills the width, the scroll unrolls beneath it. */
+.corner--sutra { max-width: 80rem; gap: 3.5rem; }
+@media (max-width: 47.99rem) { .corner--sutra { max-width: 40rem; } }
+.sutra-stage { position: relative; width: min(100%, max(26rem, calc((100svh - 7rem) * 1.48)), 76rem); margin: 0 auto 2rem; }
+@media (max-width: 30rem) { .sutra-stage { width: 100%; } }
+/* gilded double frame over a dark timber mat, with a warm halo of lantern light around it */
+.sutra-frame { position: relative; overflow: hidden; margin: 0; border-radius: 1.5rem; border: 5px solid #f2c14e; background: #43230f; box-shadow: 0 0 0 5px #43230f, 0 0 0 8px #e8ad35, 0 30px 60px rgb(30 12 0 / 0.5), 0 0 90px rgb(255 190 80 / 0.35); }
+.sutra-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(30 12 0 / 0.55)), linear-gradient(transparent 75%, rgb(30 12 0 / 0.35)); box-shadow: inset 0 0 50px rgb(30 12 0 / 0.4); }
+/* the painting and its glows breathe together: a slow push-in, with richer colour */
+.sutra-art { position: relative; transform-origin: 50% 55%; filter: saturate(1.18) contrast(1.06); animation: sutra-drift 26s ease-in-out infinite alternate; }
+@keyframes sutra-drift { from { scale: 1; } to { scale: 1.07; } }
+/* slanting shafts of light and rising dust */
+.sutra-shaft { position: absolute; top: -10%; width: 22%; height: 130%; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(rgb(255 236 170 / 0.5), transparent 80%); filter: blur(14px); transform-origin: 50% 0; animation: sutra-shaft 9s ease-in-out infinite alternate; }
+.sutra-shaft--a { left: 18%; rotate: 16deg; }
+.sutra-shaft--b { left: 55%; rotate: 22deg; width: 14%; animation-delay: -4s; }
+@keyframes sutra-shaft { from { opacity: 0.25; } to { opacity: 0.75; } }
+.sutra-motes { position: absolute; inset: 0; pointer-events: none; }
+.sutra-motes i { position: absolute; left: var(--x); bottom: -4%; width: var(--s); height: var(--s); border-radius: 999px; background: #ffe9a8; box-shadow: 0 0 8px 2px rgb(255 225 140 / 0.8); opacity: 0; animation: sutra-mote var(--d) linear infinite; }
+@keyframes sutra-mote { 0% { bottom: -4%; translate: 0 0; opacity: 0; } 12% { opacity: 0.9; } 85% { opacity: 0.5; } 100% { bottom: 105%; translate: 2rem 0; opacity: 0; } }
+/* every knock sends a wave of gold light through the hall */
+.sutra-flash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle at 50% 100%, rgb(255 226 130 / 0.75), transparent 65%); animation: sutra-flash 0.9s ease-out forwards; }
+@keyframes sutra-flash { from { opacity: 1; } to { opacity: 0; } }
+/* gold corner brackets */
+.sutra-corner { position: absolute; z-index: 2; width: 2.5rem; height: 2.5rem; pointer-events: none; border: 0 solid #ffe08a; filter: drop-shadow(0 0 4px rgb(255 200 80 / 0.7)); }
+.sutra-corner--tl { top: 0.8rem; left: 0.8rem; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 0.75rem; }
+.sutra-corner--tr { top: 0.8rem; right: 0.8rem; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 0.75rem; }
+.sutra-corner--bl { bottom: 0.8rem; left: 0.8rem; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 0.75rem; }
+.sutra-corner--br { bottom: 0.8rem; right: 0.8rem; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 0.75rem; }
+@media (max-width: 30rem) { .sutra-corner { width: 1.5rem; height: 1.5rem; } }
+/* the wooden-fish button straddles the bottom edge of the frame */
+.sutra-knock { position: absolute; left: 50%; bottom: 0; translate: -50% 50%; z-index: 3; box-shadow: 0 2px 0 var(--color-gold-dark), 0 10px 24px rgb(30 12 0 / 0.45); }
+.sutra-knock[data-idle] { animation: sutra-invite 2.2s ease-in-out infinite; }
+@keyframes sutra-invite { 0%, 100% { box-shadow: 0 2px 0 var(--color-gold-dark), 0 0 0 0 rgb(255 214 106 / 0.8); } 50% { box-shadow: 0 2px 0 var(--color-gold-dark), 0 0 0 14px rgb(255 214 106 / 0); } }
+.sutra-ripple { position: absolute; inset: 0; border-radius: 999px; border: 3px solid #ffe08a; pointer-events: none; animation: sutra-ripple 0.8s ease-out forwards; }
+@keyframes sutra-ripple { from { scale: 1; opacity: 0.9; } to { scale: 1.8 2.4; opacity: 0; } }
+/* the unrolled scroll, wide enough to read comfortably under the painting */
+.room-sutra .scroll { width: calc(100% - 1rem); max-width: 54rem; margin-inline: auto; margin-top: 1.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .sutra-art, .sutra-shaft, .sutra-motes i, .sutra-knock[data-idle], .sutra-frame .glow-pulse { animation: none; }
+  .sutra-motes { display: none; }
+  .sutra-flash, .sutra-ripple { animation-duration: 0.01s; }
+}
 
 /* ---------- guestbook: the wishing tree ---------- */
 .room-wish { background: radial-gradient(ellipse 80% 30rem at 50% 0, #2f5a38 45%, transparent 75%), linear-gradient(#8fb878, #dbe7b9 50%, #fff6e2); }
