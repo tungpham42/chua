@@ -1,5 +1,6 @@
 "use client";
 import BuddhaStatue from "./BuddhaStatue";
+import RoomFloor from "./RoomFloor";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
@@ -8,7 +9,15 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 const BEADS = 108;
 
-export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages: Dictionary["pages"] }) {
+export default function Recitation({
+  t,
+  pages,
+  courtyard,
+}: {
+  t: Dictionary["hall"];
+  pages: Dictionary["pages"];
+  courtyard: Dictionary["courtyard"];
+}) {
   const { deity, setDeity, bow, counts, setCounts } = useTemple();
   const count = counts[deity] ?? 0;
   const current = t.deities[deity];
@@ -84,6 +93,8 @@ export default function Recitation({ t, pages }: { t: Dictionary["hall"]; pages:
           )}
         </div>
       </div>
+
+      <RoomFloor room="recite" label={pages.names["niem-phat"]} courtyard={courtyard} />
     </section>
   );
 }

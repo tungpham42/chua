@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import RoomFloor from "./RoomFloor";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
@@ -50,6 +51,8 @@ export default function BellTower({ t, pages }: { t: Dictionary["courtyard"]; pa
         <button type="button" onClick={strike} className="btn-primary mt-4">{t.bell}</button>
         </div>
       </div>
+
+      <RoomFloor room="bell" label={pages.names["thinh-chuong"]} courtyard={t} />
     </section>
   );
 }
