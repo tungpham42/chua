@@ -166,7 +166,9 @@ body {
   );
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
-  /* Own compositor layer so the scale never repaints on phones. */
+  /* Own compositor layer so the scale never repaints on phones. The inline
+     transform is scale3d(), which also promotes the layer on Android WebView. */
+  transform: scale3d(0.55, 0.55, 1);
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -183,17 +185,22 @@ body {
   border-radius: 9999px;
   pointer-events: none;
   overflow: hidden;
-  /* Cut out the middle, leaving a 4px band on the rim. */
-  -webkit-mask: radial-gradient(
+  /* Cut out the middle, leaving a 4px band on the rim. Both the prefixed and the
+     plain mask-image are written out: iOS Safari and older Android WebViews only
+     honour -webkit-mask-image reliably, and the mask also fixes Safari's habit of
+     not clipping a transformed child to a rounded overflow:hidden parent. */
+  -webkit-mask-image: radial-gradient(
     farthest-side,
     transparent calc(100% - 5px),
     #000 calc(100% - 4px)
   );
-  mask: radial-gradient(
+  mask-image: radial-gradient(
     farthest-side,
     transparent calc(100% - 5px),
     #000 calc(100% - 4px)
   );
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
   transform: translateZ(0);
 }
 .breath-sweep {
@@ -207,11 +214,23 @@ body {
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  -webkit-animation: breath-sweep linear forwards;
   animation: breath-sweep linear forwards;
 }
-@keyframes breath-sweep {
+@-webkit-keyframes breath-sweep {
+  from {
+    -webkit-transform: rotate(0deg) translateZ(0);
+  }
   to {
-    transform: rotate(1turn);
+    -webkit-transform: rotate(360deg) translateZ(0);
+  }
+}
+@keyframes breath-sweep {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
   }
 }
 
@@ -446,12 +465,10 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .breath-orb {
-    transition: none;
-    transform: scale(0.8) !important;
-  }
-  .breath-ring,
-  .breath-sweep,
+  /* The breathing orb and its sweeping ring are deliberately NOT switched off
+     here. They are the exercise itself, the visitor starts them, and they move
+     slowly. Phones turn "reduce motion" on for battery saver / "remove
+     animations", which used to freeze the circle and the cycle on iOS and Android. */
   .bell-ring,
   .ripple {
     display: none;

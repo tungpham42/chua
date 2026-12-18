@@ -83,7 +83,9 @@ export default function Breathing({
 
   const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
   const size = {
-    transform: `scale(${phase?.scale ?? 0.55})`,
+    // scale3d keeps the orb on its own GPU layer on iOS and Android.
+    transform: `scale3d(${phase?.scale ?? 0.55}, ${phase?.scale ?? 0.55}, 1)`,
+    WebkitTransform: `scale3d(${phase?.scale ?? 0.55}, ${phase?.scale ?? 0.55}, 1)`,
     transitionDuration: `${phase?.seconds ?? 2}s`,
   };
 
@@ -102,7 +104,10 @@ export default function Breathing({
           <div key={step} aria-hidden className="breath-ring">
             <div
               className="breath-sweep"
-              style={{ animationDuration: `${phase.seconds}s` }}
+              style={{
+                animationDuration: `${phase.seconds}s`,
+                WebkitAnimationDuration: `${phase.seconds}s`,
+              }}
             />
           </div>
         )}

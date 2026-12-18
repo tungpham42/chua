@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { memo, useState } from "react";
 import Breathing from "./Breathing";
 import RoomFloor from "./RoomFloor";
 import { RoomSign } from "./Scenery";
@@ -46,16 +46,14 @@ const FIREFLIES = [
 /** How many fireflies a phone keeps. The rest are hidden by .zen-firefly--extra, which also stops their animation. */
 const FIREFLIES_LITE = 6;
 
-export default function MeditationHall({
-  t,
-  courtyard,
-}: {
-  t: Dictionary["zen"];
-  courtyard: Dictionary["courtyard"];
-}) {
-  const [breath, setBreath] = useState<number | null>(null);
+/**
+ * The scenery and the painting never change, but the hall re-renders at every phase of the breath
+ * (the breath level is state here). Memoising them keeps a phone from diffing hundreds of
+ * nodes while it is busy running the breathing animation.
+ */
+const HallScenery = memo(function HallScenery() {
   return (
-    <section className="room room-zen">
+    <>
       {/* a warm dusk behind everything: sky, low sun, misty hills and drifting fireflies */}
       <div aria-hidden className="zen-ambience">
         <div className="zen-sun" />
@@ -104,38 +102,59 @@ export default function MeditationHall({
           opacity=".6"
         />
       </svg>
+    </>
+  );
+});
+
+const Painting = memo(function Painting({ art, scene }: { art: string; scene: string }) {
+  // the painting of the hall, with its lanterns glowing
+  return (
+    <figure className="zen-painting zen-frame">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={art}
+        alt={scene}
+        width={1086}
+        height={1448}
+        decoding="async"
+        className="block h-auto w-full"
+      />
+      {/* Plain elements, not SVG circles: phones animate the opacity of an element on the GPU,
+          but not of a shape inside an SVG that is also being blended, which stutters or sits still. */}
+      <div aria-hidden className="zen-glows">
+        {GLOWS.map(([x, y, r, o], i) => (
+          <span
+            key={`${x}-${y}`}
+            className="zen-glow glow-pulse"
+            style={{
+              left: `${(x / ART_W) * 100}%`,
+              top: `${(y / ART_H) * 100}%`,
+              width: `${((r * 2) / ART_W) * 100}%`,
+              opacity: o,
+              animationDelay: `${-i * 0.7}s`,
+            }}
+          />
+        ))}
+      </div>
+    </figure>
+  );
+});
+
+export default function MeditationHall({
+  t,
+  courtyard,
+}: {
+  t: Dictionary["zen"];
+  courtyard: Dictionary["courtyard"];
+}) {
+  const [breath, setBreath] = useState<number | null>(null);
+  return (
+    <section className="room room-zen">
+      <HallScenery />
       <RoomSign title={t.title} body={t.body} />
 
       <div className="corner corner--zen zen-layout text-center">
-        {/* the painting of the hall, with its lanterns glowing */}
-        <figure className="zen-painting zen-frame">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={t.art}
-            alt={t.scene}
-            width={1086}
-            height={1448}
-            decoding="async"
-            className="block h-auto w-full"
-          />
-          {/* Plain elements, not SVG circles: phones animate the opacity of an element on the GPU,
-              but not of a shape inside an SVG that is also being blended, which stutters or sits still. */}
-          <div aria-hidden className="zen-glows">
-            {GLOWS.map(([x, y, r, o], i) => (
-              <span
-                key={`${x}-${y}`}
-                className="zen-glow glow-pulse"
-                style={{
-                  left: `${(x / ART_W) * 100}%`,
-                  top: `${(y / ART_H) * 100}%`,
-                  width: `${((r * 2) / ART_W) * 100}%`,
-                  opacity: o,
-                  animationDelay: `${-i * 0.7}s`,
-                }}
-              />
-            ))}
-          </div>
-        </figure>
+        <Painting art={t.art} scene={t.scene} />
 
         <div className="zen-side zen-stack">
           <div className="zen-card mx-auto w-full max-w-md pb-6">
