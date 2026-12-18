@@ -24,6 +24,34 @@ const place = ([l, t, r, b]: Box) => ({
   height: `${((b - t) / H) * 100}%`,
 });
 
+const COPIED: Record<string, string> = {
+  vi: "Đã sao chép liên kết",
+  en: "Link copied",
+};
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Older browsers or non-secure pages: fall back to a temporary textarea.
+    try {
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(el);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 type Item = {
   label: string;
   icon: IconName;
@@ -60,13 +88,6 @@ export default function Gate({
   const { setDeity, offerIncense, bow } = useTemple();
   const { status, enter } = useCourtyard();
   const [notice, setNotice] = useState("");
-  // Only browsers with the Web Share API get the share button; decided after mount to match the server HTML.
-  const [canShare, setCanShare] = useState(false);
-
-  useEffect(() => {
-    setCanShare(typeof navigator.share === "function");
-  }, []);
-
   // Links saved from the old single page (/vi#kinh-duong) lead to the room's own page.
   useEffect(() => {
     const room = window.location.hash.slice(1);
@@ -80,12 +101,18 @@ export default function Gate({
     return () => clearTimeout(id);
   }, [notice]);
 
+  // Uses the native share sheet where there is one; everywhere else (most desktop browsers) the link is copied.
   async function share() {
-    try {
-      await navigator.share({ title, url: window.location.href });
-    } catch {
-      // Dismissing the share sheet rejects with AbortError; nothing to do.
+    const url = window.location.href;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url });
+      } catch {
+        // Dismissing the share sheet rejects with AbortError; nothing to do.
+      }
+      return;
     }
+    if (await copyText(url)) setNotice(COPIED[lang] ?? COPIED.en);
   }
 
   function ring() {
@@ -166,12 +193,13 @@ export default function Gate({
     { label: t.bell, icon: "bell", to: "thinh-chuong", act: ring },
     { label: t.meditate, icon: "sit", to: "thien-duong" },
   ];
+  const shareItem: Item = { label: shareLabel, icon: "share", press: share };
   const bar: Item[] = [
     { label: t.home, icon: "home", to: "" },
     { label: t.about, icon: "lotus", to: "gioi-thieu" },
     { label: t.study, icon: "jewels", to: "tam-bao" },
     { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
-    ...(canShare ? [{ label: shareLabel, icon: "share" as const, press: share }] : []),
+    shareItem,
   ];
   // Phones and tablets list every room here, where the painted places are too small to tap.
   const spaces: Item[] = [
@@ -317,8 +345,12 @@ export default function Gate({
       </div>
 
       <div className="gate__menu">
-        <div className="flex justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <LanguageSwitcher current={lang} label={languageLabel} />
+          {item(
+            shareItem,
+            "inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm text-gold-light",
+          )}
         </div>
         <div className="gate__boards">
           {board(t.practices, practices, "practices")}
