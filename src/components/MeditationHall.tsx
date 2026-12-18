@@ -137,17 +137,18 @@ export default function MeditationHall({
           <div className="zen-card mx-auto w-full max-w-md pb-6">
             <Breathing t={t} onBreath={setBreath} />
           </div>
-
-          {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
-              walk about, and those who sit breathe along with the guide above. */}
-          <RoomFloor
-            room="zen"
-            label={t.floor}
-            courtyard={courtyard}
-            breath={breath}
-          />
         </div>
       </div>
+
+      {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
+          walk about, and those who sit breathe along with the guide above. It is a direct child of the room,
+          like in the Three Jewels, so the floor gets the same full width instead of the narrow controls column. */}
+      <RoomFloor
+        room="zen"
+        label={t.floor}
+        courtyard={courtyard}
+        breath={breath}
+      />
     </section>
   );
 }
