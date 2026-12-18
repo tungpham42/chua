@@ -113,7 +113,7 @@ export default function MainHall({
         <div className="area-stage">
           <div className="hall-floor">
             <p className="hall-floor__label">{t.scene}</p>
-            <div className="relative mx-auto h-60 max-w-3xl sm:h-72 lg:h-80">
+            <div className="hall-floor__stage">
               {/* The visitors in the hall are the real ones, guests included: those who stand walk about here,
                   and those who sit take a cushion below. */}
               <RoomStage
