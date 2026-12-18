@@ -1,18 +1,39 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
 import { RoomSign, Vignette } from "./Scenery";
 import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
 import { deities } from "@/lib/deities";
-import { BOOKS, BOOK_GROUPS, READING_PATH, bookOfTheDay, type BookGroup, type DharmaBook, type Lang } from "@/lib/books";
+import {
+  BOOKS,
+  BOOK_GROUPS,
+  READING_PATH,
+  bookOfTheDay,
+  type BookGroup,
+  type DharmaBook,
+  type Lang,
+} from "@/lib/books";
 import { LIBRARY_COPY } from "@/lib/library-copy";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Library.module.css";
 
 type Kind = "verse" | "name" | "jewel" | "book";
 type Filter = "all" | "temple" | BookGroup;
-type Book = { id: string; kind: Kind; shelf: GlyphKind; title: string; lines: readonly string[]; dharma?: DharmaBook };
+type Book = {
+  id: string;
+  kind: Kind;
+  shelf: GlyphKind;
+  title: string;
+  lines: readonly string[];
+  dharma?: DharmaBook;
+};
 type Shelf = { key: GlyphKind; name: string; books: Book[] };
 
 const STORAGE_KEY = "bodhisara:library:read";
@@ -51,7 +72,9 @@ const loadRead = (): string[] => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === "string")
+      : [];
   } catch {
     return [];
   }
@@ -80,14 +103,28 @@ export default function Library({ t }: { t: Dictionary }) {
     {
       key: "verse",
       name: t.sutra.title,
-      books: [{ id: "verse-0", kind: "verse", shelf: "verse", title: t.pages.verses, lines: t.sutra.lines }],
+      books: [
+        {
+          id: "verse-0",
+          kind: "verse",
+          shelf: "verse",
+          title: t.pages.verses,
+          lines: t.sutra.lines,
+        },
+      ],
     },
     {
       key: "name",
       name: t.pages.names108,
       books: deities.map((d) => {
         const y = t.hall.deities[d];
-        return { id: `name-${d}`, kind: "name" as const, shelf: "name" as const, title: y.name, lines: [y.about, y.chant] };
+        return {
+          id: `name-${d}`,
+          kind: "name" as const,
+          shelf: "name" as const,
+          title: y.name,
+          lines: [y.about, y.chant],
+        };
       }),
     },
     {
@@ -106,7 +143,9 @@ export default function Library({ t }: { t: Dictionary }) {
   const all = shelves.flatMap((shelf) => shelf.books);
   const firstId = `book-${READING_PATH[0].ids[1]}`;
   const [openId, setOpenId] = useState(firstId);
-  const [read, setRead] = useState<ReadonlySet<string>>(() => new Set([firstId]));
+  const [read, setRead] = useState<ReadonlySet<string>>(
+    () => new Set([firstId]),
+  );
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [daily, setDaily] = useState<DharmaBook | null>(null);
@@ -127,9 +166,13 @@ export default function Library({ t }: { t: Dictionary }) {
     }
   }, []);
 
-  const index = Math.max(0, all.findIndex((b) => b.id === openId));
+  const index = Math.max(
+    0,
+    all.findIndex((b) => b.id === openId),
+  );
   const book = all[index];
-  const shelfName = shelves.find((shelf) => shelf.key === book.shelf)?.name ?? "";
+  const shelfName =
+    shelves.find((shelf) => shelf.key === book.shelf)?.name ?? "";
   const totalLines = all.reduce((sum, b) => sum + b.lines.length, 0);
 
   const open = (id: string, scroll = false) => {
@@ -140,7 +183,8 @@ export default function Library({ t }: { t: Dictionary }) {
       remember(next);
       return next;
     });
-    if (scroll) readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scroll)
+      readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const toggleRead = (id: string) =>
@@ -153,11 +197,19 @@ export default function Library({ t }: { t: Dictionary }) {
     });
 
   const q = query.trim().toLocaleLowerCase(lang);
-  const haystack = (b: Book) => `${b.title} ${b.lines.join(" ")} ${b.dharma ? `${b.dharma.by[lang]} ${b.dharma.summary[lang]}` : ""}`.toLocaleLowerCase(lang);
-  const inFilter = (key: GlyphKind) => filter === "all" || (filter === "temple" ? TEMPLE_SHELVES.includes(key) : key === filter);
+  const haystack = (b: Book) =>
+    `${b.title} ${b.lines.join(" ")} ${b.dharma ? `${b.dharma.by[lang]} ${b.dharma.summary[lang]}` : ""}`.toLocaleLowerCase(
+      lang,
+    );
+  const inFilter = (key: GlyphKind) =>
+    filter === "all" ||
+    (filter === "temple" ? TEMPLE_SHELVES.includes(key) : key === filter);
   const visible = shelves
     .filter((shelf) => inFilter(shelf.key))
-    .map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => !q || haystack(b).includes(q)) }))
+    .map((shelf) => ({
+      ...shelf,
+      books: shelf.books.filter((b) => !q || haystack(b).includes(q)),
+    }))
     .filter((shelf) => shelf.books.length > 0);
 
   const prev = all[index - 1];
@@ -173,7 +225,8 @@ export default function Library({ t }: { t: Dictionary }) {
     ...BOOK_GROUPS.map((g) => ({ key: g as Filter, label: x.shelf[g] })),
     { key: "temple", label: x.filters.temple },
   ];
-  const titleOf = (id: string) => BOOKS.find((b) => b.id === id)?.title[lang] ?? id;
+  const titleOf = (id: string) =>
+    BOOKS.find((b) => b.id === id)?.title[lang] ?? id;
 
   return (
     <section className={`room room-library ${s.stage}`}>
@@ -182,38 +235,71 @@ export default function Library({ t }: { t: Dictionary }) {
         <div className={s.glow} />
         <div className={s.beam} />
         {LANTERNS.map((l) => (
-          <span key={l.x} className={s.lantern} style={css({ "--x": l.x, "--len": l.len, "--d": l.d })}>
+          <span
+            key={l.x}
+            className={s.lantern}
+            style={css({ "--x": l.x, "--len": l.len, "--d": l.d })}
+          >
             <i />
           </span>
         ))}
         {MOTES.map((m, i) => (
-          <span key={i} className={s.mote} style={css({ "--x": m.x, "--y": m.y, "--s": m.s, "--t": m.t, "--d": m.d })} />
+          <span
+            key={i}
+            className={s.mote}
+            style={css({
+              "--x": m.x,
+              "--y": m.y,
+              "--s": m.s,
+              "--t": m.t,
+              "--d": m.d,
+            })}
+          />
         ))}
       </div>
 
       <RoomSign title={t.pages.names["thu-vien"]} body={t.pages.libraryBody} />
-      <p className="relative text-center text-xs font-semibold uppercase tracking-[0.3em] text-gold-light">{x.eyebrow}</p>
+      <p className="relative text-center text-xs font-semibold uppercase tracking-[0.3em] text-gold-light">
+        {x.eyebrow}
+      </p>
 
       <dl className={`${s.stats} mx-auto mt-8 max-w-4xl px-4`}>
         {stats.map((stat) => (
           <div key={stat.label} className={s.stat}>
-            <dd className="font-display text-3xl text-wood-dark md:text-4xl">{stat.value}</dd>
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-dark">{stat.label}</dt>
+            <dd className="font-display text-3xl text-wood-dark md:text-4xl">
+              {stat.value}
+            </dd>
+            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-dark">
+              {stat.label}
+            </dt>
           </div>
         ))}
       </dl>
 
       {daily && (
-        <section className={`${s.daily} mx-auto mt-8 max-w-4xl`} aria-label={x.daily.eyebrow}>
+        <section
+          className={`${s.daily} mx-auto mt-8 max-w-4xl`}
+          aria-label={x.daily.eyebrow}
+        >
           <Teacup className={s.teacup} />
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold-light">{x.daily.eyebrow}</p>
-            <h2 className="font-display mt-1 text-3xl leading-tight text-ivory md:text-4xl">{daily.title[lang]}</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold-light">
+              {x.daily.eyebrow}
+            </p>
+            <h2 className="font-display mt-1 text-3xl leading-tight text-ivory md:text-4xl">
+              {daily.title[lang]}
+            </h2>
             <p className="mt-1 text-sm font-semibold text-gold-light">
               {daily.by[lang]} · {x.level[daily.level]}
             </p>
-            <p className="mt-3 text-sm leading-7 text-cream">{daily.summary[lang]}</p>
-            <button type="button" className={s.cta} onClick={() => open(`book-${daily.id}`, true)}>
+            <p className="mt-3 text-sm leading-7 text-cream">
+              {daily.summary[lang]}
+            </p>
+            <button
+              type="button"
+              className={s.cta}
+              onClick={() => open(`book-${daily.id}`, true)}
+            >
               {x.daily.open} <span aria-hidden>→</span>
             </button>
           </div>
@@ -224,16 +310,33 @@ export default function Library({ t }: { t: Dictionary }) {
         <div className={s.case}>
           <label className={s.search}>
             <span className="sr-only">{x.search.label}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
               <circle cx="11" cy="11" r="6.5" />
               <path d="m16 16 4.5 4.5" />
             </svg>
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={x.search.placeholder} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={x.search.placeholder}
+            />
           </label>
 
           <div role="group" aria-label={x.filters.label} className={s.chips}>
             {chips.map((c) => (
-              <button key={c.key} type="button" aria-pressed={filter === c.key} onClick={() => setFilter(c.key)}>
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={filter === c.key}
+                onClick={() => setFilter(c.key)}
+              >
                 {c.label}
               </button>
             ))}
@@ -260,11 +363,16 @@ export default function Library({ t }: { t: Dictionary }) {
                         aria-pressed={b.id === book.id}
                         title={b.title}
                         className={s.spine}
-                        style={css({ "--c": palette[i % palette.length], "--h": SPINE_HEIGHTS[i % SPINE_HEIGHTS.length] })}
+                        style={css({
+                          "--c": palette[i % palette.length],
+                          "--h": SPINE_HEIGHTS[i % SPINE_HEIGHTS.length],
+                        })}
                       >
                         <span className={s.spineTitle}>{b.title}</span>
                         {done && <span aria-hidden className={s.tick} />}
-                        {done && <span className="sr-only"> ({x.page.read})</span>}
+                        {done && (
+                          <span className="sr-only"> ({x.page.read})</span>
+                        )}
                       </button>
                     </li>
                   );
@@ -285,13 +393,21 @@ export default function Library({ t }: { t: Dictionary }) {
               <div className={`${s.page} ${s.left}`}>
                 <span aria-hidden className={s.ribbon} />
                 <Glyph kind={book.shelf} className={s.bigGlyph} />
-                <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">{shelfName}</p>
-                <h2 className="font-display mt-2 text-4xl leading-tight text-wood-dark md:text-5xl">{book.title}</h2>
+                <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
+                  {shelfName}
+                </p>
+                <h2 className="font-display mt-2 text-4xl leading-tight text-wood-dark md:text-5xl">
+                  {book.title}
+                </h2>
                 <span aria-hidden className={s.rule} />
                 {book.dharma && (
                   <>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{x.page.by}</p>
-                    <p className="font-display text-xl text-wood-dark">{book.dharma.by[lang]}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">
+                      {x.page.by}
+                    </p>
+                    <p className="font-display text-xl text-wood-dark">
+                      {book.dharma.by[lang]}
+                    </p>
                     <p className={s.level} data-level={book.dharma.level}>
                       {x.level[book.dharma.level]}
                     </p>
@@ -301,7 +417,13 @@ export default function Library({ t }: { t: Dictionary }) {
                   {x.page.book} {index + 1}/{all.length}
                   {!book.dharma && ` · ${x.kind[book.kind]}`}
                 </p>
-                <button type="button" className={s.status} data-read={read.has(book.id)} aria-pressed={read.has(book.id)} onClick={() => toggleRead(book.id)}>
+                <button
+                  type="button"
+                  className={s.status}
+                  data-read={read.has(book.id)}
+                  aria-pressed={read.has(book.id)}
+                  onClick={() => toggleRead(book.id)}
+                >
                   {read.has(book.id) ? `✓ ${x.page.read}` : x.page.markRead}
                 </button>
               </div>
@@ -314,7 +436,9 @@ export default function Library({ t }: { t: Dictionary }) {
                         <span aria-hidden className={s.num}>
                           {i + 1}
                         </span>
-                        <span className="font-display text-xl leading-8">{line}</span>
+                        <span className="font-display text-xl leading-8">
+                          {line}
+                        </span>
                       </li>
                     ))}
                   </ol>
@@ -339,7 +463,9 @@ export default function Library({ t }: { t: Dictionary }) {
                 {book.dharma && (
                   <>
                     <h3 className={s.label}>{x.page.summary}</h3>
-                    <p className={`${s.body} ${s.drop}`}>{book.dharma.summary[lang]}</p>
+                    <p className={`${s.body} ${s.drop}`}>
+                      {book.dharma.summary[lang]}
+                    </p>
 
                     <h3 className={`${s.label} mt-5`}>{x.page.ideas}</h3>
                     <ol className={s.verses}>
@@ -348,14 +474,18 @@ export default function Library({ t }: { t: Dictionary }) {
                           <span aria-hidden className={s.num}>
                             {i + 1}
                           </span>
-                          <span className="font-display text-lg leading-7">{line}</span>
+                          <span className="font-display text-lg leading-7">
+                            {line}
+                          </span>
                         </li>
                       ))}
                     </ol>
 
                     <aside className={s.tryIt}>
                       <h3 className={s.label}>{x.page.tryToday}</h3>
-                      <p className="font-display mt-1 text-lg leading-7 text-wood-dark">{book.dharma.practice[lang]}</p>
+                      <p className="font-display mt-1 text-lg leading-7 text-wood-dark">
+                        {book.dharma.practice[lang]}
+                      </p>
                     </aside>
                     <p className={s.note}>{x.page.disclaimer}</p>
                   </>
@@ -365,10 +495,18 @@ export default function Library({ t }: { t: Dictionary }) {
           </div>
 
           <nav className={s.pager} aria-label={x.page.book}>
-            <button type="button" disabled={!prev} onClick={() => prev && open(prev.id)}>
+            <button
+              type="button"
+              disabled={!prev}
+              onClick={() => prev && open(prev.id)}
+            >
               <span aria-hidden>←</span> {x.page.prev}
             </button>
-            <button type="button" disabled={!next} onClick={() => next && open(next.id)}>
+            <button
+              type="button"
+              disabled={!next}
+              onClick={() => next && open(next.id)}
+            >
               {x.page.next} <span aria-hidden>→</span>
             </button>
           </nav>
@@ -376,20 +514,31 @@ export default function Library({ t }: { t: Dictionary }) {
       </div>
 
       <section className={`${s.path} mx-auto mt-14 max-w-6xl px-3 md:px-6`}>
-        <h2 className="font-display text-center text-4xl text-ivory">{x.path.title}</h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-7 text-cream">{x.path.lede}</p>
+        <h2 className="font-display text-center text-4xl text-ivory">
+          {x.path.title}
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-7 text-cream">
+          {x.path.lede}
+        </p>
         <ol className={s.stages}>
           {READING_PATH.map((stage, i) => (
             <li key={stage.key} className={s.stagecard}>
               <span aria-hidden className={s.seal}>
                 {i + 1}
               </span>
-              <h3 className="font-display text-2xl text-wood-dark">{x.path.stages[stage.key].title}</h3>
-              <p className="mt-1 text-sm leading-6 text-wood">{x.path.stages[stage.key].body}</p>
+              <h3 className="font-display text-2xl text-wood-dark">
+                {x.path.stages[stage.key].title}
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-wood">
+                {x.path.stages[stage.key].body}
+              </p>
               <ul className={s.stagebooks}>
                 {stage.ids.map((id) => (
                   <li key={id}>
-                    <button type="button" onClick={() => open(`book-${id}`, true)}>
+                    <button
+                      type="button"
+                      onClick={() => open(`book-${id}`, true)}
+                    >
                       {titleOf(id)}
                       {read.has(`book-${id}`) && <span aria-hidden> ✓</span>}
                     </button>
@@ -403,7 +552,9 @@ export default function Library({ t }: { t: Dictionary }) {
 
       <div className={`${s.guide} mx-auto mt-10 max-w-6xl px-3 md:px-6`}>
         <section className={s.ritual}>
-          <h2 className="font-display text-4xl text-wood-dark">{x.ritual.title}</h2>
+          <h2 className="font-display text-4xl text-wood-dark">
+            {x.ritual.title}
+          </h2>
           <p className="mt-2 text-sm leading-7 text-wood">{x.ritual.lede}</p>
           <ol className={s.steps}>
             {x.ritual.steps.map((step, i) => (
@@ -411,7 +562,9 @@ export default function Library({ t }: { t: Dictionary }) {
                 <span aria-hidden className={s.seal}>
                   {i + 1}
                 </span>
-                <h3 className="font-display text-2xl text-wood-dark">{step.title}</h3>
+                <h3 className="font-display text-2xl text-wood-dark">
+                  {step.title}
+                </h3>
                 <p className="mt-1 text-sm leading-6 text-wood">{step.body}</p>
               </li>
             ))}
@@ -419,12 +572,18 @@ export default function Library({ t }: { t: Dictionary }) {
         </section>
 
         <section className={s.words}>
-          <h2 className="font-display text-4xl text-wood-dark">{x.words.title}</h2>
+          <h2 className="font-display text-4xl text-wood-dark">
+            {x.words.title}
+          </h2>
           <dl className={s.glossary}>
             {x.words.items.map((item) => (
               <div key={item.term}>
-                <dt className="font-display text-2xl text-wood-dark">{item.term}</dt>
-                <dd className="mt-1 text-sm leading-6 text-wood">{item.body}</dd>
+                <dt className="font-display text-2xl text-wood-dark">
+                  {item.term}
+                </dt>
+                <dd className="mt-1 text-sm leading-6 text-wood">
+                  {item.body}
+                </dd>
               </div>
             ))}
           </dl>
@@ -432,7 +591,11 @@ export default function Library({ t }: { t: Dictionary }) {
         </section>
       </div>
 
-      <RoomFloor room="library" label={t.pages.libraryScene} courtyard={t.courtyard} />
+      <RoomFloor
+        room="library"
+        label={t.pages.libraryScene}
+        courtyard={t.courtyard}
+      />
     </section>
   );
 }
