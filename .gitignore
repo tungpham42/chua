@@ -2,3 +2,5 @@ node_modules
 .env.local
 .env.development.local
 .next
+# TypeScript incremental build cache
+*.tsbuildinfo
