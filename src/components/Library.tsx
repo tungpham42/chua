@@ -78,6 +78,15 @@ const MOTES = Array.from({ length: 18 }, (_, i) => ({
 
 const css = (vars: Record<string, string>) => vars as CSSProperties;
 
+/** Glide an element into view, or jump straight there for visitors who prefer reduced motion. */
+const scrollToEl = (el: HTMLElement | null) =>
+  el?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+    block: "start",
+  });
+
 const loadRead = (): string[] => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -194,8 +203,7 @@ export default function Library({ t }: { t: Dictionary }) {
       remember(next);
       return next;
     });
-    if (scroll)
-      readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scroll) scrollToEl(readerRef.current);
   };
 
   const toggleRead = (id: string) =>
@@ -325,9 +333,7 @@ export default function Library({ t }: { t: Dictionary }) {
         <button
           type="button"
           className={`${s.cta} ${s.browse}`}
-          onClick={() =>
-            caseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
+          onClick={() => scrollToEl(caseRef.current)}
         >
           {x.hero.browse} <span aria-hidden>↓</span>
         </button>
@@ -434,7 +440,7 @@ export default function Library({ t }: { t: Dictionary }) {
                     <li key={b.id}>
                       <button
                         type="button"
-                        onClick={() => open(b.id)}
+                        onClick={() => open(b.id, true)}
                         aria-pressed={b.id === book.id}
                         title={b.title}
                         className={s.spine}
