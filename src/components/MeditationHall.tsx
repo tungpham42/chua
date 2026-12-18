@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import Breathing from "./Breathing";
-import { RoomSign, Vignette } from "./Scenery";
-import TieuStage from "./TieuStage";
+import RoomFloor from "./RoomFloor";
+import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 const sittings = [
@@ -11,7 +11,27 @@ const sittings = [
   { key: "evening", x: 66, y: 30 },
 ] as const;
 
-export default function MeditationHall({ t, you }: { t: Dictionary["zen"]; you: string }) {
+/** Lights in the painting that breathe: [x, y, radius, opacity], in the painting's own 1086 x 1448 units. */
+const GLOWS = [
+  [545, 600, 200, 0.7], // the halo behind the Buddha
+  [115, 190, 100, 0.85], // the lanterns hanging from the beams
+  [975, 190, 100, 0.85],
+  [240, 415, 60, 0.85], // the lanterns on the inner pillars
+  [850, 415, 60, 0.85],
+  [428, 700, 46, 0.85], // the lanterns either side of the altar
+  [662, 700, 46, 0.85],
+  [545, 783, 40, 0.85], // the lamp at the foot of the altar
+  [60, 775, 64, 0.85], // the stone lanterns
+  [1030, 775, 64, 0.85],
+] as const;
+
+export default function MeditationHall({
+  t,
+  courtyard,
+}: {
+  t: Dictionary["zen"];
+  courtyard: Dictionary["courtyard"];
+}) {
   const [breath, setBreath] = useState<number | null>(null);
   return (
     <section className="room room-zen">
@@ -23,24 +43,40 @@ export default function MeditationHall({ t, you }: { t: Dictionary["zen"]; you: 
       <RoomSign title={t.title} body={t.body} />
 
       <div className="corner corner--zen text-center">
-        <Vignette art="thien-duong" className="moon-window mx-auto self-center" />
+        {/* the painting of the hall, with its lanterns glowing */}
+        <figure className="zen-painting">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/thien-duong-hall.webp" alt={t.scene} width={1086} height={1448} decoding="async" className="block h-auto w-full" />
+          <svg aria-hidden viewBox="0 0 1086 1448" className="pointer-events-none absolute inset-0 size-full mix-blend-screen">
+            <defs>
+              <radialGradient id="zen-glow">
+                <stop offset="0" stopColor="#fff3bd" stopOpacity=".85" />
+                <stop offset=".35" stopColor="#ffd97a" stopOpacity=".4" />
+                <stop offset="1" stopColor="#ffd97a" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {GLOWS.map(([x, y, r, o], i) => (
+              <circle
+                key={`${x}-${y}`}
+                cx={x}
+                cy={y}
+                r={r}
+                opacity={o}
+                fill="url(#zen-glow)"
+                className="glow-pulse"
+                style={{ animationDelay: `${-i * 0.7}s` }}
+              />
+            ))}
+          </svg>
+        </figure>
 
         <div className="mx-auto w-full max-w-md rounded-[3rem] bg-ivory/80 pb-6 shadow-lg backdrop-blur-sm">
           <Breathing t={t} onBreath={setBreath} />
         </div>
 
-        <div className="relative mx-auto h-60 w-full max-w-xl self-end md:h-72">
-          <TieuStage
-            label={t.scene}
-            className="absolute inset-0"
-            camera={{ y: 1.8, z: 7.5, look: 0.9 }}
-            breath={breath}
-            tieus={[
-              { pose: "sit", x: -0.6, z: 0 },
-              { pose: "sit", x: 0.6, z: 0, you: true, name: you },
-            ]}
-          />
-        </div>
+        {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
+            walk about, and those who sit breathe along with the guide above. */}
+        <RoomFloor room="zen" label={t.floor} courtyard={courtyard} breath={breath} />
 
         <div className="mx-auto w-full max-w-2xl">
           <h2 className="font-display text-3xl">{t.schedule}</h2>

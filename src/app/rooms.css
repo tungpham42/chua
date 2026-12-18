@@ -260,9 +260,10 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
   .wishing-tree ul { grid-column: 2; grid-row: 1; margin-top: 2rem; }
 }
 
-/* ---------- meditation: jade mist and a moon window ---------- */
+/* ---------- meditation: jade mist and the painted hall ---------- */
 .room-zen { background: linear-gradient(#e8f0e6, #cfe0d3 55%, #e9e1c4); }
-.room-zen .moon-window { width: min(100%, 22rem, 75svh); aspect-ratio: 1; border-radius: 999px; border-width: 10px; border-color: #6b4426; box-shadow: 0 0 0 3px #e8ad35, 0 0 60px 10px #fff8e0; }
+/* The painting is 3:4: on a short screen it shrinks to fit the height, but never below 16rem. */
+.zen-painting { position: relative; width: min(100%, 30rem, max(16rem, calc((100svh - 6rem) * 0.75))); margin-inline: auto; overflow: hidden; border-radius: 1.5rem; border: 4px solid #e8ad35; box-shadow: 0 0 0 4px #43230f, 0 0 60px 10px #fff8e0, 0 14px 30px rgb(30 12 0 / 0.4); }
 
 /* ---------- remembrance: the golden wall of tablets ---------- */
 .room-memorial { background: linear-gradient(#f6d9a0, #fdf0cf 40%, #f3e4b8); }

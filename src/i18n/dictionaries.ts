@@ -152,9 +152,10 @@ const en = {
   zen: {
     nav: "Meditation hall",
     title: "The meditation hall",
-    body: "Sit down on a cushion. Three slow breaths. The novice beside you breathes along.",
+    body: "Sit down on a cushion. Three slow breaths. The novices around you breathe along.",
     scene:
-      "A meditation hall with rows of cushions and a novice sitting in meditation",
+      "A wooden meditation hall with a Buddha on a lotus throne, two rows of cushions and a stone bowl of lotus flowers in front",
+    floor: "Novices in the meditation hall",
     start: "Start breathing",
     stop: "Stop",
     soundOn: "Sound on",
@@ -497,8 +498,10 @@ const vi: Dictionary = {
   zen: {
     nav: "Thiền đường",
     title: "Thiền đường",
-    body: "Ngồi xuống bồ đoàn. Ba hơi thở thật chậm, chú tiểu ngồi bên sẽ thở cùng bạn.",
-    scene: "Thiền đường với những hàng bồ đoàn và chú tiểu đang ngồi thiền",
+    body: "Ngồi xuống bồ đoàn. Ba hơi thở thật chậm, các chú tiểu quanh bạn sẽ thở cùng bạn.",
+    scene:
+      "Thiền đường bằng gỗ với tượng Phật trên đài sen, hai hàng bồ đoàn và chậu sen đá ở phía trước",
+    floor: "Các chú tiểu trong thiền đường",
     start: "Bắt đầu thở",
     stop: "Dừng lại",
     soundOn: "Bật tiếng",

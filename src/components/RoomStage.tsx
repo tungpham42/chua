@@ -45,6 +45,7 @@ export default function RoomStage({
   you,
   bow = 0,
   lit = false,
+  breath = null,
   standing = "greet",
   skipSeated = false,
   className,
@@ -58,6 +59,8 @@ export default function RoomStage({
   bow?: number;
   /** Whether the incense held by praying novices is lit. */
   lit?: boolean;
+  /** 0 to 1 chest rise for seated novices, from a breathing guide. Leave out for a slow idle breath. */
+  breath?: number | null;
   /** How a standing novice looks: greeting with joined palms, or praying. */
   standing?: Extract<Look, "greet" | "pray">;
   /** Leave out those who sit, because the room seats them elsewhere (the hall's cushions). */
@@ -67,9 +70,9 @@ export default function RoomStage({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const { me, poses, visitors, walkTo, enterRoom } = useCourtyard();
-  const latest = useRef({ me, you, bow, lit, standing, skipSeated, walkTo });
+  const latest = useRef({ me, you, bow, lit, breath, standing, skipSeated, walkTo });
   useEffect(() => {
-    latest.current = { me, you, bow, lit, standing, skipSeated, walkTo };
+    latest.current = { me, you, bow, lit, breath, standing, skipSeated, walkTo };
   });
 
   // Tell the others we are in this room, and that we left when we go.
@@ -198,7 +201,7 @@ export default function RoomStage({
       }
 
       function make(uid: string, sitting: boolean, own: boolean, now: typeof latest.current) {
-        const live: Live = { breath: null, pulse: 0, bow: own ? now.bow : 0, lit: now.lit };
+        const live: Live = { breath: now.breath, pulse: 0, bow: own ? now.bow : 0, lit: now.lit };
         const tieu = build(THREE, { pose: sitting ? "sit" : now.standing, x: 0, you: own, scale: NOVICE_SCALE }, hashUid(uid) % 12, sh, live);
         scene.add(tieu.root);
         const name = visitors.current.get(uid)?.name ?? "";
@@ -288,6 +291,7 @@ export default function RoomStage({
             }
           }
           b.live.lit = now.lit;
+          b.live.breath = now.breath;
           v.set(root.position.x, 0, root.position.z).project(camera);
           b.tieu.update(t, dt, b.live, look, v.x, walking);
         }
