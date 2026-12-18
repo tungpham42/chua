@@ -1,80 +1,33 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
 import { RoomSign, Vignette } from "./Scenery";
+import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
 import { deities } from "@/lib/deities";
+import { BOOKS, BOOK_GROUPS, READING_PATH, bookOfTheDay, type BookGroup, type DharmaBook, type Lang } from "@/lib/books";
+import { LIBRARY_COPY } from "@/lib/library-copy";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./Library.module.css";
 
-type Kind = "verse" | "name" | "jewel";
-type Lang = "vi" | "en";
-type Book = { id: string; kind: Kind; title: string; lines: readonly string[] };
-type Shelf = { key: Kind; name: string; books: Book[] };
+type Kind = "verse" | "name" | "jewel" | "book";
+type Filter = "all" | "temple" | BookGroup;
+type Book = { id: string; kind: Kind; shelf: GlyphKind; title: string; lines: readonly string[]; dharma?: DharmaBook };
+type Shelf = { key: GlyphKind; name: string; books: Book[] };
 
-/**
- * Extra reading guidance for the room. It lives here (not in the dictionary)
- * so the room works without touching `src/i18n/dictionaries.ts`, the same way
- * ThreeJewels does. Move it there later if you want every string in one place.
- */
-const EXTRA = {
-  vi: {
-    eyebrow: "Nơi lưu giữ lời dạy",
-    stats: { books: "Quyển sách", shelves: "Tầng kệ", lines: "Câu văn", read: "Bạn đã đọc" },
-    search: { label: "Tìm sách trên kệ", placeholder: "Tìm một quyển sách…", empty: "Không có quyển nào phù hợp. Thử một từ khác nhé." },
-    kind: { verse: "Bài kệ", name: "Danh hiệu", jewel: "Tam Bảo" },
-    page: { book: "Quyển", about: "Giới thiệu", chant: "Câu niệm", verse: "Câu", read: "Đã đọc", unread: "Chưa đọc", prev: "Quyển trước", next: "Quyển sau" },
-    ritual: {
-      title: "Đọc sách trong chùa",
-      lede: "Bốn bước nhỏ để một trang sách trở thành một khoảnh khắc yên tĩnh.",
-      steps: [
-        { title: "Lắng lòng", body: "Rửa tay, tắt thông báo và để những lo toan nằm lại ngoài cửa." },
-        { title: "Ngồi thẳng", body: "Giữ lưng thẳng, vai thả lỏng, hít vào một hơi dài trước khi mở sách." },
-        { title: "Đọc khe khẽ", body: "Đọc chậm thành tiếng nhẹ, để từng chữ có thời gian lắng xuống." },
-        { title: "Hồi hướng", body: "Khép sách lại và gửi lời mong cho mọi người cùng được bình an." },
-      ],
-    },
-    words: {
-      title: "Vài từ trên kệ sách",
-      items: [
-        { term: "Kệ", body: "Bài thơ ngắn, cô đọng một ý dạy để dễ nhớ, dễ ngâm." },
-        { term: "Danh hiệu", body: "Tên gọi của một vị Phật hay Bồ Tát, được niệm lên để nhiếp tâm." },
-        { term: "Tam Bảo", body: "Phật, Pháp, Tăng: ba chỗ nương tựa của người học Phật." },
-        { term: "Hồi hướng", body: "Chia sẻ phước lành của việc tu học cho tất cả chúng sinh." },
-      ],
-    },
-    tip: "Gợi ý: chọn một quyển ngắn mỗi ngày, đọc ba lần. Ít mà đều thường nhẹ nhàng hơn nhiều mà vội.",
-  },
-  en: {
-    eyebrow: "Where the teachings are kept",
-    stats: { books: "Books", shelves: "Shelves", lines: "Lines", read: "You have read" },
-    search: { label: "Search the shelves", placeholder: "Find a book…", empty: "No book matches that. Try another word." },
-    kind: { verse: "Verses", name: "Holy name", jewel: "Three Jewels" },
-    page: { book: "Book", about: "About", chant: "To chant", verse: "Line", read: "Read", unread: "Unread", prev: "Previous book", next: "Next book" },
-    ritual: {
-      title: "Reading in the temple",
-      lede: "Four small steps that turn a page into a quiet moment.",
-      steps: [
-        { title: "Settle", body: "Wash your hands, silence notifications and leave the day's worries at the door." },
-        { title: "Sit tall", body: "Straighten your back, soften your shoulders and take one long breath before opening the book." },
-        { title: "Read softly", body: "Read slowly in a gentle voice, giving every word time to land." },
-        { title: "Dedicate", body: "Close the book and wish that everyone may be at peace." },
-      ],
-    },
-    words: {
-      title: "A few words on the shelf",
-      items: [
-        { term: "Verse", body: "A short poem that packs one teaching into a line that is easy to remember and recite." },
-        { term: "Holy name", body: "The name of a Buddha or Bodhisattva, recited to gather the mind." },
-        { term: "Three Jewels", body: "Buddha, Dharma and Sangha: the three refuges of a Buddhist practitioner." },
-        { term: "Dedication", body: "Sharing the merit of your practice with all beings." },
-      ],
-    },
-    tip: "Tip: pick one short book a day and read it three times. A little, often, is gentler than a lot, rushed.",
-  },
-} as const;
+const STORAGE_KEY = "bodhisara:library:read";
+const TEMPLE_SHELVES: readonly GlyphKind[] = ["verse", "name", "jewel"];
 
-const SPINE_COLORS = ["#8a2f22", "#2f5a38", "#7a431d", "#9a6a12", "#5b2e4a", "#1f4e5f", "#6b4426"];
+/** Each shelf has its own family of warm leather colours. */
+const SPINES: Record<GlyphKind, readonly string[]> = {
+  sutra: ["#8a2f22", "#9a4a14", "#7a1f1c", "#a3601a"],
+  intro: ["#2f5a38", "#3f6b3a", "#4a6b2c", "#2a5246"],
+  practice: ["#1f4e5f", "#2d5f72", "#3b4f73", "#1d4a4f"],
+  world: ["#5b2e4a", "#6e3a58", "#4b2a5e", "#7a3a48"],
+  verse: ["#8a2f22", "#7a431d"],
+  name: ["#9a6a12", "#6b4426", "#7a431d"],
+  jewel: ["#9a6a12", "#8a2f22", "#2f5a38"],
+};
 const SPINE_HEIGHTS = ["10rem", "11.5rem", "9.5rem", "12rem", "10.5rem"];
 
 const LANTERNS = [
@@ -84,9 +37,9 @@ const LANTERNS = [
   { x: "95%", len: "2.5rem", d: "-2.6s" },
 ];
 
-const MOTES = Array.from({ length: 14 }, (_, i) => ({
-  x: `${4 + i * 7}%`,
-  y: `${12 + ((i * 29) % 70)}%`,
+const MOTES = Array.from({ length: 18 }, (_, i) => ({
+  x: `${3 + i * 5.4}%`,
+  y: `${10 + ((i * 29) % 72)}%`,
   s: `${0.2 + (i % 3) * 0.12}rem`,
   t: `${9 + (i % 5) * 2}s`,
   d: `${-i * 1.3}s`,
@@ -94,93 +47,47 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
 
 const css = (vars: Record<string, string>) => vars as CSSProperties;
 
-/** A small line icon for each kind of book. */
-function Glyph({ kind, className }: { kind: Kind; className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      {kind === "verse" && (
-        <>
-          <path d="M12 8h24a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H12" />
-          <path d="M12 8a4 4 0 0 0-4 4v26a4 4 0 0 0 4 4h22" />
-          <path d="M16 17h17M16 23h17M16 29h10" />
-        </>
-      )}
-      {kind === "name" && (
-        <>
-          <path d="M24 9c5 4 6 10 0 15-6-5-5-11 0-15Z" />
-          <path d="M10 19c6-1 10 2 14 7-7 2-12-1-14-7ZM38 19c-6-1-10 2-14 7 7 2 12-1 14-7Z" />
-          <path d="M13 34h22M18 39h12" />
-        </>
-      )}
-      {kind === "jewel" && (
-        <>
-          <path d="M24 6l7 8-7 10-7-10 7-8Z" />
-          <path d="M11 26l6 7-6 8-6-8 6-7ZM37 26l6 7-6 8-6-8 6-7Z" />
-        </>
-      )}
-    </svg>
-  );
-}
+const loadRead = (): string[] => {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+};
 
-/** Little still-life pieces that stand at the end of each shelf. */
-function Ornament({ kind }: { kind: Kind }) {
-  return (
-    <svg viewBox="0 0 64 72" aria-hidden="true" className={s.ornament}>
-      {kind === "verse" && (
-        <g>
-          <ellipse cx="32" cy="64" rx="18" ry="5" fill="#2a170b" opacity=".5" />
-          <path d="M18 62c0-9 5-14 14-14s14 5 14 14Z" fill="#b9791f" stroke="#ffd66a" strokeWidth="1.5" />
-          <path d="M32 48V36" stroke="#ffd66a" strokeWidth="2" />
-          <path className={s.flame} d="M32 10c6 8 7 13 0 22-7-9-6-14 0-22Z" fill="#ffb347" />
-          <path className={s.flame} d="M32 20c3 4 3 7 0 11-3-4-3-7 0-11Z" fill="#fff1b0" />
-        </g>
-      )}
-      {kind === "name" && (
-        <g>
-          <ellipse cx="32" cy="66" rx="16" ry="4" fill="#2a170b" opacity=".5" />
-          <path d="M22 66c-6-14-4-26 4-30h12c8 4 10 16 4 30Z" fill="#1f4e5f" stroke="#ffd66a" strokeWidth="1.5" />
-          <path d="M32 36C30 26 24 18 14 16M32 36c0-12 2-22 10-28M32 36c4-8 12-12 20-10" stroke="#5d8d54" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <g transform="translate(14 14)" fill="#f2a0bd" stroke="#d2698c" strokeWidth=".8">
-            {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} cy="-5" rx="3.5" ry="5.5" transform={`rotate(${a})`} />
-            ))}
-          </g>
-          <circle cx="14" cy="14" r="2.4" fill="#ffe08a" />
-        </g>
-      )}
-      {kind === "jewel" && (
-        <g>
-          <ellipse cx="32" cy="64" rx="22" ry="5" fill="#2a170b" opacity=".5" />
-          <path d="M10 40c0 14 10 22 22 22s22-8 22-22Z" fill="#9a6a12" stroke="#ffd66a" strokeWidth="1.5" />
-          <ellipse cx="32" cy="40" rx="22" ry="5" fill="#c58a1c" stroke="#ffd66a" strokeWidth="1.5" />
-          <path d="M18 51c8 4 20 4 28 0" stroke="#ffd66a" strokeWidth="1.5" fill="none" />
-          <path d="M44 24l10-12" stroke="#ffd66a" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="55" cy="11" r="3.5" fill="#ffd66a" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
-/** The temple's own texts, kept as books: the verses, the names to recite and the Three Jewels. */
+/** The temple's own texts and a shelf of well-loved Dharma books, kept in one warm reading room. */
 export default function Library({ t }: { t: Dictionary }) {
   const params = useParams<{ lang?: string }>();
   const lang: Lang = params?.lang === "en" ? "en" : "vi";
-  const x = EXTRA[lang];
+  const x = LIBRARY_COPY[lang];
 
   const jewels = t.hall.tamBao;
   const shelves: Shelf[] = [
+    ...BOOK_GROUPS.map((group) => ({
+      key: group,
+      name: x.shelf[group],
+      books: BOOKS.filter((b) => b.group === group).map<Book>((b) => ({
+        id: `book-${b.id}`,
+        kind: "book",
+        shelf: group,
+        title: b.title[lang],
+        lines: b.teachings[lang],
+        dharma: b,
+      })),
+    })),
     {
       key: "verse",
       name: t.sutra.title,
-      books: [{ id: "verse-0", kind: "verse", title: t.pages.verses, lines: t.sutra.lines }],
+      books: [{ id: "verse-0", kind: "verse", shelf: "verse", title: t.pages.verses, lines: t.sutra.lines }],
     },
     {
       key: "name",
       name: t.pages.names108,
       books: deities.map((d) => {
         const y = t.hall.deities[d];
-        return { id: `name-${d}`, kind: "name" as const, title: y.name, lines: [y.about, y.chant] };
+        return { id: `name-${d}`, kind: "name" as const, shelf: "name" as const, title: y.name, lines: [y.about, y.chant] };
       }),
     },
     {
@@ -189,6 +96,7 @@ export default function Library({ t }: { t: Dictionary }) {
       books: [jewels.buddha, jewels.dharma, jewels.sangha].map((j, i) => ({
         id: `jewel-${i}`,
         kind: "jewel" as const,
+        shelf: "jewel" as const,
         title: j.label,
         lines: [j.body],
       })),
@@ -196,23 +104,61 @@ export default function Library({ t }: { t: Dictionary }) {
   ];
 
   const all = shelves.flatMap((shelf) => shelf.books);
-  const [openId, setOpenId] = useState(all[0].id);
-  const [read, setRead] = useState<ReadonlySet<string>>(() => new Set([all[0].id]));
+  const firstId = `book-${READING_PATH[0].ids[1]}`;
+  const [openId, setOpenId] = useState(firstId);
+  const [read, setRead] = useState<ReadonlySet<string>>(() => new Set([firstId]));
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [daily, setDaily] = useState<DharmaBook | null>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+
+  // what the visitor has read lives in this browser; the book of the day depends on the date
+  useEffect(() => {
+    const saved = loadRead();
+    if (saved.length) setRead((prev) => new Set([...prev, ...saved]));
+    setDaily(bookOfTheDay());
+  }, []);
+
+  const remember = useCallback((next: ReadonlySet<string>) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+    } catch {
+      /* private mode or a full disk: reading still works, it just isn't remembered */
+    }
+  }, []);
 
   const index = Math.max(0, all.findIndex((b) => b.id === openId));
   const book = all[index];
-  const shelfName = shelves.find((shelf) => shelf.key === book.kind)?.name ?? "";
+  const shelfName = shelves.find((shelf) => shelf.key === book.shelf)?.name ?? "";
   const totalLines = all.reduce((sum, b) => sum + b.lines.length, 0);
 
-  const open = (id: string) => {
+  const open = (id: string, scroll = false) => {
     setOpenId(id);
-    setRead((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+    setRead((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev).add(id);
+      remember(next);
+      return next;
+    });
+    if (scroll) readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const toggleRead = (id: string) =>
+    setRead((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      remember(next);
+      return next;
+    });
+
   const q = query.trim().toLocaleLowerCase(lang);
-  const matches = (b: Book) => !q || `${b.title} ${b.lines.join(" ")}`.toLocaleLowerCase(lang).includes(q);
-  const visible = shelves.map((shelf) => ({ ...shelf, books: shelf.books.filter(matches) })).filter((shelf) => shelf.books.length > 0);
+  const haystack = (b: Book) => `${b.title} ${b.lines.join(" ")} ${b.dharma ? `${b.dharma.by[lang]} ${b.dharma.summary[lang]}` : ""}`.toLocaleLowerCase(lang);
+  const inFilter = (key: GlyphKind) => filter === "all" || (filter === "temple" ? TEMPLE_SHELVES.includes(key) : key === filter);
+  const visible = shelves
+    .filter((shelf) => inFilter(shelf.key))
+    .map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => !q || haystack(b).includes(q)) }))
+    .filter((shelf) => shelf.books.length > 0);
 
   const prev = all[index - 1];
   const next = all[index + 1];
@@ -222,6 +168,12 @@ export default function Library({ t }: { t: Dictionary }) {
     { label: x.stats.lines, value: totalLines },
     { label: x.stats.read, value: `${read.size}/${all.length}` },
   ];
+  const chips: { key: Filter; label: string }[] = [
+    { key: "all", label: x.filters.all },
+    ...BOOK_GROUPS.map((g) => ({ key: g as Filter, label: x.shelf[g] })),
+    { key: "temple", label: x.filters.temple },
+  ];
+  const titleOf = (id: string) => BOOKS.find((b) => b.id === id)?.title[lang] ?? id;
 
   return (
     <section className={`room room-library ${s.stage}`}>
@@ -251,6 +203,23 @@ export default function Library({ t }: { t: Dictionary }) {
         ))}
       </dl>
 
+      {daily && (
+        <section className={`${s.daily} mx-auto mt-8 max-w-4xl`} aria-label={x.daily.eyebrow}>
+          <Teacup className={s.teacup} />
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold-light">{x.daily.eyebrow}</p>
+            <h2 className="font-display mt-1 text-3xl leading-tight text-ivory md:text-4xl">{daily.title[lang]}</h2>
+            <p className="mt-1 text-sm font-semibold text-gold-light">
+              {daily.by[lang]} · {x.level[daily.level]}
+            </p>
+            <p className="mt-3 text-sm leading-7 text-cream">{daily.summary[lang]}</p>
+            <button type="button" className={s.cta} onClick={() => open(`book-${daily.id}`, true)}>
+              {x.daily.open} <span aria-hidden>→</span>
+            </button>
+          </div>
+        </section>
+      )}
+
       <div className={`${s.layout} mx-auto mt-10 max-w-6xl px-3 md:px-6`}>
         <div className={s.case}>
           <label className={s.search}>
@@ -261,6 +230,14 @@ export default function Library({ t }: { t: Dictionary }) {
             </svg>
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={x.search.placeholder} />
           </label>
+
+          <div role="group" aria-label={x.filters.label} className={s.chips}>
+            {chips.map((c) => (
+              <button key={c.key} type="button" aria-pressed={filter === c.key} onClick={() => setFilter(c.key)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
 
           {visible.length === 0 && <p className={s.empty}>{x.search.empty}</p>}
 
@@ -274,14 +251,16 @@ export default function Library({ t }: { t: Dictionary }) {
                 {shelf.books.map((b) => {
                   const i = all.indexOf(b);
                   const done = read.has(b.id);
+                  const palette = SPINES[shelf.key];
                   return (
                     <li key={b.id}>
                       <button
                         type="button"
                         onClick={() => open(b.id)}
                         aria-pressed={b.id === book.id}
+                        title={b.title}
                         className={s.spine}
-                        style={css({ "--c": SPINE_COLORS[i % SPINE_COLORS.length], "--h": SPINE_HEIGHTS[i % SPINE_HEIGHTS.length] })}
+                        style={css({ "--c": palette[i % palette.length], "--h": SPINE_HEIGHTS[i % SPINE_HEIGHTS.length] })}
                       >
                         <span className={s.spineTitle}>{b.title}</span>
                         {done && <span aria-hidden className={s.tick} />}
@@ -298,23 +277,33 @@ export default function Library({ t }: { t: Dictionary }) {
           ))}
         </div>
 
-        <div className={s.reader}>
+        <div ref={readerRef} className={s.reader}>
           <Vignette art="thu-vien" className={`${s.vignette} mx-auto`} />
 
           <div aria-live="polite">
             <article key={book.id} className={s.spread}>
               <div className={`${s.page} ${s.left}`}>
                 <span aria-hidden className={s.ribbon} />
-                <Glyph kind={book.kind} className={s.bigGlyph} />
+                <Glyph kind={book.shelf} className={s.bigGlyph} />
                 <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">{shelfName}</p>
                 <h2 className="font-display mt-2 text-4xl leading-tight text-wood-dark md:text-5xl">{book.title}</h2>
                 <span aria-hidden className={s.rule} />
-                <p className="text-sm font-semibold text-wood">
-                  {x.page.book} {index + 1}/{all.length} · {x.kind[book.kind]}
+                {book.dharma && (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{x.page.by}</p>
+                    <p className="font-display text-xl text-wood-dark">{book.dharma.by[lang]}</p>
+                    <p className={s.level} data-level={book.dharma.level}>
+                      {x.level[book.dharma.level]}
+                    </p>
+                  </>
+                )}
+                <p className="mt-2 text-sm font-semibold text-wood">
+                  {x.page.book} {index + 1}/{all.length}
+                  {!book.dharma && ` · ${x.kind[book.kind]}`}
                 </p>
-                <p className={s.status} data-read={read.has(book.id)}>
-                  {read.has(book.id) ? x.page.read : x.page.unread}
-                </p>
+                <button type="button" className={s.status} data-read={read.has(book.id)} aria-pressed={read.has(book.id)} onClick={() => toggleRead(book.id)}>
+                  {read.has(book.id) ? `✓ ${x.page.read}` : x.page.markRead}
+                </button>
               </div>
 
               <div className={`${s.page} ${s.right}`}>
@@ -346,6 +335,31 @@ export default function Library({ t }: { t: Dictionary }) {
                       {line}
                     </p>
                   ))}
+
+                {book.dharma && (
+                  <>
+                    <h3 className={s.label}>{x.page.summary}</h3>
+                    <p className={`${s.body} ${s.drop}`}>{book.dharma.summary[lang]}</p>
+
+                    <h3 className={`${s.label} mt-5`}>{x.page.ideas}</h3>
+                    <ol className={s.verses}>
+                      {book.dharma.teachings[lang].map((line, i) => (
+                        <li key={line}>
+                          <span aria-hidden className={s.num}>
+                            {i + 1}
+                          </span>
+                          <span className="font-display text-lg leading-7">{line}</span>
+                        </li>
+                      ))}
+                    </ol>
+
+                    <aside className={s.tryIt}>
+                      <h3 className={s.label}>{x.page.tryToday}</h3>
+                      <p className="font-display mt-1 text-lg leading-7 text-wood-dark">{book.dharma.practice[lang]}</p>
+                    </aside>
+                    <p className={s.note}>{x.page.disclaimer}</p>
+                  </>
+                )}
               </div>
             </article>
           </div>
@@ -361,7 +375,33 @@ export default function Library({ t }: { t: Dictionary }) {
         </div>
       </div>
 
-      <div className={`${s.guide} mx-auto mt-14 max-w-6xl px-3 md:px-6`}>
+      <section className={`${s.path} mx-auto mt-14 max-w-6xl px-3 md:px-6`}>
+        <h2 className="font-display text-center text-4xl text-ivory">{x.path.title}</h2>
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-7 text-cream">{x.path.lede}</p>
+        <ol className={s.stages}>
+          {READING_PATH.map((stage, i) => (
+            <li key={stage.key} className={s.stagecard}>
+              <span aria-hidden className={s.seal}>
+                {i + 1}
+              </span>
+              <h3 className="font-display text-2xl text-wood-dark">{x.path.stages[stage.key].title}</h3>
+              <p className="mt-1 text-sm leading-6 text-wood">{x.path.stages[stage.key].body}</p>
+              <ul className={s.stagebooks}>
+                {stage.ids.map((id) => (
+                  <li key={id}>
+                    <button type="button" onClick={() => open(`book-${id}`, true)}>
+                      {titleOf(id)}
+                      {read.has(`book-${id}`) && <span aria-hidden> ✓</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className={`${s.guide} mx-auto mt-10 max-w-6xl px-3 md:px-6`}>
         <section className={s.ritual}>
           <h2 className="font-display text-4xl text-wood-dark">{x.ritual.title}</h2>
           <p className="mt-2 text-sm leading-7 text-wood">{x.ritual.lede}</p>
