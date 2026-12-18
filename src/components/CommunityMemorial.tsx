@@ -1,7 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import AncestorCard, { useAncestors } from "./AncestorCard";
-import { useCourtyard } from "./CourtyardProvider";
+import { useFloorPopulated } from "./CourtyardProvider";
 import { Prayers } from "./MemorialCorner";
 import RoomControls from "./RoomControls";
 import RoomStage from "./RoomStage";
@@ -60,7 +60,7 @@ export default function CommunityMemorial({
   courtyard: Dictionary["courtyard"];
 }) {
   const { deity, setDeity, lit, offerIncense, bows } = useTemple();
-  const { status } = useCourtyard();
+  const populated = useFloorPopulated();
   const { items, state } = useAncestors();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -177,9 +177,9 @@ export default function CommunityMemorial({
           )}
         </div>
 
-        {/* Once in the courtyard, the visitors here are the real ones; before that, two novices pray. */}
+        {/* Whenever anyone is in the courtyard, guests included, the visitors here are the real ones; with nobody there, two novices pray. */}
         <div className="memorial-floor">
-          {status === "joined" ? (
+          {populated ? (
             <RoomStage
               room="memorial"
               label={memorial.scene}

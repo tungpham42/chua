@@ -140,6 +140,15 @@ export function useCourtyard() {
   return ctx;
 }
 
+/**
+ * Whether a room's floor has anyone to show: we are in the courtyard ourselves, or others are (a guest who has
+ * not entered still sees them, because the provider asks the server for the list every few seconds).
+ */
+export function useFloorPopulated() {
+  const { status, members } = useCourtyard();
+  return status === "joined" || members.length > 0;
+}
+
 /** A place on a room's floor taken from the uid, so that visitors do not all pile up on one spot. */
 const standSpot = (uid: string) => {
   const h = hashUid(uid);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useCourtyard } from "./CourtyardProvider";
+import { useFloorPopulated } from "./CourtyardProvider";
 import MemorialWall from "./MemorialWall";
 import RoomControls from "./RoomControls";
 import RoomStage from "./RoomStage";
@@ -31,7 +31,7 @@ export default function MemorialCorner({
   ancestors: Dictionary["ancestors"];
 }) {
   const { deity, setDeity, lit, offerIncense, bows } = useTemple();
-  const { status } = useCourtyard();
+  const populated = useFloorPopulated();
   const burning = deity in lit;
   const anyLit = Object.keys(lit).length > 0;
 
@@ -59,8 +59,8 @@ export default function MemorialCorner({
           </button>
 
           <div className="relative mx-auto mt-2 h-56 max-w-md md:h-64">
-            {/* Once in the courtyard, the real visitors in this corner stand praying or sit; before that, two novices do. */}
-            {status === "joined" ? (
+            {/* Whenever anyone is in the courtyard, guests included, the real visitors in this corner stand praying or sit; with nobody there, two novices pray. */}
+            {populated ? (
               <RoomStage
                 room="memorial"
                 label={t.scene}
