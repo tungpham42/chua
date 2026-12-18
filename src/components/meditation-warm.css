@@ -1,0 +1,162 @@
+/* Meditation hall: a warm, cozy "lantern hour" look.
+   Plain CSS, additive only. Every rule is scoped under .room-zen so no other room is touched. */
+
+.room-zen {
+  --zen-honey: #f6c978;
+  --zen-lantern: #ffb347;
+  --zen-rose: #f0c3ab;
+  --zen-sage: #a9c2ac;
+  --zen-cocoa: #5a3b27;
+  --zen-ivory: #fff8e8;
+  isolation: isolate;
+  overflow-x: clip;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #fff1d2 0%, rgba(255, 241, 210, 0) 60%),
+    linear-gradient(180deg, #fbe3c3 0%, #f4d3bd 38%, #dfd6bb 72%, #c8d6bf 100%);
+}
+
+/* ---------- ambience (sits behind all content) ---------- */
+.room-zen .zen-ambience {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-zen .zen-hills {
+  z-index: -1;
+  filter: blur(0.4px);
+}
+.room-zen .zen-sun {
+  position: absolute;
+  left: 50%;
+  top: 9rem;
+  width: min(80vw, 34rem);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.9) 0%, rgba(255, 190, 110, 0.45) 38%, rgba(255, 190, 110, 0) 70%);
+  animation: zen-sun-breathe 9s ease-in-out infinite;
+}
+.room-zen .zen-firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff0a8;
+  box-shadow: 0 0 10px 3px rgba(255, 214, 110, 0.75);
+  opacity: 0;
+  animation-name: zen-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ---------- layout: stacked on phones, side by side on wide screens ---------- */
+.room-zen .zen-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  align-items: start;
+  width: min(100% - 1.5rem, 72rem);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 4vw, 3rem);
+}
+.room-zen .zen-frame {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, 30rem);
+}
+.room-zen .zen-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .room-zen .zen-layout {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: 3rem;
+  }
+  .room-zen .zen-frame {
+    position: sticky;
+    top: 5rem;
+    width: 100%;
+  }
+}
+@media (min-width: 90rem) {
+  .room-zen .zen-layout {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  }
+}
+
+/* ---------- the painting, framed like a lit wooden window ---------- */
+.room-zen .zen-frame {
+  padding: clamp(0.4rem, 1.4vw, 0.7rem);
+  border-radius: 1.6rem;
+  background: linear-gradient(145deg, #8a5a38 0%, var(--zen-cocoa) 55%, #7a4d30 100%);
+  box-shadow:
+    0 0 0 2px rgba(255, 224, 160, 0.55),
+    0 0 60px 8px rgba(255, 179, 71, 0.38),
+    0 28px 50px -18px rgba(90, 59, 39, 0.65);
+}
+.room-zen .zen-frame img {
+  border-radius: 1.1rem;
+  filter: saturate(1.1) sepia(0.12) brightness(1.03);
+}
+.room-zen .zen-frame svg {
+  border-radius: 1.1rem;
+}
+/* soft vignette so the lantern glow feels like it lights the room */
+.room-zen .zen-frame::after {
+  content: "";
+  position: absolute;
+  inset: clamp(0.4rem, 1.4vw, 0.7rem);
+  border-radius: 1.1rem;
+  pointer-events: none;
+  box-shadow: inset 0 0 70px rgba(90, 40, 10, 0.35);
+}
+
+/* ---------- the breathing card: ivory paper lit from within ---------- */
+.room-zen .zen-card {
+  border-radius: 2.25rem;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 236, 190, 0.9), rgba(255, 248, 232, 0.85) 70%);
+  box-shadow:
+    0 0 0 1px rgba(200, 140, 70, 0.25),
+    0 18px 40px -14px rgba(120, 70, 30, 0.45),
+    0 0 40px rgba(255, 190, 110, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--zen-cocoa);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 40rem) {
+  .room-zen .zen-card {
+    border-radius: 1.75rem;
+  }
+  .room-zen .zen-frame {
+    border-radius: 1.25rem;
+  }
+  .room-zen .zen-sun {
+    top: 6rem;
+  }
+}
+
+/* ---------- motion ---------- */
+@keyframes zen-sun-breathe {
+  0%, 100% { opacity: 0.8; scale: 1; }
+  50% { opacity: 1; scale: 1.06; }
+}
+@keyframes zen-drift {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.95; }
+  50% { opacity: 0.4; transform: translate(26px, -48px); }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-14px, -96px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-zen .zen-sun { animation: none; }
+  .room-zen .zen-firefly { animation: none; opacity: 0.55; }
+  .room-zen .glow-pulse { animation: none; }
+}
