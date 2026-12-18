@@ -1,6 +1,8 @@
 // Soft breathing sounds made with Web Audio: no audio files, no downloads.
 // A breath is brown noise (warm, like air) shaped by a slow band-pass sweep and
 // a gentle volume swell, with a faint low hum under it so it feels held, not hissy.
+import { getAudioContext, unlockAudio, wake } from "./audio";
+
 type Phase = "in" | "hold" | "out";
 
 type Graph = { ctx: AudioContext; master: GainNode; noise: AudioBuffer };
@@ -9,12 +11,6 @@ type Voice = { amp: GainNode; sources: AudioScheduledSourceNode[] };
 const LEVEL = 0.16; // overall loudness; kept low on purpose
 let graph: Graph | null = null;
 let voice: Voice | null = null;
-let primed = false;
-
-/** Resume a suspended or (iOS) "interrupted" context; never throws. */
-function wake(ctx: AudioContext) {
-  if (ctx.state !== "running") ctx.resume().catch(() => {});
-}
 
 function makeBrownNoise(ctx: AudioContext, seconds: number) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -36,23 +32,9 @@ function makeBrownNoise(ctx: AudioContext, seconds: number) {
 }
 
 function getGraph(): Graph | null {
-  if (typeof window === "undefined") return null;
-  if (!graph) {
-    const AC: typeof AudioContext | undefined =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    // iOS Safari mutes Web Audio when the ringer switch is on silent, unless the
-    // page declares itself as playback audio (Safari 16.4+; ignored elsewhere).
-    try {
-      const session = (
-        navigator as unknown as { audioSession?: { type: string } }
-      ).audioSession;
-      if (session) session.type = "playback";
-    } catch {
-      /* not supported */
-    }
-    const ctx = new AC();
+  const ctx = getAudioContext();
+  if (!ctx) return null;
+  if (!graph || graph.ctx !== ctx) {
     const master = ctx.createGain();
     master.gain.value = LEVEL;
     master.connect(ctx.destination);
@@ -63,21 +45,7 @@ function getGraph(): Graph | null {
 
 /** Call from a click or key press: browsers only allow sound after one. */
 export function unlockBreath() {
-  const g = getGraph();
-  if (!g) return;
-  wake(g.ctx);
-  if (primed) return;
-  // iOS only treats the context as unlocked once something has played inside
-  // the gesture, so play one silent sample.
-  try {
-    const src = g.ctx.createBufferSource();
-    src.buffer = g.ctx.createBuffer(1, 1, g.ctx.sampleRate);
-    src.connect(g.ctx.destination);
-    src.start(0);
-    primed = true;
-  } catch {
-    /* try again on the next tap */
-  }
+  unlockAudio();
 }
 
 /** Fade the current breath away and release its nodes. */

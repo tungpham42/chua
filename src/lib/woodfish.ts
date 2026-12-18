@@ -4,6 +4,8 @@
 //  - hốc rỗng: một cộng hưởng trầm ngắn, tạo cảm giác "rỗng" của khối gỗ (không vang dài)
 //  - không gian: reverb phòng nhỏ, rất nhẹ — để mỗi nhịp gõ liên tục vẫn rõ từng tiếng
 
+import { playWhenReady } from "./audio";
+
 type Graph = { ctx: AudioContext; dry: GainNode; send: GainNode; noise: AudioBuffer };
 
 let graph: Graph | null = null;
@@ -33,14 +35,8 @@ function makeNoise(ctx: AudioContext, seconds: number) {
   return buf;
 }
 
-function getGraph(): Graph | null {
-  if (typeof window === "undefined") return null;
-  if (!graph) {
-    const AC: typeof AudioContext | undefined =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    const ctx = new AC();
-
+function getGraph(ctx: AudioContext): Graph {
+  if (!graph || graph.ctx !== ctx) {
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16;
     comp.knee.value = 12;
@@ -69,7 +65,6 @@ function getGraph(): Graph | null {
 
     graph = { ctx, dry, send, noise: makeNoise(ctx, 0.05) };
   }
-  if (graph.ctx.state === "suspended") void graph.ctx.resume();
   return graph;
 }
 
@@ -86,9 +81,12 @@ const BODY: Mode[] = [
 
 /** Một tiếng gõ mõ. `strength` 0..1 (mặc định 1). Gọi trong cú click để trình duyệt cho phát âm thanh. */
 export function knockWoodFish(strength = 1) {
-  const g = getGraph();
-  if (!g) return;
-  const { ctx, dry, send, noise } = g;
+  // Waits for the shared context to be running, so the first knock on a phone is not lost.
+  playWhenReady((ctx) => knock(ctx, strength));
+}
+
+function knock(ctx: AudioContext, strength: number) {
+  const { dry, send, noise } = getGraph(ctx);
   const t = ctx.currentTime + 0.004;
   const s = Math.max(0.2, Math.min(1, strength));
 
