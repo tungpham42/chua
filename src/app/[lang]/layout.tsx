@@ -9,6 +9,7 @@ import "@fontsource/be-vietnam-pro/300.css";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "../globals.css";
+import GoogleTagManager from "@/components/GoogleTagManager";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -63,6 +64,7 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning>
       <body suppressHydrationWarning>
+        <GoogleTagManager />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
