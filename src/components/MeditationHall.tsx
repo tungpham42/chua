@@ -65,7 +65,12 @@ export default function MeditationHall({
         ))}
       </div>
       {/* misty mountains */}
-      <svg aria-hidden viewBox="0 0 1200 400" preserveAspectRatio="none" className="zen-hills absolute inset-x-0 top-40 h-96 w-full">
+      <svg
+        aria-hidden
+        viewBox="0 0 1200 400"
+        preserveAspectRatio="none"
+        className="zen-hills absolute inset-x-0 top-40 h-96 w-full"
+      >
         <defs>
           <linearGradient id="zen-hill-far" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#e8b9a2" />
@@ -76,8 +81,16 @@ export default function MeditationHall({
             <stop offset="1" stopColor="#7fa08a" />
           </linearGradient>
         </defs>
-        <path d="M0 260 L220 90 L400 230 L640 60 L900 240 L1040 150 L1200 250 V400 H0Z" fill="url(#zen-hill-far)" opacity=".6" />
-        <path d="M0 320 L180 210 L420 310 L700 180 L960 320 L1200 230 V400 H0Z" fill="url(#zen-hill-near)" opacity=".6" />
+        <path
+          d="M0 260 L220 90 L400 230 L640 60 L900 240 L1040 150 L1200 250 V400 H0Z"
+          fill="url(#zen-hill-far)"
+          opacity=".6"
+        />
+        <path
+          d="M0 320 L180 210 L420 310 L700 180 L960 320 L1200 230 V400 H0Z"
+          fill="url(#zen-hill-near)"
+          opacity=".6"
+        />
       </svg>
       <RoomSign title={t.title} body={t.body} />
 
@@ -85,8 +98,19 @@ export default function MeditationHall({
         {/* the painting of the hall, with its lanterns glowing */}
         <figure className="zen-painting zen-frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={t.art} alt={t.scene} width={1086} height={1448} decoding="async" className="block h-auto w-full" />
-          <svg aria-hidden viewBox="0 0 1086 1448" className="pointer-events-none absolute inset-0 size-full mix-blend-screen">
+          <img
+            src={t.art}
+            alt={t.scene}
+            width={1086}
+            height={1448}
+            decoding="async"
+            className="block h-auto w-full"
+          />
+          <svg
+            aria-hidden
+            viewBox="0 0 1086 1448"
+            className="pointer-events-none absolute inset-0 size-full mix-blend-screen"
+          >
             <defs>
               <radialGradient id="zen-glow">
                 <stop offset="0" stopColor="#fff3bd" stopOpacity=".85" />
@@ -116,7 +140,12 @@ export default function MeditationHall({
 
           {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
               walk about, and those who sit breathe along with the guide above. */}
-          <RoomFloor room="zen" label={t.floor} courtyard={courtyard} breath={breath} />
+          <RoomFloor
+            room="zen"
+            label={t.floor}
+            courtyard={courtyard}
+            breath={breath}
+          />
         </div>
       </div>
     </section>

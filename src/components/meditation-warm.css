@@ -49,20 +49,20 @@
   animation-iteration-count: infinite;
 }
 
-/* ---------- layout: stacked on phones, side by side on wide screens ---------- */
+/* ---------- layout: one column at every size, the painting spans the full width ---------- */
 .room-zen .zen-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 4vw, 2.5rem);
   align-items: start;
-  width: min(100% - 1.5rem, 72rem);
+  width: min(100% - 1.5rem, 80rem);
   margin-inline: auto;
   padding-block: clamp(1rem, 4vw, 3rem);
 }
 .room-zen .zen-frame {
   position: relative;
   margin: 0 auto;
-  width: min(100%, 30rem);
+  width: 100%;
 }
 .room-zen .zen-stack {
   display: flex;
@@ -71,20 +71,11 @@
   min-width: 0;
 }
 
+/* the controls below the painting stay at a comfortable reading width */
 @media (min-width: 64rem) {
-  .room-zen .zen-layout {
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    gap: 3rem;
-  }
-  .room-zen .zen-frame {
-    position: sticky;
-    top: 5rem;
-    width: 100%;
-  }
-}
-@media (min-width: 90rem) {
-  .room-zen .zen-layout {
-    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  .room-zen .zen-stack {
+    width: min(100%, 44rem);
+    margin-inline: auto;
   }
 }
 
