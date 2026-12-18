@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { localeCookie, locales, type Locale } from "@/i18n/config";
 import Link from "next/link";
+import OnlineCounter from "./OnlineCounter";
 
 const names: Record<Locale, string> = { vi: "Tiếng Việt", en: "English" };
 
@@ -21,6 +22,8 @@ export default function LanguageSwitcher({
   }
 
   return (
+    <div className="flex items-center gap-2">
+    <OnlineCounter lang={current} />
     <div
       role="group"
       aria-label={label}
@@ -41,6 +44,7 @@ export default function LanguageSwitcher({
           {l.toUpperCase()}
         </Link>
       ))}
+    </div>
     </div>
   );
 }
