@@ -24,6 +24,8 @@ type Body = {
   z: number;
   heading: number;
   label: HTMLSpanElement;
+  /** The name written on the label, so that a name that arrives late replaces an empty one. */
+  name: string;
 };
 
 export default function RoomStage({
@@ -135,8 +137,11 @@ export default function RoomStage({
           v.set(0, -0.05, zMax + 0.3).project(camera);
           if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
         }
+        zMax = Math.max(zMax, zMin + 0.1);
         if (reduced.matches) frame(2, 0.016);
       }
+
+      const tag = (name: string, own: boolean, you: string) => (own ? `${name} (${you})` : name);
 
       function discard(uid: string, body: Body) {
         scene.remove(body.tieu.root);
@@ -178,10 +183,10 @@ export default function RoomStage({
         scene.add(tieu.root);
         const name = visitors.current.get(uid)?.name ?? "";
         const span = document.createElement("span");
-        span.textContent = own ? `${name} (${now.you})` : name;
+        span.textContent = tag(name, own, now.you);
         span.className = `absolute top-0 left-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs shadow-sm ${own ? "bg-gold font-semibold text-wood-dark" : "bg-ivory/90 text-wood"}`;
         labels.append(span);
-        return { tieu, live, sitting, nx: 0, z: 0, heading: 0, label: span };
+        return { tieu, live, sitting, nx: 0, z: 0, heading: 0, label: span, name };
       }
 
       /** Name tags stay inside the stage. Where two would collide, one is lifted above the other. */
@@ -215,6 +220,17 @@ export default function RoomStage({
           const goal = poses.current.get(uid)!;
           const to = { nx: clamp(goal.nx, -1, 1), z: clamp(goal.z, zMin, zMax) };
           let walking = false;
+          // A place that is not a number would hide this novice for good (every sum from it stays NaN).
+          if (!Number.isFinite(b.nx) || !Number.isFinite(b.z)) {
+            b.nx = to.nx;
+            b.z = to.z;
+          }
+          // The name may reach us after the novice does: keep the tag in step.
+          const name = visitors.current.get(uid)?.name ?? "";
+          if (name !== b.name) {
+            b.name = name;
+            b.label.textContent = tag(name, uid === now.me, now.you);
+          }
           if (b.sitting) {
             // a seated novice stays put, and takes its place if it was moved while out of sight
             b.nx = to.nx;

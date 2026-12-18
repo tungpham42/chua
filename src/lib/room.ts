@@ -46,3 +46,11 @@ export const clampFloor = ({ nx, z }: { nx: number; z: number }) => ({
   nx: Math.min(1, Math.max(-1, nx)),
   z: Math.min(FLOOR_Z_MAX, Math.max(FLOOR_Z_MIN, z)),
 });
+
+/**
+ * Whether a visitor takes a cushion in the main hall. Someone with no pose yet, or in no room, counts as
+ * sitting here; standing up, or sitting in another room, leaves the cushion empty. Kept here so that the
+ * cushions and the hall's floor (RoomStage) always agree on where everyone is.
+ */
+export const sitsInHall = (pose: Pose | undefined) =>
+  !pose || (pose.stance === "sit" && (pose.room === "hall" || pose.room === null));

@@ -36,6 +36,12 @@ export type CourtyardStatus = "idle" | "joining" | "joined" | "error" | "admin";
 const SEND_GAP_MS = 200;
 /** How often a guest who has not entered looks at who is in the courtyard. */
 const WATCH_EVERY_MS = 4000;
+/**
+ * How long a page that unmounts its room waits before saying we left it. Moving from one room's page to
+ * another (or a remount) calls enterRoom(null) and then enterRoom(next) within the same moment; without the
+ * wait the others would see us blink out of the room in between.
+ */
+const ROOM_LEAVE_DELAY_MS = 400;
 
 /**
  * Remembered in this browser once the visitor has entered the courtyard. Switching language is a full page
@@ -167,6 +173,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   const myPose = useRef<Pose>({ room: null, stance: "sit", nx: 0, z: 0, at: 0 });
   const unsentPose = useRef<Pose | null>(null);
   const sendingPose = useRef(false);
+  /** The pending "we left the room" message, cancelled when another room is entered straight away. */
+  const leavingRoom = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /**
    * Whether we have sat, stood or walked since this page loaded. Until then, joining picks up the pose the
    * server saved (a page load starts everyone seated, and must not undo how they were standing); after it,
@@ -274,7 +282,15 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     [setPose],
   );
 
-  const enterRoom = useCallback((room: Room | null) => setPose({ room }), [setPose]);
+  const enterRoom = useCallback(
+    (room: Room | null) => {
+      clearTimeout(leavingRoom.current);
+      leavingRoom.current = undefined;
+      if (room === null) leavingRoom.current = setTimeout(() => setPose({ room: null }), ROOM_LEAVE_DELAY_MS);
+      else setPose({ room });
+    },
+    [setPose],
+  );
   const sit = useCallback(() => choose({ stance: "sit" }), [choose]);
   const stand = useCallback(() => choose({ stance: "stand" }), [choose]);
   const walkTo = useCallback((nx: number, z: number) => choose({ stance: "stand", ...clampFloor({ nx, z }) }), [choose]);
@@ -308,9 +324,13 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       busy.current = true;
       const mine = attempt.current;
       setStatus("joining");
+      /** Whether we have been on the channel at least once during this attempt. */
+      let everJoined = false;
       const fail = () => {
         if (mine !== attempt.current) return;
-        leave();
+        // Keep the picture of the courtyard: the watcher below refreshes it, and clearing it here would
+        // make every novice, ours included, vanish at once.
+        leave(true);
         setStatus("error");
       };
       try {
@@ -355,7 +375,12 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         });
         pusher.current = client;
         // Without a connection the list of who is here goes stale: say so and offer to try again.
-        client.connection.bind("unavailable", fail);
+        // "unavailable" is only a pause (the network dropped, a phone woke up, a Wi-Fi change): pusher-js
+        // retries by itself and the channel resubscribes below, so once we are in we stay in and let it.
+        // Only when we never got in is it an error. "failed" means the browser cannot connect at all.
+        client.connection.bind("unavailable", () => {
+          if (!everJoined) fail();
+        });
         client.connection.bind("failed", fail);
 
         const sync = (channel: PresenceChannel) =>
@@ -424,13 +449,20 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           for (const uid of visitors.current.keys())
             if (!ids.includes(uid)) visitors.current.delete(uid);
           ids.forEach((uid) => add(uid, list.members[uid]));
+          everJoined = true;
           meRef.current = user.uid;
           setMe(user.uid);
           sync(channel);
           setStatus("joined");
           rememberJoined();
           // Everyone's pose, and ours: what is saved on the server may be left over from an earlier visit.
-          for (const uid of poses.current.keys()) if (!ids.includes(uid)) poses.current.delete(uid);
+          let pruned = false;
+          for (const uid of poses.current.keys())
+            if (!ids.includes(uid)) {
+              poses.current.delete(uid);
+              pruned = true;
+            }
+          if (pruned) setPoseVersion((n) => n + 1);
           // Our own pose is picked up from where it was saved, once, unless we have already chosen one on this
           // page: a page load (switching language, reloading) must not sit down someone who was standing. The
           // room stays the one this page says we are in; its `at` is kept above the saved one, so that the
@@ -551,7 +583,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             // Only re-render when the people changed, not for every step they take.
             setMembers((old) =>
               old.length === list.length &&
-              old.every((o, i) => o.uid === list[i].uid)
+              old.every((o, i) => o.uid === list[i].uid && o.name === (list[i].name ?? ""))
                 ? old
                 : list.map((m) => ({ uid: m.uid, name: m.name ?? "" })),
             );
@@ -602,6 +634,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     [leave],
   );
   useEffect(() => leave, [leave]);
+  useEffect(() => () => clearTimeout(leavingRoom.current), []);
 
   return (
     <CourtyardCtx.Provider

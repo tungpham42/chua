@@ -2,6 +2,7 @@
 import { useCourtyard } from "./CourtyardProvider";
 import GenderChoice from "./GenderChoice";
 import { hashUid } from "@/lib/courtyard";
+import { sitsInHall } from "@/lib/room";
 import { seatVisitors } from "@/lib/seats";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -53,10 +54,7 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
   const joined = status === "joined";
   // Only those who sit in the hall take a cushion (a visitor in no room counts as sitting here, as before):
   // standing up, or sitting in another room, leaves it empty. poseVersion makes this redraw when that changes.
-  const sitting = members.filter((m) => {
-    const p = poses.current.get(m.uid);
-    return !p || (p.stance === "sit" && (p.room === "hall" || p.room === null));
-  });
+  const sitting = members.filter((m) => sitsInHall(poses.current.get(m.uid)));
   void poseVersion;
   const seats = seatVisitors(sitting.map((m) => m.uid));
   const names = new Map(members.map((m) => [m.uid, m.name]));
