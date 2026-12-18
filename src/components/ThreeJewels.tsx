@@ -51,16 +51,25 @@ export default function ThreeJewels({
     <section className="room room-jewels">
       <div aria-hidden className="jewel-halo" />
       <RoomSign title={t.title} body={t.intro} />
-      <p className="relative text-center text-xs font-semibold tracking-[0.3em] text-gold-light">{t.eyebrow}</p>
+      <p className="relative text-center text-xs font-semibold tracking-[0.3em] text-gold-light">
+        {t.eyebrow}
+      </p>
       {/* three tall steles, each on a lotus seat; the Buddha stands in the middle and highest */}
       <div className="relative mx-auto mt-8 grid max-w-5xl gap-10 px-6 md:grid-cols-3 md:items-end md:gap-6">
         {jewels.map((jewel) => (
-          <article key={jewel.kind} className={`jewel-stele jewel-stele--${jewel.kind}`}>
+          <article
+            key={jewel.kind}
+            className={`jewel-stele jewel-stele--${jewel.kind}`}
+          >
             <span className="jewel-stele__mark">
               <JewelMark kind={jewel.kind} />
             </span>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.15em] text-gold-dark">{jewel.label}</p>
-            <h2 className="font-display mt-1 text-6xl text-wood-dark">{jewel.name}</h2>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.15em] text-gold-dark">
+              {jewel.label}
+            </p>
+            <h2 className="font-display mt-1 text-6xl text-wood-dark">
+              {jewel.name}
+            </h2>
             <p className="mt-4 text-sm leading-7 text-wood">{jewel.body}</p>
             <span aria-hidden className="jewel-stele__lotus">
               {Array.from({ length: 7 }, (_, i) => (
