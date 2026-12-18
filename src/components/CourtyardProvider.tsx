@@ -72,6 +72,33 @@ const rememberedGender = () => {
   }
 };
 
+/**
+ * Our own pose, remembered here as well as on the server. The server's copy can miss the last change (a
+ * refresh right after sitting down cancels the request), and this one is written the moment we change.
+ * It belongs to one visitor: another uid ignores it.
+ */
+const POSE_KEY = "courtyard:pose";
+const rememberPose = (uid: string, pose: Pose) => {
+  try {
+    localStorage.setItem(POSE_KEY, JSON.stringify({ uid, ...pose }));
+  } catch {}
+};
+const forgetPose = () => {
+  try {
+    localStorage.removeItem(POSE_KEY);
+  } catch {}
+};
+const rememberedPose = (uid: string): Pose | null => {
+  try {
+    const raw = localStorage.getItem(POSE_KEY);
+    if (!raw) return null;
+    const { uid: owner, ...pose } = JSON.parse(raw) as { uid?: unknown } & Partial<Pose>;
+    return owner === uid && isPose(pose) ? pose : null;
+  } catch {
+    return null;
+  }
+};
+
 type Ctx = {
   status: CourtyardStatus;
   /** Our own uid once entered. */
@@ -230,6 +257,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       if (next.stance !== was.stance) setStance(next.stance);
       if (!meRef.current) return;
       poses.current.set(meRef.current, next);
+      rememberPose(meRef.current, next);
       if (next.room !== was.room || next.stance !== was.stance) setPoseVersion((n) => n + 1);
       unsentPose.current = next;
       flushPose();
@@ -407,7 +435,10 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           // page: a page load (switching language, reloading) must not sit down someone who was standing. The
           // room stays the one this page says we are in; its `at` is kept above the saved one, so that the
           // others, who go by it, take our next message as newer.
-          const savedPose: unknown = (list.members[user.uid] as MemberInfo | undefined)?.pose;
+          // The copy kept in this browser counts too, and wins when it is newer than the server's.
+          const serverPose: unknown = (list.members[user.uid] as MemberInfo | undefined)?.pose;
+          const localPose = rememberedPose(user.uid);
+          const savedPose = localPose && !(isPose(serverPose) && serverPose.at >= localPose.at) ? localPose : serverPose;
           if (!restored.current) {
             restored.current = true;
             if (!chose.current && isPose(savedPose)) {
@@ -420,6 +451,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           const startAt = myPose.current.nx === 0 && myPose.current.z === 0 ? standSpot(user.uid) : {};
           myPose.current = { ...myPose.current, ...startAt, at: Math.max(Date.now(), myPose.current.at + 1) };
           poses.current.set(user.uid, myPose.current);
+          rememberPose(user.uid, myPose.current);
           unsentPose.current = myPose.current;
           setPoseVersion((n) => n + 1);
           flushPose();
@@ -558,6 +590,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       onAuthStateChanged(auth, (u) => {
         if (meRef.current && u?.uid !== meRef.current) {
           leave();
+          forgetPose();
           // Whoever comes next is someone else: how we stood, and what was saved for us, is not theirs.
           myPose.current = { room: myPose.current.room, stance: "sit", nx: 0, z: 0, at: 0 };
           chose.current = false;

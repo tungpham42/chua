@@ -8,9 +8,25 @@ import {
   useState,
 } from "react";
 import { ringBell } from "@/lib/bell";
-import type { Deity } from "@/lib/deities";
+import { isDeity, type Deity } from "@/lib/deities";
 
 const BURN_MS = 60_000;
+
+/** The statue the visitor faces is remembered in this browser, so that a refresh keeps it. */
+const DEITY_KEY = "temple:deity";
+const rememberDeity = (deity: Deity) => {
+  try {
+    localStorage.setItem(DEITY_KEY, deity);
+  } catch {}
+};
+const rememberedDeity = (): Deity | null => {
+  try {
+    const deity = localStorage.getItem(DEITY_KEY);
+    return isDeity(deity) ? deity : null;
+  } catch {
+    return null;
+  }
+};
 
 type Ctx = {
   /** The statue the visitor is facing, shared by the main hall and the memorial corner. */
@@ -35,7 +51,17 @@ export function useTemple() {
 }
 
 export function TempleProvider({ children }: { children: React.ReactNode }) {
-  const [deity, setDeity] = useState<Deity>("thich-ca");
+  const [deity, setDeityState] = useState<Deity>("thich-ca");
+  const setDeity = useCallback((d: Deity) => {
+    setDeityState(d);
+    rememberDeity(d);
+  }, []);
+  // Read after mounting, not in the initial state, so that the server's page and the first render agree.
+  useEffect(() => {
+    const saved = rememberedDeity();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setDeityState(saved);
+  }, []);
   const [lit, setLit] = useState<Partial<Record<Deity, number>>>({});
   const [bows, setBows] = useState(0);
   const [counts, setCounts] = useState<Partial<Record<Deity, number>>>({});
@@ -65,7 +91,7 @@ export function TempleProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({ deity, setDeity, lit, offerIncense, bows, bow, counts, setCounts }),
-    [deity, lit, offerIncense, bows, bow, counts],
+    [deity, setDeity, lit, offerIncense, bows, bow, counts],
   );
   return <TempleCtx.Provider value={value}>{children}</TempleCtx.Provider>;
 }
