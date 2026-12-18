@@ -1,7 +1,5 @@
 "use client";
-import { useCourtyard } from "./CourtyardProvider";
-import RoomControls from "./RoomControls";
-import RoomStage from "./RoomStage";
+import RoomFloor from "./RoomFloor";
 import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -43,7 +41,6 @@ export default function ThreeJewels({
   /** Describes the novices' floor to screen readers. */
   scene: string;
 }) {
-  const { status } = useCourtyard();
   const jewels = [
     { kind: "buddha", ...t.buddha },
     { kind: "dharma", ...t.dharma },
@@ -74,11 +71,7 @@ export default function ThreeJewels({
         ))}
       </div>
 
-      {/* Visitors who have entered the courtyard sit, stand and walk anywhere in the room. */}
-      {status === "joined" && <RoomStage room="jewels" label={scene} className="absolute inset-0 z-20" you={courtyard.you} roam />}
-      <div className="relative z-30 mx-auto mt-10 max-w-3xl px-4 text-center text-wood-dark">
-        <RoomControls t={courtyard} withJoin />
-      </div>
+      <RoomFloor room="jewels" label={scene} courtyard={courtyard} />
     </section>
   );
 }

@@ -1,8 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useCourtyard } from "./CourtyardProvider";
-import RoomControls from "./RoomControls";
-import RoomStage from "./RoomStage";
+import RoomFloor from "./RoomFloor";
 import { RoomSign, Vignette } from "./Scenery";
 import { deities } from "@/lib/deities";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -29,7 +27,6 @@ export default function Library({ t }: { t: Dictionary }) {
   const all = shelves.flatMap((s) => s.books);
   const [open, setOpen] = useState(all[0].title);
   const book = all.find((b) => b.title === open) ?? all[0];
-  const { status } = useCourtyard();
   let n = 0;
 
   return (
@@ -65,14 +62,7 @@ export default function Library({ t }: { t: Dictionary }) {
         </div>
       </div>
 
-      {/* The readers: visitors who have entered the courtyard sit, stand and walk anywhere in the room. */}
-      {status === "joined" && (
-        <RoomStage room="library" label={t.pages.libraryScene} className="absolute inset-0 z-20" you={t.courtyard.you} roam />
-      )}
-      {/* above the novices, so that the button is never hidden behind one */}
-      <div className="relative z-30 mx-auto mt-8 max-w-3xl px-4 text-center text-cream">
-        <RoomControls t={t.courtyard} withJoin />
-      </div>
+      <RoomFloor room="library" label={t.pages.libraryScene} courtyard={t.courtyard} />
     </section>
   );
 }

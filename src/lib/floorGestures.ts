@@ -11,24 +11,20 @@ type Options = {
   onTap: (e: PointerEvent) => void;
   /** Called for every step of a sideways slide. */
   onDrag: (e: PointerEvent) => void;
-  /** Leave text selectable, for a floor that covers a whole room of reading. */
-  selectable?: boolean;
 };
 
 /** How far a pointer may wander and still count as a tap, and how long it may rest. Fingers need more room. */
 const MOUSE = { slop: 10, ms: 600 };
 const TOUCH = { slop: 18, ms: 1000 };
 
-export function watchFloorGestures(stage: HTMLElement, { accepts, onTap, onDrag, selectable = false }: Options) {
+export function watchFloorGestures(stage: HTMLElement, { accepts, onTap, onDrag }: Options) {
   // The stage itself ignores the pointer, so the browser reads touch-action from the box around it.
   const surface = stage.parentElement ?? stage;
   const before = surface.style.cssText;
   surface.style.touchAction = "pan-y pinch-zoom";
-  if (!selectable) {
-    surface.style.userSelect = "none";
-    surface.style.setProperty("-webkit-user-select", "none");
-    surface.style.setProperty("-webkit-touch-callout", "none");
-  }
+  surface.style.userSelect = "none";
+  surface.style.setProperty("-webkit-user-select", "none");
+  surface.style.setProperty("-webkit-touch-callout", "none");
 
   let press: { id: number; x: number; y: number; scroll: number; at: number; dragging: boolean } | null = null;
 

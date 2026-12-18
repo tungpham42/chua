@@ -14,12 +14,6 @@ import { FLOOR_Z_MAX, FLOOR_Z_MIN, type Room } from "@/lib/room";
 
 /** How fast novices walk, in scene units per second (the same as TieuStage). */
 const WALK_SPEED = 2.2;
-/** How far a roaming stage looks down on its floor, in radians. */
-const ROAM_TILT = 0.3;
-/** Height of a standing novice in scene units, which keeps its head on stage at the top edge. */
-const NOVICE_HEIGHT = 2.1;
-/** Room under the lowest novice for its name tag, in pixels. */
-const TAG_ROOM = 34;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 type Body = {
@@ -42,7 +36,6 @@ export default function RoomStage({
   lit = false,
   standing = "greet",
   skipSeated = false,
-  roam = false,
   className,
   camera,
 }: {
@@ -58,11 +51,6 @@ export default function RoomStage({
   standing?: Extract<Look, "greet" | "pray">;
   /** Leave out those who sit, because the room seats them elsewhere (the hall's cushions). */
   skipSeated?: boolean;
-  /**
-   * The floor is the whole stage, however tall: novices walk from its bottom up to its top edge and keep
-   * one size everywhere. Without it the floor is seen in perspective (and `camera` applies).
-   */
-  roam?: boolean;
   className?: string;
   camera?: { y?: number; z?: number; look?: number; fov?: number };
 }) {
@@ -106,15 +94,9 @@ export default function RoomStage({
       scene.add(sun);
 
       const fov = cam.fov ?? 28;
-      const camera = roam ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600) : new THREE.PerspectiveCamera(fov, 1, 0.1, 50);
-      if (roam) {
-        // far enough back that the whole depth of a very tall floor stays in front of the camera
-        camera.position.set(0, 300 * Math.sin(ROAM_TILT), 300 * Math.cos(ROAM_TILT));
-        camera.lookAt(0, 0, 0);
-      } else {
-        camera.position.set(0, cam.y ?? 1.5, cam.z ?? 7.5);
-        camera.lookAt(0, cam.look ?? 0.9, 0);
-      }
+      const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 50);
+      camera.position.set(0, cam.y ?? 1.5, cam.z ?? 7.5);
+      camera.lookAt(0, cam.look ?? 0.9, 0);
 
       const sh = shared(THREE);
       const labels = document.createElement("div");
@@ -141,64 +123,24 @@ export default function RoomStage({
       // how near the floor may come while the name tag under the feet still fits
       let zMax = FLOOR_Z_MAX;
       let zMin = FLOOR_Z_MIN;
-      // roaming only: pixels to one scene unit, and the screen heights the back and front of the floor map to
-      let unit = 68;
-      let top = 0;
-      let bottom = 1;
-      const perUnitZ = () => (bottom - top) / (FLOOR_Z_MAX - FLOOR_Z_MIN);
-      const feetAt = (z: number) => top + (z - FLOOR_Z_MIN) * perUnitZ();
-
-      /**
-       * A place is kept as nx (-1 to 1 across) and z (FLOOR_Z_MIN at the back to FLOOR_Z_MAX at the front).
-       * Walking is measured on the ground, as x and depth d in scene units; worldZ is where that is drawn.
-       */
-      const floor = roam
-        ? {
-            x: (nx: number) => (nx * w) / 2 / unit,
-            nx: (x: number) => (x * 2 * unit) / w,
-            d: (z: number) => feetAt(z) / unit,
-            z: (d: number) => FLOOR_Z_MIN + (d * unit - top) / perUnitZ(),
-            worldZ: (z: number) => (feetAt(z) - h / 2) / (unit * Math.sin(ROAM_TILT)),
-            fromWorldZ: (wz: number) => FLOOR_Z_MIN + (wz * unit * Math.sin(ROAM_TILT) + h / 2 - top) / perUnitZ(),
-            halfWidth: () => w / 2 / unit,
-          }
-        : {
-            x: (nx: number, z: number) => nx * depthAt(z) * tanHalf * aspect(),
-            nx: (x: number, z: number) => x / (depthAt(z) * tanHalf * aspect()),
-            d: (z: number) => z,
-            z: (d: number) => d,
-            worldZ: (z: number) => z,
-            fromWorldZ: (wz: number) => wz,
-            halfWidth: (z: number) => depthAt(z) * tanHalf * aspect(),
-          };
+      /** A place is kept as nx (-1 to 1 across) and z (FLOOR_Z_MIN at the back to FLOOR_Z_MAX at the front). */
       const aspect = () => w / h;
+      const halfWidth = (z: number) => depthAt(z) * tanHalf * aspect();
 
       function layout() {
         w = el!.clientWidth || 1;
         h = el!.clientHeight || 1;
-        // a whole room can be very tall: keep the drawing buffer within what phones can hold
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(w, h)));
         renderer.setSize(w, h, false);
-        if (camera instanceof THREE.OrthographicCamera) {
-          unit = w < 640 ? 52 : 68;
-          camera.left = -w / 2 / unit;
-          camera.right = w / 2 / unit;
-          camera.top = h / 2 / unit;
-          camera.bottom = -h / 2 / unit;
-          top = NOVICE_HEIGHT * Math.cos(ROAM_TILT) * unit;
-          bottom = Math.max(top + 1, h - TAG_ROOM);
-        } else camera.aspect = aspect();
+        camera.aspect = aspect();
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         zMin = FLOOR_Z_MIN;
         zMax = FLOOR_Z_MAX;
-        if (!roam) {
-          for (; zMax > 0; zMax -= 0.05) {
-            v.set(0, -0.05, zMax + 0.3).project(camera);
-            if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
-          }
-          zMax = Math.max(zMax, zMin + 0.1);
+        for (; zMax > 0; zMax -= 0.05) {
+          v.set(0, -0.05, zMax + 0.3).project(camera);
+          if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
         }
+        zMax = Math.max(zMax, zMin + 0.1);
         if (reduced.matches) frame(2, 0.016);
       }
 
@@ -297,19 +239,17 @@ export default function RoomStage({
             b.nx = to.nx;
             b.z = to.z;
           } else {
-            const x = floor.x(b.nx, b.z);
-            const d = floor.d(b.z);
-            const dx = floor.x(to.nx, to.z) - x;
-            const dz = floor.d(to.z) - d;
+            const x = b.nx * halfWidth(b.z);
+            const dx = to.nx * halfWidth(to.z) - x;
+            const dz = to.z - b.z;
             const dist = Math.hypot(dx, dz);
             const stride = WALK_SPEED * dt;
             if (reduced.matches || dist <= stride) {
               b.nx = to.nx;
               b.z = to.z;
             } else {
-              const z = floor.z(d + (dz / dist) * stride);
-              b.nx = floor.nx(x + (dx / dist) * stride, z);
-              b.z = z;
+              b.z += (dz / dist) * stride;
+              b.nx = (x + (dx / dist) * stride) / halfWidth(b.z);
               walking = true;
             }
             // face the way you walk, then turn back to the viewer
@@ -318,13 +258,13 @@ export default function RoomStage({
           }
           if (b.sitting) b.heading += (0 - b.heading) * Math.min(1, dt * 10);
           const { root } = b.tieu;
-          root.position.set(floor.x(b.nx, b.z), 0, floor.worldZ(b.z));
+          root.position.set(b.nx * halfWidth(b.z), 0, b.z);
           root.rotation.y = b.heading;
           if (uid === now.me) {
             b.live.bow = now.bow;
             if (walking) {
               marker.visible = true;
-              marker.position.set(floor.x(to.nx, to.z), 0.03, floor.worldZ(to.z));
+              marker.position.set(to.nx * halfWidth(to.z), 0.03, to.z);
               marker.scale.setScalar(1 + 0.15 * Math.sin(t * 8));
             }
           }
@@ -362,9 +302,9 @@ export default function RoomStage({
         ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
         const { origin, direction } = ray.ray;
         // above the horizon there is no floor, so walk to the back
-        const hit = direction.y < -1e-4 ? floor.fromWorldZ(origin.z - (direction.z * origin.y) / direction.y) : zMin;
+        const hit = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
         const z = clamp(hit, zMin, zMax);
-        const edge = Math.max(0.5, 1 - 0.7 / floor.halfWidth(z));
+        const edge = Math.max(0.5, 1 - 0.7 / halfWidth(z));
         latest.current.walkTo(clamp(p.x, -edge, edge), z);
         if (reduced.matches) frame(2, 0.016);
       }
@@ -382,7 +322,7 @@ export default function RoomStage({
         look = { x: p.x, y: p.y };
       };
       window.addEventListener("pointermove", onMove);
-      const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder, selectable: roam });
+      const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder });
 
       let raf = 0;
       let timer: ReturnType<typeof setInterval> | undefined;
@@ -420,7 +360,7 @@ export default function RoomStage({
       cancelled = true;
       dispose?.();
     };
-  }, [room, roam, camKey, poses, visitors]);
+  }, [room, camKey, poses, visitors]);
 
   return <div ref={host} role="img" aria-label={label} className={`pointer-events-none ${className ?? "relative"}`} />;
 }
