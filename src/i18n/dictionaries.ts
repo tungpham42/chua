@@ -111,8 +111,9 @@ const en = {
   },
   sutra: {
     nav: "Sutra hall",
+    art: "/art/kinh-duong-hall-en.webp",
     title: "The sutra hall",
-    body: "A quiet room for slow reading. Strike the wooden fish: each knock brings the next line, and the novice beside you keeps the beat.",
+    body: "A quiet room for slow reading. Strike the wooden fish: each knock brings the next line. Below, the novices who are here with you read in their own time.",
     mo: "Strike the wooden fish",
     moHint: "One knock, one line.",
     start: "Begin with the first knock",
@@ -129,7 +130,8 @@ const en = {
       "Namo Amitabha Buddha.",
     ],
     scene:
-      "A sutra hall with a bookshelf, lattice window and a novice chanting beside a wooden fish",
+      "A wooden sutra hall with a gilded Buddha on a lotus seat, shelves of sutras on both sides, a reading table with an open book and a vase of lotus flowers",
+    floor: "Novices in the sutra hall",
   },
   reflect: {
     nav: "Guestbook",
@@ -453,8 +455,9 @@ const vi: Dictionary = {
   },
   sutra: {
     nav: "Kinh đường",
+    art: "/art/kinh-duong-hall.webp",
     title: "Kinh đường",
-    body: "Căn phòng yên tĩnh để đọc thật chậm. Gõ một tiếng mõ là hiện một dòng kệ; chú tiểu bên cạnh gõ giữ nhịp cùng bạn.",
+    body: "Căn phòng yên tĩnh để đọc thật chậm. Gõ một tiếng mõ là hiện một dòng kệ. Bên dưới, các chú tiểu đang có mặt cùng bạn đọc kinh theo nhịp của riêng mình.",
     mo: "Gõ mõ",
     moHint: "Một tiếng mõ, một dòng kệ.",
     start: "Gõ tiếng mõ đầu tiên",
@@ -471,7 +474,8 @@ const vi: Dictionary = {
       "Nam Mô A Di Đà Phật.",
     ],
     scene:
-      "Kinh đường với tủ kinh, cửa sổ chấn song và chú tiểu gõ mõ tụng kinh",
+      "Kinh đường bằng gỗ với tượng Phật dát vàng trên đài sen, tủ kinh hai bên, bàn đọc có quyển kinh mở và bình hoa sen",
+    floor: "Các chú tiểu trong kinh đường",
   },
   reflect: {
     nav: "Sổ lưu bút",

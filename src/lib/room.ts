@@ -1,7 +1,7 @@
 /** What the browser and the server share about where visitors stand in the temple's rooms. */
 
 /** The rooms where a visitor can stand up, walk about and sit down again. */
-export const ROOMS = ["hall", "memorial", "library", "jewels", "zen"] as const;
+export const ROOMS = ["hall", "memorial", "library", "jewels", "zen", "sutra"] as const;
 export type Room = (typeof ROOMS)[number];
 export const isRoom = (value: unknown): value is Room =>
   ROOMS.includes(value as Room);
