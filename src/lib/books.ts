@@ -185,6 +185,25 @@ export const BOOKS: readonly DharmaBook[] = [
     },
   },
   {
+    id: "dai-bi",
+    group: "sutra",
+    level: "starter",
+    title: { vi: "Chú Đại Bi", en: "Great Compassion Mantra" },
+    by: { vi: "Đà-la-ni của Bồ Tát Quán Thế Âm · Đại thừa", en: "Dharani of Avalokiteshvara · Mahayana" },
+    summary: {
+      vi: "Bài chú dài được tụng nhiều nhất trong các chùa Việt Nam, gắn với Bồ Tát Quán Thế Âm nghìn tay nghìn mắt. Người ta thường tụng thầm hoặc thành tiếng mỗi sáng, lấy âm điệu đều đặn làm chỗ nương cho tâm lắng lại.",
+      en: "The longest and most widely chanted mantra in Vietnamese temples, linked to the thousand-armed, thousand-eyed Avalokiteshvara. It is often recited each morning, its steady rhythm giving the mind a place to settle.",
+    },
+    teachings: {
+      vi: ["Thiên thủ thiên nhãn là hình ảnh của lòng thương có đủ tay để giúp và đủ mắt để thấy.", "Tụng đọc đều đặn là cách gom tâm tán loạn về một nhịp.", "Lòng đại bi bắt đầu từ chính mình rồi mới lan ra mọi người."],
+      en: ["The thousand hands and eyes picture a kindness with hands enough to help and eyes enough to see.", "Steady recitation gathers a scattered mind into one rhythm.", "Great compassion begins with ourselves, then spreads to everyone."],
+    },
+    practice: {
+      vi: "Ngồi yên, đọc chậm một lượt theo hơi thở, rồi gửi một lời chúc bình an đến người mình đang lo lắng.",
+      en: "Sit quietly, recite once slowly with your breath, then send a wish for peace to someone you are worried about.",
+    },
+  },
+  {
     id: "lang-nghiem",
     group: "sutra",
     level: "deep",
