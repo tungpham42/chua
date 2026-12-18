@@ -6,6 +6,10 @@ import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 import "./meditation-warm.css";
 
+/** The painting's own size, so a light's x, y and radius can be turned into percentages of it. */
+const ART_W = 1086;
+const ART_H = 1448;
+
 /** Lights in the painting that breathe: [x, y, radius, opacity], in the painting's own 1086 x 1448 units. */
 const GLOWS = [
   [545, 600, 200, 0.7], // the halo behind the Buddha
@@ -20,7 +24,10 @@ const GLOWS = [
   [1030, 775, 64, 0.85],
 ] as const;
 
-/** Fireflies drifting through the hall: [left %, top %, size px, duration s, delay s]. Fixed values so server and client render the same. */
+/**
+ * Fireflies drifting through the hall: [left %, top %, size px, duration s, delay s]. Fixed values so server and client render the same.
+ * Only the first FIREFLIES_LITE are shown on phones (the CSS hides the rest), so the order matters.
+ */
 const FIREFLIES = [
   [8, 72, 5, 14, 0],
   [18, 38, 4, 18, -4],
@@ -36,6 +43,9 @@ const FIREFLIES = [
   [95, 24, 5, 19, -6],
 ] as const;
 
+/** How many fireflies a phone keeps. The rest are hidden by .zen-firefly--extra, which also stops their animation. */
+const FIREFLIES_LITE = 6;
+
 export default function MeditationHall({
   t,
   courtyard,
@@ -49,10 +59,12 @@ export default function MeditationHall({
       {/* a warm dusk behind everything: sky, low sun, misty hills and drifting fireflies */}
       <div aria-hidden className="zen-ambience">
         <div className="zen-sun" />
-        {FIREFLIES.map(([l, tp, size, dur, delay]) => (
+        {FIREFLIES.map(([l, tp, size, dur, delay], i) => (
           <span
             key={`${l}-${tp}`}
-            className="zen-firefly"
+            className={
+              i < FIREFLIES_LITE ? "zen-firefly" : "zen-firefly zen-firefly--extra"
+            }
             style={{
               left: `${l}%`,
               top: `${tp}%`,
@@ -64,12 +76,12 @@ export default function MeditationHall({
           />
         ))}
       </div>
-      {/* misty mountains */}
+      {/* misty mountains (still, so there is nothing for a phone to repaint) */}
       <svg
         aria-hidden
         viewBox="0 0 1200 400"
         preserveAspectRatio="none"
-        className="zen-hills absolute inset-x-0 top-40 h-96 w-full"
+        className="zen-hills pointer-events-none absolute inset-x-0 top-40 h-96 w-full"
       >
         <defs>
           <linearGradient id="zen-hill-far" x1="0" y1="0" x2="0" y2="1">
@@ -106,31 +118,23 @@ export default function MeditationHall({
             decoding="async"
             className="block h-auto w-full"
           />
-          <svg
-            aria-hidden
-            viewBox="0 0 1086 1448"
-            className="pointer-events-none absolute inset-0 size-full mix-blend-screen"
-          >
-            <defs>
-              <radialGradient id="zen-glow">
-                <stop offset="0" stopColor="#fff3bd" stopOpacity=".85" />
-                <stop offset=".35" stopColor="#ffd97a" stopOpacity=".4" />
-                <stop offset="1" stopColor="#ffd97a" stopOpacity="0" />
-              </radialGradient>
-            </defs>
+          {/* Plain elements, not SVG circles: phones animate the opacity of an element on the GPU,
+              but not of a shape inside an SVG that is also being blended, which stutters or sits still. */}
+          <div aria-hidden className="zen-glows">
             {GLOWS.map(([x, y, r, o], i) => (
-              <circle
+              <span
                 key={`${x}-${y}`}
-                cx={x}
-                cy={y}
-                r={r}
-                opacity={o}
-                fill="url(#zen-glow)"
-                className="glow-pulse"
-                style={{ animationDelay: `${-i * 0.7}s` }}
+                className="zen-glow glow-pulse"
+                style={{
+                  left: `${(x / ART_W) * 100}%`,
+                  top: `${(y / ART_H) * 100}%`,
+                  width: `${((r * 2) / ART_W) * 100}%`,
+                  opacity: o,
+                  animationDelay: `${-i * 0.7}s`,
+                }}
               />
             ))}
-          </svg>
+          </div>
         </figure>
 
         <div className="zen-side zen-stack">

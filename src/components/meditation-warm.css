@@ -25,19 +25,23 @@
 }
 .room-zen .zen-hills {
   z-index: -1;
-  filter: blur(0.4px);
 }
+/* The sun is placed and animated with plain transform, not the separate translate / scale properties
+   and not aspect-ratio: older phone browsers ignore those, and the sun then sits off-centre and still. */
 .room-zen .zen-sun {
+  --zen-sun-size: min(80vw, 34rem);
   position: absolute;
   left: 50%;
   top: 9rem;
-  width: min(80vw, 34rem);
-  aspect-ratio: 1;
-  translate: -50% 0;
+  width: var(--zen-sun-size);
+  height: var(--zen-sun-size);
+  transform: translate3d(-50%, 0, 0);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 214, 140, 0.9) 0%, rgba(255, 190, 110, 0.45) 38%, rgba(255, 190, 110, 0) 70%);
   animation: zen-sun-breathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
 }
+/* Fireflies only move and fade: both run on the GPU, and the glow is a static shadow that is painted once. */
 .room-zen .zen-firefly {
   position: absolute;
   border-radius: 50%;
@@ -47,6 +51,7 @@
   animation-name: zen-drift;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
+  will-change: transform, opacity;
 }
 
 /* ---------- layout: one column at every size, the painting spans the full width ---------- */
@@ -63,6 +68,10 @@
   position: relative;
   margin: 0 auto;
   width: 100%;
+  /* Keep the screen-blended lights inside the painting and the rounded corners clipping them.
+     Without this, iOS Safari blends against the whole page and lets the glow spill past the corners. */
+  isolation: isolate;
+  transform: translateZ(0);
 }
 .room-zen .zen-stack {
   display: flex;
@@ -106,6 +115,24 @@
   box-shadow: inset 0 0 70px rgba(90, 40, 10, 0.35);
 }
 
+/* ---------- the lanterns' glow: elements laid over the painting, positioned in % of it ---------- */
+.room-zen .zen-glows {
+  position: absolute;
+  inset: clamp(0.4rem, 1.4vw, 0.7rem); /* the same box as the image inside the frame */
+  border-radius: 1.1rem;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.room-zen .zen-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 243, 189, 0.85) 0%, rgba(255, 217, 122, 0.4) 35%, rgba(255, 217, 122, 0) 100%);
+  will-change: opacity;
+}
+
 /* ---------- the breathing card: ivory paper lit from within ---------- */
 .room-zen .zen-card {
   border-radius: 2.25rem;
@@ -133,21 +160,40 @@
   }
 }
 
+/* ---------- phones and tablets: the same scene for less work ----------
+   A blurred backdrop has to be redrawn every frame the sun, a firefly or the breathing ring moves behind it,
+   which is what makes a phone judder, so the card gets a more solid paper instead. Half the fireflies go
+   (display: none also stops their animations), and the big soft shadows stay still. */
+@media (hover: none) and (pointer: coarse), (max-width: 40rem) {
+  .room-zen .zen-card {
+    background:
+      radial-gradient(90% 70% at 50% 0%, rgba(255, 238, 196, 0.97), rgba(255, 248, 232, 0.95) 70%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .room-zen .zen-firefly--extra {
+    display: none;
+  }
+  .room-zen .zen-frame img {
+    filter: none; /* a filter on a picture that sits under a blended layer is re-run on every blend */
+  }
+}
+
 /* ---------- motion ---------- */
 @keyframes zen-sun-breathe {
-  0%, 100% { opacity: 0.8; scale: 1; }
-  50% { opacity: 1; scale: 1.06; }
+  0%, 100% { opacity: 0.8; transform: translate3d(-50%, 0, 0) scale(1); }
+  50% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1.06); }
 }
 @keyframes zen-drift {
-  0% { opacity: 0; transform: translate(0, 0); }
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
   20% { opacity: 0.95; }
-  50% { opacity: 0.4; transform: translate(26px, -48px); }
+  50% { opacity: 0.4; transform: translate3d(26px, -48px, 0); }
   80% { opacity: 0.9; }
-  100% { opacity: 0; transform: translate(-14px, -96px); }
+  100% { opacity: 0; transform: translate3d(-14px, -96px, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .room-zen .zen-sun { animation: none; }
-  .room-zen .zen-firefly { animation: none; opacity: 0.55; }
+  .room-zen .zen-sun { animation: none; will-change: auto; }
+  .room-zen .zen-firefly { animation: none; opacity: 0.55; will-change: auto; }
   .room-zen .glow-pulse { animation: none; }
 }
