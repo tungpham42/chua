@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { COURTYARD_CHANNEL } from "@/lib/courtyard";
 import { clampFloor, isRoom, isStance, POSE_EVENT, type Pose } from "@/lib/room";
-import { db, verifyAnonymous } from "@/lib/firebase-admin";
+import { verifyAnonymous } from "@/lib/firebase-admin";
+import { posesOf, savePose } from "@/lib/poses";
 import { pusher } from "@/lib/pusher";
 
-// Where each visitor is in the rooms, so that someone arriving sees the others standing or sitting where
-// they are. Kept apart from the courtyard's own places (/api/courtyard).
-const poses = () => db.collection("courtyardPoses");
-
-/** The least time between two poses of one visitor. */
-const MIN_GAP_MS = 100;
 /** A presence channel holds at most this many members. */
 const MAX_MEMBERS = 100;
 
@@ -22,13 +17,7 @@ export async function GET(req: Request) {
     .split(",")
     .filter((id) => /^[\w-]{1,128}$/.test(id))
     .slice(0, MAX_MEMBERS);
-  const found: Record<string, Pose> = {};
-  if (ids.length)
-    for (const d of await db.getAll(...ids.map((id) => poses().doc(id)))) {
-      const data = d.data();
-      if (data) found[d.id] = { room: data.room, stance: data.stance, nx: data.nx, z: data.z, at: data.at };
-    }
-  return NextResponse.json(found);
+  return NextResponse.json(Object.fromEntries(await posesOf(ids)));
 }
 
 /** Saves how the visitor stands and tells everyone else in the courtyard. */
@@ -40,14 +29,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid pose." }, { status: 400 });
   const pose: Pose = { room, stance, ...clampFloor({ nx, z }), at };
 
-  const ref = poses().doc(user.uid);
-  const accepted = await db.runTransaction(async (tx) => {
-    const last = (await tx.get(ref)).data();
-    if (last && Date.now() - last.savedAt < MIN_GAP_MS) return false;
-    tx.set(ref, { ...pose, savedAt: Date.now() });
-    return true;
-  });
-  if (!accepted) return NextResponse.json({ error: "Too fast." }, { status: 429 });
+  if (!(await savePose(user.uid, pose)))
+    return NextResponse.json({ error: "Too fast." }, { status: 429 });
 
   // The uid comes from the verified token, so nobody can pose anyone else.
   await pusher().trigger(

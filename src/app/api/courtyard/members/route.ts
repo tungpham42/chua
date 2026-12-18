@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { COURTYARD_CHANNEL, type Move } from "@/lib/courtyard";
 import type { Pose } from "@/lib/room";
 import { db } from "@/lib/firebase-admin";
+import { posesOf } from "@/lib/poses";
 import { pusher } from "@/lib/pusher";
 import { namesOf } from "@/lib/usernames";
 
@@ -33,12 +34,7 @@ async function load(): Promise<Member[]> {
       if (data) spots.set(d.id, { u: data.u, v: data.v, at: data.at });
     }
   // Where each one sits or stands in the rooms, so that a guest sees the hall as the members do.
-  const poses = new Map<string, Pose>();
-  if (ids.length)
-    for (const d of await db.getAll(...ids.map((id) => db.collection("courtyardPoses").doc(id)))) {
-      const data = d.data();
-      if (data) poses.set(d.id, { room: data.room, stance: data.stance, nx: data.nx, z: data.z, at: data.at });
-    }
+  const poses = await posesOf(ids);
   const names = await namesOf(ids);
   return ids.map((uid) => ({ uid, name: names.get(uid), ...spots.get(uid), pose: poses.get(uid) }));
 }

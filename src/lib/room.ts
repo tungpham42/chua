@@ -30,6 +30,18 @@ export type Pose = {
   at: number;
 };
 
+/** Whether something that came over the wire (a saved pose, a member's info) is a whole pose. */
+export const isPose = (value: unknown): value is Pose => {
+  const p = value as Partial<Pose> | null;
+  return (
+    !!p &&
+    typeof p === "object" &&
+    (p.room === null || isRoom(p.room)) &&
+    isStance(p.stance) &&
+    [p.nx, p.z, p.at].every(Number.isFinite)
+  );
+};
+
 export const clampFloor = ({ nx, z }: { nx: number; z: number }) => ({
   nx: Math.min(1, Math.max(-1, nx)),
   z: Math.min(FLOOR_Z_MAX, Math.max(FLOOR_Z_MIN, z)),

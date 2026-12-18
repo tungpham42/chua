@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { COURTYARD_CHANNEL, isGender } from "@/lib/courtyard";
 import { db, verifyAnonymous } from "@/lib/firebase-admin";
+import { posesOf } from "@/lib/poses";
 import { pusher } from "@/lib/pusher";
 import { claimName } from "@/lib/usernames";
 
@@ -15,14 +16,20 @@ export async function POST(req: Request) {
   const name = await claimName(user.uid, isGender(gender) ? gender : null);
   if (!name)
     return NextResponse.json({ error: "Choose a gender." }, { status: 400 });
-  // Their last place goes along, so those already here see a returning visitor where they left off.
-  const saved = (await db.collection("courtyard").doc(user.uid).get()).data();
+  // Their last place and last pose go along, so those already here see a returning visitor where they left
+  // off, standing or sitting as they were, and so that the visitor themselves can pick up from there.
+  const [saved, poses] = await Promise.all([
+    db.collection("courtyard").doc(user.uid).get().then((d) => d.data()),
+    posesOf([user.uid]),
+  ]);
+  const pose = poses.get(user.uid);
   return NextResponse.json(
     pusher().authorizeChannel(socketId, channelName, {
       user_id: user.uid,
       user_info: {
         name,
         ...(saved && { u: saved.u, v: saved.v, at: saved.at }),
+        ...(pose && { pose }),
       },
     }),
   );

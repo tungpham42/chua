@@ -22,9 +22,12 @@ import {
   type Move,
   type Spot,
 } from "@/lib/courtyard";
-import { clampFloor, POSE_EVENT, type Pose, type Room, type Stance } from "@/lib/room";
+import { clampFloor, isPose, POSE_EVENT, type Pose, type Room, type Stance } from "@/lib/room";
 
 export type Visitor = Move & { uid: string; name: string };
+
+/** What the server says about a member when they join: their name, their last place and their last pose. */
+type MemberInfo = Partial<Visitor> & { pose?: unknown };
 
 /** idle: not entered. admin: this browser holds a non-anonymous account, which stays out of the courtyard. */
 export type CourtyardStatus = "idle" | "joining" | "joined" | "error" | "admin";
@@ -137,6 +140,14 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
   const myPose = useRef<Pose>({ room: null, stance: "sit", nx: 0, z: 0, at: 0 });
   const unsentPose = useRef<Pose | null>(null);
   const sendingPose = useRef(false);
+  /**
+   * Whether we have sat, stood or walked since this page loaded. Until then, joining picks up the pose the
+   * server saved (a page load starts everyone seated, and must not undo how they were standing); after it,
+   * what they chose here wins over what was saved.
+   */
+  const chose = useRef(false);
+  /** Whether the saved pose has been looked at already: it is taken once, and from then on our own is the truth. */
+  const restored = useRef(false);
 
   /** keepView: leave what a watching guest sees in place, for the one who is about to enter. */
   const leave = useCallback((keepView = false) => {
@@ -226,10 +237,19 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     [flushPose],
   );
 
+  /** A change the visitor made themselves, as opposed to the page saying which room they are in. */
+  const choose = useCallback(
+    (change: Partial<Pick<Pose, "stance" | "nx" | "z">>) => {
+      chose.current = true;
+      setPose(change);
+    },
+    [setPose],
+  );
+
   const enterRoom = useCallback((room: Room | null) => setPose({ room }), [setPose]);
-  const sit = useCallback(() => setPose({ stance: "sit" }), [setPose]);
-  const stand = useCallback(() => setPose({ stance: "stand" }), [setPose]);
-  const walkTo = useCallback((nx: number, z: number) => setPose({ stance: "stand", ...clampFloor({ nx, z }) }), [setPose]);
+  const sit = useCallback(() => choose({ stance: "sit" }), [choose]);
+  const stand = useCallback(() => choose({ stance: "stand" }), [choose]);
+  const walkTo = useCallback((nx: number, z: number) => choose({ stance: "stand", ...clampFloor({ nx, z }) }), [choose]);
 
   const moveTo = useCallback(
     (spot: Spot) => {
@@ -324,8 +344,19 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             Object.assign(v, { u: move.u, v: move.v, at: move.at });
         };
 
-        /** A member starts at the place they last left, if they have one. */
-        const add = (uid: string, info?: Partial<Visitor>) => {
+        /** Applies a pose unless we already know a newer one. */
+        const placePose = (uid: string, pose: Pose) => {
+          const known = poses.current.get(uid);
+          if (known && pose.at <= known.at) return;
+          poses.current.set(uid, pose);
+          if (!known || known.room !== pose.room || known.stance !== pose.stance) setPoseVersion((n) => n + 1);
+        };
+
+        /**
+         * A member starts at the place they last left, if they have one, sitting or standing as they were.
+         * The pose in their info is as it was when they joined, so a later one that we know of stays.
+         */
+        const add = (uid: string, info?: MemberInfo) => {
           const known = visitors.current.get(uid);
           if (!known)
             visitors.current.set(uid, {
@@ -341,13 +372,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             info.at !== undefined
           )
             place(uid, { u: info.u, v: info.v, at: info.at });
-        };
-        /** Applies a pose unless we already know a newer one. */
-        const placePose = (uid: string, pose: Pose) => {
-          const known = poses.current.get(uid);
-          if (known && pose.at <= known.at) return;
-          poses.current.set(uid, pose);
-          if (!known || known.room !== pose.room || known.stance !== pose.stance) setPoseVersion((n) => n + 1);
+          const pose = info?.pose;
+          if (uid !== user.uid && isPose(pose)) placePose(uid, pose);
         };
         const fetchPoses = async (others: string[]) => {
           if (!others.length) return;
@@ -377,7 +403,20 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           rememberJoined();
           // Everyone's pose, and ours: what is saved on the server may be left over from an earlier visit.
           for (const uid of poses.current.keys()) if (!ids.includes(uid)) poses.current.delete(uid);
-          // The first time, we take a place on the floor that follows from our uid; later joins keep our place.
+          // Our own pose is picked up from where it was saved, once, unless we have already chosen one on this
+          // page: a page load (switching language, reloading) must not sit down someone who was standing. The
+          // room stays the one this page says we are in; its `at` is kept above the saved one, so that the
+          // others, who go by it, take our next message as newer.
+          const savedPose: unknown = (list.members[user.uid] as MemberInfo | undefined)?.pose;
+          if (!restored.current) {
+            restored.current = true;
+            if (!chose.current && isPose(savedPose)) {
+              const { stance: was, nx, z, at } = savedPose;
+              myPose.current = { ...myPose.current, stance: was, nx, z, at: Math.max(myPose.current.at, at) };
+              setStance(was);
+            }
+          }
+          // With nothing saved, the first time we take a place on the floor that follows from our uid; later joins keep our place.
           const startAt = myPose.current.nx === 0 && myPose.current.z === 0 ? standSpot(user.uid) : {};
           myPose.current = { ...myPose.current, ...startAt, at: Math.max(Date.now(), myPose.current.at + 1) };
           poses.current.set(user.uid, myPose.current);
@@ -398,7 +437,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         });
         channel.bind(
           "pusher:member_added",
-          (m: { id: string; info?: Partial<Visitor> }) => {
+          (m: { id: string; info?: MemberInfo }) => {
             add(m.id, m.info);
             sync(channel);
           },
@@ -519,6 +558,11 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       onAuthStateChanged(auth, (u) => {
         if (meRef.current && u?.uid !== meRef.current) {
           leave();
+          // Whoever comes next is someone else: how we stood, and what was saved for us, is not theirs.
+          myPose.current = { room: myPose.current.room, stance: "sit", nx: 0, z: 0, at: 0 };
+          chose.current = false;
+          restored.current = false;
+          setStance("sit");
           setStatus("idle");
         }
       }),
