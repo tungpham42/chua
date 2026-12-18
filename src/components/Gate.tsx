@@ -30,6 +30,8 @@ type Item = {
   /** Path after the language, "" for the gate itself. Leave out for things not yet open. */
   to?: string;
   act?: () => void;
+  /** A plain button that does something on the spot instead of leading anywhere. */
+  press?: () => void;
 };
 /** Something in the painting that leads to a room, with a wooden name tag `tag` percent down its box. */
 type Spot = Item & { to: string; box: Box; tag: number };
@@ -46,16 +48,24 @@ export default function Gate({
   t,
   title,
   languageLabel,
+  shareLabel,
 }: {
   lang: Locale;
   t: Dictionary["pages"];
   title: string;
   languageLabel: string;
+  shareLabel: string;
 }) {
   const router = useRouter();
   const { setDeity, offerIncense, bow } = useTemple();
   const { status, enter } = useCourtyard();
   const [notice, setNotice] = useState("");
+  // Only browsers with the Web Share API get the share button; decided after mount to match the server HTML.
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator.share === "function");
+  }, []);
 
   // Links saved from the old single page (/vi#kinh-duong) lead to the room's own page.
   useEffect(() => {
@@ -69,6 +79,14 @@ export default function Gate({
     const id = setTimeout(() => setNotice(""), 2500);
     return () => clearTimeout(id);
   }, [notice]);
+
+  async function share() {
+    try {
+      await navigator.share({ title, url: window.location.href });
+    } catch {
+      // Dismissing the share sheet rejects with AbortError; nothing to do.
+    }
+  }
 
   function ring() {
     ringBell(150);
@@ -153,6 +171,7 @@ export default function Gate({
     { label: t.about, icon: "lotus", to: "gioi-thieu" },
     { label: t.study, icon: "jewels", to: "tam-bao" },
     { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
+    ...(canShare ? [{ label: shareLabel, icon: "share" as const, press: share }] : []),
   ];
   // Phones and tablets list every room here, where the painted places are too small to tap.
   const spaces: Item[] = [
@@ -173,6 +192,12 @@ export default function Gate({
       </>
     );
     const name = iconOnly ? { "aria-label": i.label, title: i.label } : {};
+    if (i.press)
+      return (
+        <button type="button" className={className} {...name} onClick={i.press}>
+          {inner}
+        </button>
+      );
     return i.to === undefined ? (
       <button
         type="button"

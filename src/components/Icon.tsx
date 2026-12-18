@@ -17,6 +17,7 @@ const icons = {
   user: "M12 4a4 4 0 1 0 .1 0ZM4 21c0-10 16-10 16 0",
   left: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",
+  share: "M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7",
   temple: "M3 9c4 0 7-2 9-5 2 3 5 5 9 5M5 10h14M7 10v10M17 10v10M10 20v-6h4v6M4 20h16",
 };
 export type IconName = keyof typeof icons;

@@ -11,6 +11,7 @@ const en = {
     language: "Language",
     previous: "Show previous rooms",
     next: "Show more rooms",
+    share: "Share this page",
   },
   gate: {
     nav: "Gate",
@@ -358,6 +359,7 @@ const vi: Dictionary = {
     language: "Ngôn ngữ",
     previous: "Xem các gian trước",
     next: "Xem thêm các gian",
+    share: "Chia sẻ trang này",
   },
   gate: {
     nav: "Cổng chùa",

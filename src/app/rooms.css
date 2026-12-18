@@ -24,6 +24,7 @@
 .gate__practice:hover { background: rgb(255 224 138 / 0.22); }
 .gate__bar { border: 2px solid #e8ad35; border-radius: 999px; background: rgb(255 246 226 / 0.95); padding: 0.25cqw; color: #43230f; box-shadow: 0 10px 24px rgb(40 18 0 / 0.35); }
 .gate__bar-item { display: flex; min-width: 7.2em; cursor: pointer; flex-direction: column; align-items: center; border-radius: 999px; padding: 0.3em 0.8em; }
+button.gate__bar-item { border: 0; background: none; font: inherit; color: inherit; }
 .gate__bar-item[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
 .gate__menu { padding: 0.75rem 0.75rem 1.5rem; }
 .gate__menu [role="group"] a { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
@@ -79,6 +80,8 @@
 .temple-map a:hover { background: #f3e4b8; }
 .temple-map a[aria-current] { background: linear-gradient(#ffd66a, #c98a1f); font-weight: 600; }
 @media (orientation: landscape) and (max-height: 31rem) { .temple-map { width: min(44rem, calc(100% - 1rem)); } .temple-map ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.temple-nav__share { display: grid; flex: none; width: 2.75rem; cursor: pointer; place-items: center; align-self: center; aspect-ratio: 1; margin-left: 0.25rem; border-radius: 999px; background: #7a431d; color: #ffe08a; }
+.temple-nav__share:hover { background: #8f5122; }
 /* A wide screen already shows the whole row. */
 @media (min-width: 64rem) { .temple-nav__map, .temple-map { display: none; } }
 

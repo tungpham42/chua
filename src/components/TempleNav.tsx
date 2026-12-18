@@ -30,12 +30,14 @@ export default function TempleNav({
   label,
   previous,
   next,
+  share,
   names,
 }: {
   lang: string;
   label: string;
   previous: string;
   next: string;
+  share: string;
   names: Record<Room, string>;
 }) {
   const path = usePathname();
@@ -43,6 +45,20 @@ export default function TempleNav({
   const map = useRef<HTMLDivElement>(null);
   // Which sides of the bar still have rooms out of view.
   const [more, setMore] = useState({ start: false, end: false });
+  // Only browsers with the Web Share API get the button; decided after mount to match the server HTML.
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
+
+  const onShare = async () => {
+    try {
+      await navigator.share({ title: document.title, url: window.location.href });
+    } catch {
+      // Dismissing the share sheet rejects with AbortError; nothing to do.
+    }
+  };
 
   // On a narrow screen the bar scrolls sideways: keep the current room in view.
   useEffect(() => {
@@ -131,6 +147,17 @@ export default function TempleNav({
           </ul>
           {arrow("end")}
         </div>
+        {canShare && (
+          <button
+            type="button"
+            aria-label={share}
+            title={share}
+            className="temple-nav__share"
+            onClick={onShare}
+          >
+            <Icon name="share" />
+          </button>
+        )}
       </div>
       <div
         ref={map}
