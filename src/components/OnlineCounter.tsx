@@ -24,8 +24,8 @@ export default function OnlineCounter({ lang = "vi", className = "" }: Props) {
       ? "Đang kết nối…"
       : "Connecting…"
     : lang === "vi"
-      ? `${formatted} người đang ghé thăm`
-      : `${formatted} ${n === 1 ? "visitor" : "visitors"} online`;
+      ? `${formatted} trực tuyến`
+      : `${formatted} online`;
 
   return (
     <div
