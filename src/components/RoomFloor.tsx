@@ -1,7 +1,7 @@
 "use client";
 import { useCourtyard } from "./CourtyardProvider";
 import RoomControls from "./RoomControls";
-import RoomStage from "./RoomStage";
+import RoomStage, { FLOOR_CAMERA } from "./RoomStage";
 import type { Room } from "@/lib/room";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -15,7 +15,7 @@ export default function RoomFloor({ room, label, courtyard }: { room: Room; labe
         <p className="hall-floor__label">{label}</p>
         <div className="relative mx-auto h-60 max-w-3xl sm:h-72 lg:h-80">
           {status === "joined" && (
-            <RoomStage room={room} label={label} className="absolute inset-0" camera={{ y: 1.6, z: 7.5, look: 1.0 }} you={courtyard.you} />
+            <RoomStage room={room} label={label} className="absolute inset-0" camera={FLOOR_CAMERA} you={courtyard.you} />
           )}
         </div>
         <RoomControls t={courtyard} withJoin />

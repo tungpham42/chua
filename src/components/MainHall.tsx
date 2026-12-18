@@ -5,7 +5,7 @@ import BuddhaStatue from "./BuddhaStatue";
 import HallSeats from "./HallSeats";
 import Icon from "./Icon";
 import RoomControls from "./RoomControls";
-import RoomStage from "./RoomStage";
+import RoomStage, { FLOOR_CAMERA } from "./RoomStage";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import type { Deity } from "@/lib/deities";
@@ -120,7 +120,7 @@ export default function MainHall({
                 room="hall"
                 label={t.scene}
                 className="absolute inset-0"
-                camera={{ y: 1.6, z: 7.5, look: 1.0 }}
+                camera={FLOOR_CAMERA}
                 you={courtyard.you}
                 bow={bows}
                 skipSeated

@@ -14,6 +14,10 @@ import { FLOOR_Z_MAX, FLOOR_Z_MIN, type Room } from "@/lib/room";
 
 /** How fast novices walk, in scene units per second (the same as TieuStage). */
 const WALK_SPEED = 2.2;
+/** A standing novice's height in scene units, to keep the head inside the stage at the back of the floor. */
+const NOVICE_HEIGHT = 1.85;
+/** The camera for a floor panel: high enough that the floor reaches the top edge of the stage. */
+export const FLOOR_CAMERA = { y: 3.8, z: 7.5, look: 0.4 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 type Body = {
@@ -134,8 +138,12 @@ export default function RoomStage({
         camera.aspect = aspect();
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
-        zMin = FLOOR_Z_MIN;
         zMax = FLOOR_Z_MAX;
+        // as far back as the floor goes while the head still shows below the top edge
+        for (zMin = FLOOR_Z_MIN; zMin < 0; zMin += 0.05) {
+          v.set(0, NOVICE_HEIGHT, zMin).project(camera);
+          if ((-v.y * 0.5 + 0.5) * h >= 2) break;
+        }
         for (; zMax > 0; zMax -= 0.05) {
           v.set(0, -0.05, zMax + 0.3).project(camera);
           if ((-v.y * 0.5 + 0.5) * h <= h - 26) break;
