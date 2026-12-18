@@ -108,6 +108,7 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
   .corner--recite { grid-template-areas: "pick ring" "acts ring"; grid-template-rows: auto 1fr; }
   .corner--sutra { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .corner--bell { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; }
+  .corner--zen { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 }
 
 /* ---------- short screens: phones turned sideways ---------- */
@@ -263,7 +264,8 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
 /* ---------- meditation: jade mist and the painted hall ---------- */
 .room-zen { background: linear-gradient(#e8f0e6, #cfe0d3 55%, #e9e1c4); }
 /* The painting is 3:4: on a short screen it shrinks to fit the height, but never below 16rem. */
-.zen-painting { position: relative; width: min(100%, 30rem, max(16rem, calc((100svh - 6rem) * 0.75))); margin-inline: auto; overflow: hidden; border-radius: 1.5rem; border: 4px solid #e8ad35; box-shadow: 0 0 0 4px #43230f, 0 0 60px 10px #fff8e0, 0 14px 30px rgb(30 12 0 / 0.4); }
+.zen-side { display: grid; gap: 1.5rem; }
+.zen-painting { position: relative; width: min(100%, 44rem, max(20rem, calc((100svh - 2rem) * 0.75))); margin-inline: auto; overflow: hidden; border-radius: 1.5rem; border: 4px solid #e8ad35; box-shadow: 0 0 0 4px #43230f, 0 0 60px 10px #fff8e0, 0 14px 30px rgb(30 12 0 / 0.4); }
 
 /* ---------- remembrance: the golden wall of tablets ---------- */
 .room-memorial { background: linear-gradient(#f6d9a0, #fdf0cf 40%, #f3e4b8); }

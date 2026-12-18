@@ -5,12 +5,6 @@ import RoomFloor from "./RoomFloor";
 import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-const sittings = [
-  { key: "morning", x: 14, y: 30 },
-  { key: "midday", x: 40, y: 10 },
-  { key: "evening", x: 66, y: 30 },
-] as const;
-
 /** Lights in the painting that breathe: [x, y, radius, opacity], in the painting's own 1086 x 1448 units. */
 const GLOWS = [
   [545, 600, 200, 0.7], // the halo behind the Buddha
@@ -46,7 +40,7 @@ export default function MeditationHall({
         {/* the painting of the hall, with its lanterns glowing */}
         <figure className="zen-painting">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/art/thien-duong-hall.webp" alt={t.scene} width={1086} height={1448} decoding="async" className="block h-auto w-full" />
+          <img src={t.art} alt={t.scene} width={1086} height={1448} decoding="async" className="block h-auto w-full" />
           <svg aria-hidden viewBox="0 0 1086 1448" className="pointer-events-none absolute inset-0 size-full mix-blend-screen">
             <defs>
               <radialGradient id="zen-glow">
@@ -70,30 +64,14 @@ export default function MeditationHall({
           </svg>
         </figure>
 
-        <div className="mx-auto w-full max-w-md rounded-[3rem] bg-ivory/80 pb-6 shadow-lg backdrop-blur-sm">
-          <Breathing t={t} onBreath={setBreath} />
-        </div>
+        <div className="zen-side">
+          <div className="mx-auto w-full max-w-md rounded-[3rem] bg-ivory/80 pb-6 shadow-lg backdrop-blur-sm">
+            <Breathing t={t} onBreath={setBreath} />
+          </div>
 
-        {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
-            walk about, and those who sit breathe along with the guide above. */}
-        <RoomFloor room="zen" label={t.floor} courtyard={courtyard} breath={breath} />
-
-        <div className="mx-auto w-full max-w-2xl">
-          <h2 className="font-display text-3xl">{t.schedule}</h2>
-          <p className="mx-auto mt-2 max-w-md text-wood-dark/80">{t.scheduleBody}</p>
-          <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-            {sittings.map((s) => (
-              <li key={s.key} className="flex flex-col items-center gap-2 rounded-t-full border border-leaf/40 bg-ivory/85 px-2 pb-4 pt-8">
-                <svg viewBox="0 0 80 46" aria-hidden className="w-20 md:w-28">
-                  <path d="M8 40 Q40 -18 72 40" fill="none" stroke="#4f7d4a" strokeOpacity=".6" strokeDasharray="1 4" strokeLinecap="round" />
-                  <circle cx={s.x} cy={s.y} r="11" fill="#d9a441" opacity=".25" />
-                  <circle cx={s.x} cy={s.y} r="5" fill="#d9a441" />
-                  <line x1="2" x2="78" y1="41" y2="41" stroke="#7a5230" strokeOpacity=".5" />
-                </svg>
-                <span className="font-display text-lg">{t[s.key]}</span>
-              </li>
-            ))}
-          </ul>
+          {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
+              walk about, and those who sit breathe along with the guide above. */}
+          <RoomFloor room="zen" label={t.floor} courtyard={courtyard} breath={breath} />
         </div>
       </div>
     </section>

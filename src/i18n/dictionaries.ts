@@ -151,6 +151,7 @@ const en = {
   },
   zen: {
     nav: "Meditation hall",
+    art: "/art/thien-duong-hall-en.webp",
     title: "The meditation hall",
     body: "Sit down on a cushion. Three slow breaths. The novices around you breathe along.",
     scene:
@@ -166,12 +167,6 @@ const en = {
     out: "Breathe out",
     done: "Stay as long as you like",
     count: "Breath {n} of {total}",
-    schedule: "Daily rhythm",
-    scheduleBody:
-      "Short sittings for the morning, the lunch break and the end of the day, each under ten minutes.",
-    morning: "Morning",
-    midday: "Lunch break",
-    evening: "End of day",
   },
   community: {
     title: "Community Memorial",
@@ -497,6 +492,7 @@ const vi: Dictionary = {
   },
   zen: {
     nav: "Thiền đường",
+    art: "/art/thien-duong-hall.webp",
     title: "Thiền đường",
     body: "Ngồi xuống bồ đoàn. Ba hơi thở thật chậm, các chú tiểu quanh bạn sẽ thở cùng bạn.",
     scene:
@@ -512,12 +508,6 @@ const vi: Dictionary = {
     out: "Thở ra",
     done: "Cứ ngồi yên bao lâu tùy thích",
     count: "Hơi thở {n} / {total}",
-    schedule: "Thời khóa",
-    scheduleBody:
-      "Những thời ngồi ngắn cho buổi sáng, giờ nghỉ trưa và cuối ngày, mỗi thời chưa đến mười phút.",
-    morning: "Buổi sáng",
-    midday: "Nghỉ trưa",
-    evening: "Cuối ngày",
   },
   community: {
     title: "Khu Tưởng Niệm Cộng Đồng",
