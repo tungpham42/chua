@@ -8,6 +8,7 @@ import { roomPath, rooms, type Room } from "@/lib/pages";
 const roomIcons: Record<Room, IconName> = {
   cong: "home",
   san: "leaf",
+  "tam-phat": "drop",
   "chanh-dien": "temple",
   "tam-bao": "jewels",
   "niem-phat": "beads",

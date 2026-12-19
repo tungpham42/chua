@@ -228,6 +228,7 @@ const en = {
     names: {
       cong: "Gate",
       san: "Courtyard",
+      "tam-phat": "Buddha bathing",
       "chanh-dien": "Main hall",
       "tam-bao": "Three Jewels",
       "niem-phat": "Recitation",
@@ -268,6 +269,23 @@ const en = {
     recitePrompt: "One bead for each recitation.",
     bellBody: "Strike the great bell and let each sound fade before the next.",
     strikes: "Strikes: {n}",
+    bathe: "Bathe the Buddha",
+    bathBody:
+      "A small roofed pavilion beside the lotus pond, facing the main hall. Take a ladle of fragrant water and pour it gently over the infant Buddha's shoulders.",
+    bathHint: "Tap the statue or the basin to pour a ladle of water.",
+    bathPours: "Ladles poured: {n}",
+    bathLines: [
+      "One ladle of fragrant water, and the heart grows a little lighter.",
+      "Bathing the Buddha is washing the dust from your own mind.",
+      "Pour slowly and breathe deeply: each ladle is a good wish.",
+    ],
+    bathArt:
+      "The Buddha bathing pavilion: the infant Buddha stands on a lotus in a golden basin of fragrant water, with the main hall and the lotus pond behind",
+    bathSigns: {
+      title: "Buddha bathing",
+      sub: "Buddha's Birthday",
+      hall: "Main hall",
+    },
     libraryBody: "Take a book from the shelf.",
     libraryScene: "Novices reading and walking about the library",
     jewelsScene: "Novices sitting and walking before the Three Jewels",
@@ -572,6 +590,7 @@ const vi: Dictionary = {
     names: {
       cong: "Cổng chùa",
       san: "Sân chùa",
+      "tam-phat": "Tắm Phật",
       "chanh-dien": "Chánh điện",
       "tam-bao": "Tam Bảo",
       "niem-phat": "Niệm Phật",
@@ -613,6 +632,23 @@ const vi: Dictionary = {
     bellBody:
       "Thỉnh đại hồng chung, để mỗi tiếng ngân tan rồi mới đến tiếng sau.",
     strikes: "Số tiếng chuông: {n}",
+    bathe: "Tắm Phật",
+    bathBody:
+      "Đài Tắm Phật nhỏ có mái che nằm giữa sân chùa, cạnh hồ sen, nhìn về chánh điện. Múc một gáo nước thơm, nhẹ nhàng rót lên vai Đức Phật Đản Sinh.",
+    bathHint: "Chạm vào tượng hoặc bồn nước để rót một gáo nước thơm.",
+    bathPours: "Số gáo nước: {n}",
+    bathLines: [
+      "Một gáo nước thơm, lòng người nhẹ đi đôi chút.",
+      "Tắm Phật là rửa sạch bụi trần nơi tâm mình.",
+      "Rót chậm, thở sâu: mỗi gáo nước là một lời nguyện lành.",
+    ],
+    bathArt:
+      "Đài Tắm Phật nhỏ có mái che kiểu đình Việt: Đức Phật Đản Sinh đứng trên đài sen giữa bồn nước thơm, phía sau là chánh điện và hồ sen",
+    bathSigns: {
+      title: "Đài Tắm Phật",
+      sub: "Phật Đản",
+      hall: "Chính điện",
+    },
     libraryBody: "Chọn một quyển trên kệ.",
     libraryScene: "Các chú tiểu đọc sách và đi lại trong thư viện",
     jewelsScene: "Các chú tiểu ngồi và đi lại trước Tam Bảo",

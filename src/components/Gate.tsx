@@ -191,6 +191,7 @@ export default function Gate({
     { label: t.recite, icon: "beads", to: "niem-phat" },
     { label: t.prayer, icon: "lotus", to: "tuong-niem#loi-nguyen" },
     { label: t.bell, icon: "bell", to: "thinh-chuong", act: ring },
+    { label: t.bathe, icon: "drop", to: "tam-phat", act: bow },
     { label: t.meditate, icon: "sit", to: "thien-duong" },
   ];
   const shareItem: Item = { label: shareLabel, icon: "share", press: share };
@@ -206,6 +207,7 @@ export default function Gate({
     hall,
     ...banners,
     { label: n["tam-bao"], icon: "jewels", to: "tam-bao" },
+    { label: n["tam-phat"], icon: "drop", to: "tam-phat" },
     { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu" },
   ];
 

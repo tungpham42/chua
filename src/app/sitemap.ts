@@ -7,6 +7,7 @@ const DEFAULT_LOCALE = "vi";
 const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
   { path: "", priority: 1.0, changeFrequency: "weekly" },
   { path: "/san", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/tam-phat", priority: 0.8, changeFrequency: "monthly" },
   { path: "/chanh-dien", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tam-bao", priority: 0.8, changeFrequency: "monthly" },
   { path: "/niem-phat", priority: 0.8, changeFrequency: "monthly" },
