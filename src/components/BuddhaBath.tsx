@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
+import BathEffects from "./BathEffects";
 import BathStage from "./BathStage";
 import { useCourtyard, useFloorPopulated } from "./CourtyardProvider";
 import RoomControls from "./RoomControls";
@@ -25,10 +26,6 @@ const BASIN: Box = [1000, 300, 380, 410];
 /** The two painted signs, which are in Vietnamese; English readers get a translation laid over them. */
 const SIGN_TITLE: Box = [1066, 168, 266, 98];
 const SIGN_HALL: Box = [450, 242, 230, 42];
-/** Where the water falls: across the statue from above his halo, then into the basin. */
-const FALL_FROM = 310;
-const DROPS = [1166, 1177, 1188, 1199, 1210, 1171, 1205];
-const RIPPLES = [0.5, 0.95, 1.4];
 
 export default function BuddhaBath({
   locale,
@@ -96,25 +93,7 @@ export default function BuddhaBath({
             onClick={pour}
           />
 
-          {pours > 0 && (
-            <span key={`fx-${pours}`} aria-hidden className="bath-fx">
-              <span className="bath-glow" />
-              {DROPS.map((x, i) => (
-                <span
-                  key={x}
-                  className="bath-drop"
-                  style={{
-                    left: `${(x / W) * 100}%`,
-                    top: `${(FALL_FROM / H) * 100}%`,
-                    animationDelay: `${i * 0.08}s`,
-                  }}
-                />
-              ))}
-              {RIPPLES.map((delay) => (
-                <span key={delay} className="bath-ripple" style={{ animationDelay: `${delay}s` }} />
-              ))}
-            </span>
-          )}
+          {pours > 0 && <BathEffects key={pours} />}
         </div>
 
         <div className="paper bath-tile">

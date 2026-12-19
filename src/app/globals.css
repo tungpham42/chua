@@ -168,6 +168,16 @@ body {
   stroke-dasharray: 26 14;
   opacity: 0;
   animation: smoke 4s linear infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+@keyframes smoke-calm {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 @keyframes smoke {
   0% {
@@ -398,9 +408,10 @@ body {
   .ripple {
     display: none;
   }
+  /* The smoke of a lit stick is the answer to the visitor's tap, and it is slow and small, so it keeps drifting
+     (a plain fade, no travel). Switching it off left a frozen grey squiggle on iOS and Android. */
   .incense-smoke {
-    animation: none;
-    opacity: 0.4;
+    animation: smoke-calm 6s ease-in-out infinite;
   }
   .flame,
   .lantern-sway,
