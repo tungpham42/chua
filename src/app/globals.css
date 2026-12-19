@@ -156,81 +156,21 @@ body {
 }
 
 /* ---------- breathing ---------- */
-.breath-orb {
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgb(255 236 170 / 0.95),
-    rgb(217 164 65 / 0.55) 55%,
-    rgb(143 184 120 / 0.12) 72%
-  );
-  transition-property: transform;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
-  /* Own compositor layer so the scale never repaints on phones. The inline
-     transform is scale3d(), which also promotes the layer on Android WebView. */
-  transform: scale3d(0.55, 0.55, 1);
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform-origin: center;
+/* One bead of the breathing string. Breathing.tsx flips data-lit and gives every bead its own
+   transition-delay, so the beads light up (or go out) one after another around the ring.
+   Only fill and stroke change, on a small SVG, which is cheap even on a phone. */
+.breath-bead {
+  fill: #7a431d;
+  stroke: #c9974f;
+  transition: fill 0.3s ease-out, stroke 0.3s ease-out;
 }
-
-/* A line that travels once around the ring during each phase. The ring holds
-   the (static) mask; only the gradient inside rotates, and only transform is
-   animated. Masking a spinning element makes mobile browsers re-rasterise it
-   every frame, so the mask stays on the parent. */
-.breath-ring {
-  position: absolute;
-  inset: -2px;
-  border-radius: 9999px;
-  pointer-events: none;
-  overflow: hidden;
-  /* Cut out the middle, leaving a 4px band on the rim. Both the prefixed and the
-     plain mask-image are written out: iOS Safari and older Android WebViews only
-     honour -webkit-mask-image reliably, and the mask also fixes Safari's habit of
-     not clipping a transformed child to a rounded overflow:hidden parent. */
-  -webkit-mask-image: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
-  mask-image: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
-  isolation: isolate;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
+.breath-bead[data-lit="true"] {
+  fill: #ffd66a;
+  stroke: #b27a1e;
 }
-.breath-sweep {
-  position: absolute;
-  inset: 0;
-  background: conic-gradient(
-    transparent 0 55%,
-    var(--color-gold) 80%,
-    var(--color-gold-dark) 100%
-  );
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  -webkit-animation: breath-sweep linear forwards;
-  animation: breath-sweep linear forwards;
-}
-@-webkit-keyframes breath-sweep {
-  from {
-    -webkit-transform: rotate(0deg) translateZ(0);
-  }
-  to {
-    -webkit-transform: rotate(360deg) translateZ(0);
-  }
-}
-@keyframes breath-sweep {
-  from {
-    transform: rotate(0deg) translateZ(0);
-  }
-  to {
-    transform: rotate(360deg) translateZ(0);
+@media (prefers-reduced-motion: reduce) {
+  .breath-bead {
+    transition: none;
   }
 }
 

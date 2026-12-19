@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { breathPhase, stopBreath, unlockBreath } from "@/lib/breath";
 
@@ -9,6 +9,57 @@ const phases = [
   { key: "hold", seconds: 7, scale: 1 },
   { key: "out", seconds: 8, scale: 0.55 },
 ] as const;
+
+/** The string of beads is the same 108 as in the recitation room. */
+const BEADS = 108;
+
+/** Bead centres on a circle of radius 94 in a 200 x 200 box. Rounded so server and client markup match exactly. */
+const BEAD_POS = Array.from({ length: BEADS }, (_, i) => {
+  const a = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
+  return [
+    Number((100 + Math.cos(a) * 94).toFixed(2)),
+    Number((100 + Math.sin(a) * 94).toFixed(2)),
+  ] as const;
+});
+
+/**
+ * The breath, drawn as a string of beads: they light up one after another while breathing in, stay lit
+ * while holding, and go out one after another while breathing out. Only a CSS fill transition runs (with a
+ * delay per bead), so React renders this once per phase, not once per frame, which keeps phones smooth.
+ */
+const BeadRing = memo(function BeadRing({
+  lit,
+  seconds,
+}: {
+  lit: boolean;
+  seconds: number;
+}) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 200 200"
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+    >
+      {BEAD_POS.map(([x, y], i) => (
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={i === 0 ? 5 : 2.8}
+          strokeWidth=".6"
+          className="breath-bead"
+          data-lit={lit}
+          style={{
+            // spread over 90% of the phase so the last bead is done just before the next one starts
+            transitionDelay: `${((i / BEADS) * seconds * 0.9).toFixed(2)}s`,
+          }}
+        />
+      ))}
+      <path d="M100 195 v7" stroke="#c9974f" strokeWidth="2" />
+      <ellipse cx="100" cy="207" rx="4" ry="6" fill="#c8402f" />
+    </svg>
+  );
+});
 
 export default function Breathing({
   t,
@@ -82,38 +133,18 @@ export default function Breathing({
   useEffect(() => stopBreath, []);
 
   const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
-  const size = {
-    // scale3d keeps the orb on its own GPU layer on iOS and Android.
-    transform: `scale3d(${phase?.scale ?? 0.55}, ${phase?.scale ?? 0.55}, 1)`,
-    WebkitTransform: `scale3d(${phase?.scale ?? 0.55}, ${phase?.scale ?? 0.55}, 1)`,
-    transitionDuration: `${phase?.seconds ?? 2}s`,
-  };
+  // Beads are lit while breathing in and holding, dark while breathing out and when idle, and all lit when
+  // the session is done. Idle and done use a short sweep so stopping clears the beads quickly.
+  const lit = phase ? phase.key !== "out" : step >= end;
+  const sweepSeconds = phase?.seconds ?? (step >= end ? 2 : 1);
 
   return (
     <div className="mt-10 flex flex-col items-center">
       <div className="relative grid aspect-square w-[min(18rem,calc(100%_-_1.5rem))] place-items-center md:w-[min(20rem,calc(100%_-_1.5rem))]">
-        <div
-          aria-hidden
-          className="absolute inset-0 rounded-full border border-gold/40"
-        />
-        <div aria-hidden className="breath-orb absolute inset-0" style={size} />
-        {phase && (
-          // A new key restarts the sweep, so each phase is exactly one lap.
-          // The ring (with the mask) stays still; only the gradient inside
-          // rotates, which keeps it on the GPU on phones.
-          <div key={step} aria-hidden className="breath-ring">
-            <div
-              className="breath-sweep"
-              style={{
-                animationDuration: `${phase.seconds}s`,
-                WebkitAnimationDuration: `${phase.seconds}s`,
-              }}
-            />
-          </div>
-        )}
+        <BeadRing lit={lit} seconds={sweepSeconds} />
         <p
           aria-live="polite"
-          className="font-display relative max-w-[10rem] text-2xl leading-snug"
+          className="font-display relative max-w-[9rem] text-balance text-2xl leading-snug"
         >
           {word}
         </p>
