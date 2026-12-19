@@ -7,10 +7,9 @@ import RoomControls from "./RoomControls";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { pourWater } from "@/lib/water";
-import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-/* Everything placed on the painting is measured in pixels of public/art/tam-phat.webp. */
+/* Everything placed on the painting is measured in pixels of the painting. Both versions (tam-phat.webp and tam-phat-en.webp, whose signs are in English) are the same size and differ only in their signs. */
 const W = 1672;
 const H = 941;
 type Box = [left: number, top: number, width: number, height: number];
@@ -23,16 +22,11 @@ const place = ([l, t, w, h]: Box): CSSProperties => ({
 
 /** The infant Buddha, his lotus and the golden basin: tapping any of it pours a ladle. */
 const BASIN: Box = [1000, 300, 380, 410];
-/** The two painted signs, which are in Vietnamese; English readers get a translation laid over them. */
-const SIGN_TITLE: Box = [1066, 168, 266, 98];
-const SIGN_HALL: Box = [450, 242, 230, 42];
 
 export default function BuddhaBath({
-  locale,
   pages,
   t,
 }: {
-  locale: Locale;
   pages: Dictionary["pages"];
   t: Dictionary["courtyard"];
 }) {
@@ -62,7 +56,7 @@ export default function BuddhaBath({
         <div className="bath-frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/art/tam-phat.webp"
+            src={pages.bathImage}
             alt={pages.bathArt}
             width={W}
             height={H}
@@ -72,18 +66,6 @@ export default function BuddhaBath({
 
           {/* the novices who are in this room walk about on the paving */}
           {populated && <BathStage label={t.novices} you={t.you} bow={bows} />}
-
-          {locale === "en" && (
-            <>
-              <p aria-hidden className="bath-sign" style={place(SIGN_TITLE)}>
-                <b>{pages.bathSigns.title}</b>
-                <span>{pages.bathSigns.sub}</span>
-              </p>
-              <p aria-hidden className="bath-sign bath-sign--hall" style={place(SIGN_HALL)}>
-                <b>{pages.bathSigns.hall}</b>
-              </p>
-            </>
-          )}
 
           <button
             type="button"

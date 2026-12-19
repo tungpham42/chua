@@ -373,11 +373,6 @@ button.gate__bar-item { border: 0; background: none; font: inherit; color: inher
 /* hover only where a real pointer exists: on iOS a tap leaves :hover stuck on */
 @media (hover: hover) { .bath-pour:hover { background: rgb(255 240 180 / 0.12); box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 8px rgb(255 214 106 / 0.6); } }
 .bath-pour:active { background: rgb(255 240 180 / 0.2); }
-/* Translations laid over the painted signs. */
-.bath-sign { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 0.8cqw; background: #4f2810; padding: 0 0.4cqw; text-align: center; text-wrap: balance; font-family: var(--font-display); line-height: 1.25; letter-spacing: 0.04em; text-transform: uppercase; color: #ffe9a8; }
-.bath-sign--hall { background: #5b2d18; }
-.bath-sign b { font-size: max(8px, 1.4cqw); font-weight: 600; }
-.bath-sign span { font-size: max(7px, 1.05cqw); }
 /* The pouring effect. Sizes are percentages of the painting (no `cqw`, which iOS < 16 and old Android WebViews ignore,
    leaving the drops 0px tall), and motion uses `transform` rather than the separate translate/scale properties. */
 .bath-fx { position: absolute; inset: 0; pointer-events: none; }

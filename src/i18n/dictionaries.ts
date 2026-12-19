@@ -281,11 +281,7 @@ const en = {
     ],
     bathArt:
       "The Buddha bathing pavilion: the infant Buddha stands on a lotus in a golden basin of fragrant water, with the main hall and the lotus pond behind",
-    bathSigns: {
-      title: "Buddha bathing",
-      sub: "Buddha's Birthday",
-      hall: "Main hall",
-    },
+    bathImage: "/art/tam-phat-en.webp",
     libraryBody: "Take a book from the shelf.",
     libraryScene: "Novices reading and walking about the library",
     jewelsScene: "Novices sitting and walking before the Three Jewels",
@@ -644,11 +640,7 @@ const vi: Dictionary = {
     ],
     bathArt:
       "Đài Tắm Phật nhỏ có mái che kiểu đình Việt: Đức Phật Đản Sinh đứng trên đài sen giữa bồn nước thơm, phía sau là chánh điện và hồ sen",
-    bathSigns: {
-      title: "Đài Tắm Phật",
-      sub: "Phật Đản",
-      hall: "Chính điện",
-    },
+    bathImage: "/art/tam-phat.webp",
     libraryBody: "Chọn một quyển trên kệ.",
     libraryScene: "Các chú tiểu đọc sách và đi lại trong thư viện",
     jewelsScene: "Các chú tiểu ngồi và đi lại trước Tam Bảo",
