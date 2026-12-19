@@ -156,23 +156,8 @@ body {
 }
 
 /* ---------- breathing ---------- */
-/* One bead of the breathing string. Breathing.tsx flips data-lit and gives every bead its own
-   transition-delay, so the beads light up (or go out) one after another around the ring.
-   Only fill and stroke change, on a small SVG, which is cheap even on a phone. */
-.breath-bead {
-  fill: #7a431d;
-  stroke: #c9974f;
-  transition: fill 0.3s ease-out, stroke 0.3s ease-out;
-}
-.breath-bead[data-lit="true"] {
-  fill: #ffd66a;
-  stroke: #b27a1e;
-}
-@media (prefers-reduced-motion: reduce) {
-  .breath-bead {
-    transition: none;
-  }
-}
+/* The bead ring is drawn on a canvas by Breathing.tsx and driven by requestAnimationFrame, so it needs no CSS
+   and is not affected by "reduce motion" (the sweep is the exercise itself). */
 
 /* ---------- incense, candles, bell ---------- */
 .incense-smoke {

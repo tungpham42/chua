@@ -13,20 +13,114 @@ const phases = [
 /** The string of beads is the same 108 as in the recitation room. */
 const BEADS = 108;
 
-/** Bead centres on a circle of radius 94 in a 200 x 200 box. Rounded so server and client markup match exactly. */
+/** Bead centres on a circle of radius 94 in a 200 x 200 box. */
 const BEAD_POS = Array.from({ length: BEADS }, (_, i) => {
   const a = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
-  return [
-    Number((100 + Math.cos(a) * 94).toFixed(2)),
-    Number((100 + Math.sin(a) * 94).toFixed(2)),
-  ] as const;
+  return [100 + Math.cos(a) * 94, 100 + Math.sin(a) * 94] as const;
 });
 
+const BOX = 200;
+/** Each bead fades over this long, and the beads start one after another across SWEEP_SHARE of the phase. */
+const FADE_MS = 300;
+const SWEEP_SHARE = 0.9;
+
+/** Dark and lit colours of a bead, blended in STEPS steps and prepared once so a frame allocates no strings. */
+const STEPS = 24;
+const DARK_FILL = [0x7a, 0x43, 0x1d];
+const LIT_FILL = [0xff, 0xd6, 0x6a];
+const DARK_STROKE = [0xc9, 0x97, 0x4f];
+const LIT_STROKE = [0xb2, 0x7a, 0x1e];
+const mix = (a: number[], b: number[], k: number) =>
+  `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(",")})`;
+const FILLS = Array.from({ length: STEPS + 1 }, (_, n) =>
+  mix(DARK_FILL, LIT_FILL, n / STEPS),
+);
+const STROKES = Array.from({ length: STEPS + 1 }, (_, n) =>
+  mix(DARK_STROKE, LIT_STROKE, n / STEPS),
+);
+
 /**
- * The breath, drawn as a string of beads: they light up one after another while breathing in, stay lit
- * while holding, and go out one after another while breathing out. Only a CSS fill transition runs (with a
- * delay per bead), so React renders this once per phase, not once per frame, which keeps phones smooth.
+ * Draws the string of beads on one canvas and animates it with requestAnimationFrame, working the colour of
+ * every bead out from the clock. The old version gave 108 SVG circles a CSS fill transition each. Mobile
+ * browsers repaint an SVG for every one of those on every frame, and they drop CSS transitions when battery
+ * saver turns on "reduce motion" (the whole sweep then snapped at once). One canvas is a single cheap
+ * repaint, and the timing comes from the clock, so it cannot drift or be skipped.
  */
+function createBeadEngine(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  const from = new Float32Array(BEADS); // each bead's level when the last sweep began
+  let to = 0; // 1 lit, 0 dark
+  let t0 = 0; // when the sweep began
+  let dur = 1; // length of the sweep, in seconds
+  let raf = 0;
+  let scale = 1;
+
+  const levelAt = (i: number, now: number) => {
+    const delay = (i / BEADS) * dur * SWEEP_SHARE * 1000;
+    const k = Math.min(1, Math.max(0, (now - t0 - delay) / FADE_MS));
+    return from[i] + (to - from[i]) * (1 - (1 - k) * (1 - k)); // ease-out
+  };
+
+  /** Paint one frame. Returns true once every bead has arrived. */
+  const paint = (now: number) => {
+    if (!ctx) return true;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.lineWidth = 0.6;
+    for (let i = 0; i < BEADS; i++) {
+      const n = Math.round(levelAt(i, now) * STEPS);
+      ctx.beginPath();
+      ctx.arc(BEAD_POS[i][0], BEAD_POS[i][1], i === 0 ? 5 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = FILLS[n];
+      ctx.strokeStyle = STROKES[n];
+      ctx.fill();
+      ctx.stroke();
+    }
+    return now >= t0 + ((BEADS - 1) / BEADS) * dur * SWEEP_SHARE * 1000 + FADE_MS;
+  };
+
+  const frame = (now: number) => {
+    raf = 0;
+    if (!paint(now)) raf = requestAnimationFrame(frame);
+  };
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+
+  return {
+    /** Sweep every bead to lit (true) or dark (false) over `seconds`. Does nothing if that is already the goal. */
+    retarget(lit: boolean, seconds: number) {
+      const goal = lit ? 1 : 0;
+      if (goal === to) return;
+      const now = performance.now();
+      for (let i = 0; i < BEADS; i++) from[i] = levelAt(i, now);
+      to = goal;
+      t0 = now;
+      dur = seconds;
+      kick();
+    },
+    /** Match the backing store to the size on screen (sharp on retina, capped at 2x to spare phones). */
+    resize() {
+      const css = canvas.clientWidth;
+      if (!css) return;
+      const px = Math.round(css * Math.min(window.devicePixelRatio || 1, 2));
+      if (canvas.width !== px) {
+        canvas.width = px;
+        canvas.height = px;
+      }
+      scale = px / BOX;
+      paint(performance.now());
+    },
+    stop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    },
+  };
+}
+
+/** The breath, drawn as a string of beads: they light up one after another while breathing in, stay lit
+ * while holding, and go out one after another while breathing out. React renders this once per phase. */
 const BeadRing = memo(function BeadRing({
   lit,
   seconds,
@@ -34,30 +128,51 @@ const BeadRing = memo(function BeadRing({
   lit: boolean;
   seconds: number;
 }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<ReturnType<typeof createBeadEngine> | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const engine = createBeadEngine(canvas);
+    engineRef.current = engine;
+    engine.resize();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => engine.resize())
+        : null;
+    ro?.observe(canvas);
+    // Rotating a phone changes the pixel ratio and size; older WebViews have no ResizeObserver.
+    window.addEventListener("resize", engine.resize);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", engine.resize);
+      engine.stop();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    engineRef.current?.retarget(lit, seconds);
+  }, [lit, seconds]);
+
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 200 200"
-      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    >
-      {BEAD_POS.map(([x, y], i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={y}
-          r={i === 0 ? 5 : 2.8}
-          strokeWidth=".6"
-          className="breath-bead"
-          data-lit={lit}
-          style={{
-            // spread over 90% of the phase so the last bead is done just before the next one starts
-            transitionDelay: `${((i / BEADS) * seconds * 0.9).toFixed(2)}s`,
-          }}
-        />
-      ))}
-      <path d="M100 195 v7" stroke="#c9974f" strokeWidth="2" />
-      <ellipse cx="100" cy="207" rx="4" ry="6" fill="#c8402f" />
-    </svg>
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+      {/* the tassel hangs below the ring and never changes */}
+      <svg
+        aria-hidden
+        viewBox="0 0 200 200"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+      >
+        <path d="M100 195 v7" stroke="#c9974f" strokeWidth="2" />
+        <ellipse cx="100" cy="207" rx="4" ry="6" fill="#c8402f" />
+      </svg>
+    </>
   );
 });
 
