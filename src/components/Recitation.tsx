@@ -26,6 +26,7 @@ export default function Recitation({
     const next = count >= BEADS ? 1 : count + 1;
     // A bell marks the end of each round of the beads.
     if (next === BEADS) ringBell(261);
+    ringBell(196);
     setCounts((c) => ({ ...c, [deity]: next }));
   }
 
@@ -34,23 +35,42 @@ export default function Recitation({
       <RoomSign title={pages.names["niem-phat"]} body={pages.recitePrompt} />
 
       <div className="corner corner--recite text-center">
-      <div className="area-pick">
-      <div role="group" aria-label={t.choose} className="flex justify-center gap-3 md:gap-8">
-        {deities.map((d) => (
-          <button key={d} type="button" onClick={() => setDeity(d)} aria-pressed={d === deity} className="medallion">
-            <BuddhaStatue deity={d} className="h-full w-full rounded-full" />
-            <span className="sr-only">{t.deities[d].name}</span>
-          </button>
-        ))}
-      </div>
-        <h2 className="font-display mt-6 text-3xl text-gold-light">{current.name}</h2>
-        <p className="mt-2 text-cream/85">{current.about}</p>
-
-      </div>
+        <div className="area-pick">
+          <div
+            role="group"
+            aria-label={t.choose}
+            className="flex justify-center gap-3 md:gap-8"
+          >
+            {deities.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDeity(d)}
+                aria-pressed={d === deity}
+                className="medallion"
+              >
+                <BuddhaStatue
+                  deity={d}
+                  className="h-full w-full rounded-full"
+                />
+                <span className="sr-only">{t.deities[d].name}</span>
+              </button>
+            ))}
+          </div>
+          <h2 className="font-display mt-6 text-3xl text-gold-light">
+            {current.name}
+          </h2>
+          <p className="mt-2 text-cream/85">{current.about}</p>
+        </div>
 
         {/* the whole string of beads is the button's frame: the chant sits inside it */}
         <div className="area-ring recite-ring">
-          <svg viewBox="0 0 200 212" role="img" aria-label={`${t.beads}: ${count} / ${BEADS}`} className="absolute inset-0 h-full w-full overflow-visible">
+          <svg
+            viewBox="0 0 200 212"
+            role="img"
+            aria-label={`${t.beads}: ${count} / ${BEADS}`}
+            className="absolute inset-0 h-full w-full overflow-visible"
+          >
             {Array.from({ length: BEADS }, (_, i) => {
               const a = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
               return (
@@ -69,8 +89,12 @@ export default function Recitation({
             <ellipse cx="100" cy="212" rx="4" ry="6" fill="#c8402f" />
           </svg>
           <button type="button" onClick={recite} className="recite-core">
-            <span className="font-display block text-xl leading-snug text-balance md:text-2xl">{current.chant}</span>
-            <output className="mt-3 block text-sm">{t.count.replace("{n}", String(count))}</output>
+            <span className="font-display block text-xl leading-snug text-balance md:text-2xl">
+              {current.chant}
+            </span>
+            <output className="mt-3 block text-sm">
+              {t.count.replace("{n}", String(count))}
+            </output>
             <span className="btn-primary mt-3">{t.chant}</span>
           </button>
         </div>
@@ -87,14 +111,22 @@ export default function Recitation({
             {t.bow}
           </button>
           {count > 0 && (
-            <button type="button" onClick={() => setCounts((c) => ({ ...c, [deity]: 0 }))} className="cursor-pointer rounded-full border border-gold/60 px-6 py-2 text-cream">
+            <button
+              type="button"
+              onClick={() => setCounts((c) => ({ ...c, [deity]: 0 }))}
+              className="cursor-pointer rounded-full border border-gold/60 px-6 py-2 text-cream"
+            >
               {t.reset}
             </button>
           )}
         </div>
       </div>
 
-      <RoomFloor room="recite" label={pages.names["niem-phat"]} courtyard={courtyard} />
+      <RoomFloor
+        room="recite"
+        label={pages.names["niem-phat"]}
+        courtyard={courtyard}
+      />
     </section>
   );
 }
