@@ -7,8 +7,16 @@ export const FAMILY_EMAILS = [
   "truongpham1997@gmail.com",
 ];
 
-/** A matching email alone is not enough: Google must be the one vouching for it. */
+/** Whether this email is on the family list (case-insensitive). */
+export const isFamilyEmail = (email?: string | null) =>
+  FAMILY_EMAILS.includes(email?.toLowerCase() ?? "");
+
+/**
+ * A matching email alone is not enough: Google must be the one vouching for it.
+ * The family page and the admin panel both let in exactly these accounts; the server-side
+ * counterpart for the admin API is `verifyAdmin` in `firebase-admin.ts`.
+ */
 export const isFamily = (user: User) =>
   user.emailVerified &&
   user.providerData.some((p) => p.providerId === "google.com") &&
-  FAMILY_EMAILS.includes(user.email?.toLowerCase() ?? "");
+  isFamilyEmail(user.email);

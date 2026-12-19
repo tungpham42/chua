@@ -2,7 +2,7 @@ import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { ADMIN_EMAIL } from "./admin";
+import { isFamilyEmail } from "./family";
 
 const app = getApps()[0] ?? initializeApp({
   credential: cert({
@@ -27,15 +27,19 @@ export async function verifyAnonymous(req: Request) {
 }
 
 /**
- * The admin must be signed in with a password: a matching email alone is not enough.
- * Revoked or disabled accounts are refused.
+ * The admin must be a family member signed in with Google, whose email Google has verified:
+ * a matching email alone is not enough. Revoked or disabled accounts are refused.
  */
 export async function verifyAdmin(req: Request) {
   const token = req.headers.get("authorization")?.replace("Bearer ", "");
   if (!token) return null;
   try {
     const user = await adminAuth.verifyIdToken(token, true);
-    return user.email === ADMIN_EMAIL && user.firebase.sign_in_provider === "password" ? user : null;
+    return user.email_verified &&
+      user.firebase.sign_in_provider === "google.com" &&
+      isFamilyEmail(user.email)
+      ? user
+      : null;
   } catch {
     return null;
   }

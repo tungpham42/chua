@@ -1,12 +1,17 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { useAuth } from "./AuthProvider";
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from "firebase/auth";
 import AncestorManager from "./AncestorManager";
 import SampleManager, { type AdminSample } from "./SampleManager";
-import { ADMIN_EMAIL } from "@/lib/admin";
 import type { Deity } from "@/lib/deities";
-import { auth } from "@/lib/firebase";
+import { isFamily } from "@/lib/family";
+import { familyAuth } from "@/lib/firebase";
 import {
   postText,
   sampleKinds,
@@ -25,6 +30,10 @@ type Post = {
   imageUrl?: string;
   deity?: Deity;
 };
+const google = new GoogleAuthProvider();
+// Always show the account chooser, so that someone on the wrong account can switch.
+google.setCustomParameters({ prompt: "select_account" });
+
 type Posts = {
   reflections: Post[];
   prayers: Post[];
@@ -46,17 +55,18 @@ export default function AdminPanel({
   deityNames,
   visitor,
 }: Props) {
-  const { user, loading } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // undefined until Firebase has restored any earlier sign-in.
+  const [user, setUser] = useState<User | null>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [posts, setPosts] = useState<Posts | null>(null);
   // Only decides what to show: the server checks the token on every request.
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = !!user && isFamily(user);
+
+  useEffect(() => onAuthStateChanged(familyAuth, setUser), []);
 
   const request = useCallback(async (init?: RequestInit, path = "posts") => {
-    const token = await auth.currentUser!.getIdToken();
+    const token = await familyAuth.currentUser!.getIdToken();
     const res = await fetch(`/api/admin/${path}`, {
       ...init,
       headers: {
@@ -82,25 +92,19 @@ export default function AdminPanel({
     else setPosts(null);
   }, [isAdmin, load]);
 
-  async function login(e: React.SyntheticEvent) {
-    e.preventDefault();
+  async function login() {
     setBusy(true);
     setError("");
     try {
-      const { user } = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password,
-      );
-      // Only the admin account may use this panel.
-      if (user.email !== ADMIN_EMAIL) {
-        await signOut(auth);
-        setError(t.signInError);
-      } else {
-        setPassword("");
-      }
-    } catch {
-      setError(t.signInError);
+      await signInWithPopup(familyAuth, google);
+    } catch (e) {
+      const { code } = e as { code?: string };
+      // Closing the window is a choice, not an error.
+      if (
+        code !== "auth/popup-closed-by-user" &&
+        code !== "auth/cancelled-popup-request"
+      )
+        setError(code === "auth/popup-blocked" ? t.popupBlocked : t.signInError);
     }
     setBusy(false);
   }
@@ -165,47 +169,51 @@ export default function AdminPanel({
     }
   }
 
-  if (loading) return <p className="mt-8 text-wood/70">{t.loading}</p>;
+  if (user === undefined)
+    return (
+      <p role="status" className="mt-8 text-wood/70">
+        {t.loading}
+      </p>
+    );
 
   if (!isAdmin)
     return (
-      <form onSubmit={login} className="mt-8 max-w-sm space-y-3">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="username"
-          aria-label="Email"
-          placeholder="Email"
-          className="field"
-        />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete="current-password"
-          aria-label={t.password}
-          placeholder={t.password}
-          className="field"
-        />
-        <button disabled={busy} className="btn-primary disabled:opacity-60">
+      <div className="mt-8 max-w-sm space-y-3">
+        {user && (
+          <p className="text-sm text-wood/70">
+            {t.notAllowed.replace("{email}", user.email ?? "")}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={login}
+          disabled={busy}
+          className="btn-primary disabled:opacity-60"
+        >
           {t.signIn}
         </button>
+        {user && (
+          <button
+            type="button"
+            onClick={() => signOut(familyAuth)}
+            className="btn-ghost ml-3"
+          >
+            {t.signOut}
+          </button>
+        )}
         <p role="alert" className="min-h-6 text-sm text-gold-dark">
           {error}
         </p>
-      </form>
+      </div>
     );
 
   return (
     <div className="mt-8">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm text-leaf-dark">{ADMIN_EMAIL}</span>
+        <span className="text-sm text-leaf-dark">{user.email}</span>
         <button
           type="button"
-          onClick={() => signOut(auth)}
+          onClick={() => signOut(familyAuth)}
           className="btn-ghost"
         >
           {t.signOut}

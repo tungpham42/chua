@@ -1,8 +1,7 @@
 # Bodhisara
 1. `cp .env.example .env.local` and fill in Firebase (web + Admin service account) keys. Cloudinary keys are only needed to delete photos from older comments.
-2. In Firebase Auth, enable the **Anonymous** and **Email/Password** sign-in providers, and create a Firestore database.
-3. In Firebase Auth → Users, add the admin account `hai@mommy.com` with a strong password. **Do this as soon as Email/Password is enabled:** until the account exists, anyone could register that address and become the admin.
-4. For the family page (`/gia-dinh`), enable the **Google** sign-in provider, and add your site's domain under Authentication → Settings → Authorized domains. The accounts allowed in are listed in `src/lib/family.ts`.
+2. In Firebase Auth, enable the **Anonymous** and **Google** sign-in providers, and create a Firestore database.
+3. For the family page (`/gia-dinh`) and the admin panel (`/vi/admin`), add your site's domain under Authentication → Settings → Authorized domains. The Google accounts allowed into both are listed in `src/lib/family.ts`.
 5. Create a [Pusher Channels](https://dashboard.pusher.com) app and copy its keys into `.env.local` (and into your host's environment variables; the `NEXT_PUBLIC_` ones are read at build time). No dashboard settings need changing.
 6. `npm install && npm run dev`
 
@@ -19,6 +18,6 @@ The browser never reads Firestore directly (everything goes through the API rout
 - **Comments and prayers** are chosen from sample sentences, so visitors cannot write their own. Each reader sees them in their own language. No account is needed: visitors are signed in anonymously when they first post.
 - **Remembrance wall**: the admin adds ancestors (full name, dates of birth and death in both the solar and Vietnamese lunar calendar), shown in the 24 niches of `public/art/khu-tuong-niem.webp`, with more walls as needed. Names and dates are public. Records are kept in the `ancestors` collection; the conversion is in `src/lib/lunar.ts`.
 - **Community memorial** (`/tuong-niem`): the same names as lanterns in the hall of `public/art/khu-tuong-niem-cong-dong.webp`. The family wall above is at `/gia-dinh`, which asks for a Google sign-in from a family account. This hides the page, not the names: they stay public here and at `/api/ancestors`.
-- **Admin panel** (`/vi/admin`): sign in as `hai@mommy.com` to add sample sentences (in every site language), choose which ones are offered, and delete added samples, comments and prayers. Built-in samples (`src/lib/samples.ts`) can only be switched off.
+- **Admin panel** (`/vi/admin`): sign in with a family Google account (see `src/lib/family.ts`) to add sample sentences (in every site language), choose which ones are offered, and delete added samples, comments and prayers. Built-in samples (`src/lib/samples.ts`) can only be switched off.
 
 The site is in Vietnamese (`/vi`) by default, and in English (`/en`) for visitors who choose it with the language switcher. All interface text lives in `src/i18n/dictionaries.ts`.
