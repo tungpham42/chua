@@ -20,9 +20,12 @@ const BEAD_POS = Array.from({ length: BEADS }, (_, i) => {
 });
 
 const BOX = 200;
-/** Each bead fades over this long, and the beads start one after another across SWEEP_SHARE of the phase. */
+/** Each bead fades over this long as the cursor reaches it. */
 const FADE_MS = 300;
-const SWEEP_SHARE = 0.9;
+/** Stopping early clears the ring in this many seconds. */
+const CLEAR_SECONDS = 1;
+/** The whole session: 3 breaths of in + hold + out. The ring turns once over all of it. */
+const SESSION_SECONDS = TOTAL * phases.reduce((sum, p) => sum + p.seconds, 0);
 
 /** Dark and lit colours of a bead, blended in STEPS steps and prepared once so a frame allocates no strings. */
 const STEPS = 24;
@@ -45,18 +48,22 @@ const STROKES = Array.from({ length: STEPS + 1 }, (_, n) =>
  * browsers repaint an SVG for every one of those on every frame, and they drop CSS transitions when battery
  * saver turns on "reduce motion" (the whole sweep then snapped at once). One canvas is a single cheap
  * repaint, and the timing comes from the clock, so it cannot drift or be skipped.
+ *
+ * The ring goes round exactly once per session: the beads light one after another at an even pace from the
+ * first breath in to the last breath out, so each of the 3 breaths covers one third of the string
+ * (36 of the 108 beads) and the last bead lights as the session ends.
  */
 function createBeadEngine(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   const from = new Float32Array(BEADS); // each bead's level when the last sweep began
   let to = 0; // 1 lit, 0 dark
   let t0 = 0; // when the sweep began
-  let dur = 1; // length of the sweep, in seconds
+  let dur = 1; // seconds the cursor takes to go once round the ring
   let raf = 0;
   let scale = 1;
 
   const levelAt = (i: number, now: number) => {
-    const delay = (i / BEADS) * dur * SWEEP_SHARE * 1000;
+    const delay = (i / BEADS) * dur * 1000;
     const k = Math.min(1, Math.max(0, (now - t0 - delay) / FADE_MS));
     return from[i] + (to - from[i]) * (1 - (1 - k) * (1 - k)); // ease-out
   };
@@ -77,7 +84,7 @@ function createBeadEngine(canvas: HTMLCanvasElement) {
       ctx.fill();
       ctx.stroke();
     }
-    return now >= t0 + ((BEADS - 1) / BEADS) * dur * SWEEP_SHARE * 1000 + FADE_MS;
+    return now >= t0 + ((BEADS - 1) / BEADS) * dur * 1000 + FADE_MS;
   };
 
   const frame = (now: number) => {
@@ -89,13 +96,20 @@ function createBeadEngine(canvas: HTMLCanvasElement) {
   };
 
   return {
-    /** Sweep every bead to lit (true) or dark (false) over `seconds`. Does nothing if that is already the goal. */
-    retarget(lit: boolean, seconds: number) {
-      const goal = lit ? 1 : 0;
-      if (goal === to) return;
+    /** Begin a session: clear the ring at once, then light the beads one by one, once round in `seconds`. */
+    start(seconds: number) {
+      from.fill(0);
+      to = 1;
+      t0 = performance.now();
+      dur = seconds;
+      kick();
+    },
+    /** Put the beads out one after another, from wherever they are now, in `seconds`. */
+    clear(seconds: number) {
+      if (to === 0) return;
       const now = performance.now();
       for (let i = 0; i < BEADS; i++) from[i] = levelAt(i, now);
-      to = goal;
+      to = 0;
       t0 = now;
       dur = seconds;
       kick();
@@ -119,14 +133,12 @@ function createBeadEngine(canvas: HTMLCanvasElement) {
   };
 }
 
-/** The breath, drawn as a string of beads: they light up one after another while breathing in, stay lit
- * while holding, and go out one after another while breathing out. React renders this once per phase. */
+/** The 3 breaths drawn as one lap of the string of beads: the beads light up one after another, at an even
+ * pace, from the first breath in to the last breath out. React renders this only when the session starts or ends. */
 const BeadRing = memo(function BeadRing({
-  lit,
-  seconds,
+  mode,
 }: {
-  lit: boolean;
-  seconds: number;
+  mode: "idle" | "running" | "done";
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ReturnType<typeof createBeadEngine> | null>(null);
@@ -153,8 +165,12 @@ const BeadRing = memo(function BeadRing({
   }, []);
 
   useEffect(() => {
-    engineRef.current?.retarget(lit, seconds);
-  }, [lit, seconds]);
+    const engine = engineRef.current;
+    if (!engine) return;
+    if (mode === "running") engine.start(SESSION_SECONDS);
+    else if (mode === "idle") engine.clear(CLEAR_SECONDS);
+    // "done": the ring has just finished its one lap and stays fully lit.
+  }, [mode]);
 
   return (
     <>
@@ -248,15 +264,14 @@ export default function Breathing({
   useEffect(() => stopBreath, []);
 
   const word = phase ? t[phase.key] : step >= end ? t.done : t.ready;
-  // Beads are lit while breathing in and holding, dark while breathing out and when idle, and all lit when
-  // the session is done. Idle and done use a short sweep so stopping clears the beads quickly.
-  const lit = phase ? phase.key !== "out" : step >= end;
-  const sweepSeconds = phase?.seconds ?? (step >= end ? 2 : 1);
+  // One lap of the beads for the whole session: dark when idle, lighting up one by one while it runs
+  // (across all 3 breaths), and all lit when it is done.
+  const ringMode = running ? "running" : step >= end ? "done" : "idle";
 
   return (
     <div className="mt-10 flex flex-col items-center">
       <div className="relative grid aspect-square w-[min(18rem,calc(100%_-_1.5rem))] place-items-center md:w-[min(20rem,calc(100%_-_1.5rem))]">
-        <BeadRing lit={lit} seconds={sweepSeconds} />
+        <BeadRing mode={ringMode} />
         <p
           aria-live="polite"
           className="font-display relative max-w-[9rem] text-balance text-2xl leading-snug"
