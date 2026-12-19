@@ -47,6 +47,7 @@ export default function AdminPanel({
   visitor,
 }: Props) {
   const { user, loading } = useAuth();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -86,8 +87,18 @@ export default function AdminPanel({
     setBusy(true);
     setError("");
     try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
-      setPassword("");
+      const { user } = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
+      // Only the admin account may use this panel.
+      if (user.email !== ADMIN_EMAIL) {
+        await signOut(auth);
+        setError(t.signInError);
+      } else {
+        setPassword("");
+      }
     } catch {
       setError(t.signInError);
     }
@@ -161,11 +172,13 @@ export default function AdminPanel({
       <form onSubmit={login} className="mt-8 max-w-sm space-y-3">
         <input
           type="email"
-          value={ADMIN_EMAIL}
-          readOnly
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
           autoComplete="username"
           aria-label="Email"
-          className="field opacity-70"
+          placeholder="Email"
+          className="field"
         />
         <input
           type="password"
