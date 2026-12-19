@@ -4,8 +4,7 @@ import AncestorCard, { useAncestors } from "./AncestorCard";
 import { useFloorPopulated } from "./CourtyardProvider";
 import { Prayers } from "./MemorialCorner";
 import RoomControls from "./RoomControls";
-import RoomStage from "./RoomStage";
-import TieuStage from "./TieuStage";
+import MemorialStage from "./MemorialStage";
 import { useTemple } from "./TempleContext";
 import type { Ancestor } from "@/lib/ancestors";
 import { deities } from "@/lib/deities";
@@ -75,7 +74,6 @@ export default function CommunityMemorial({
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
   const current = Math.min(page, pages - 1);
   const shown = found.slice(current * PER_PAGE, (current + 1) * PER_PAGE);
-  const camera = { y: 1.6, z: 9.8, look: 1.0 };
 
   return (
     <section className="room room-community">
@@ -96,6 +94,18 @@ export default function CommunityMemorial({
             height={H}
             fetchPriority="high"
             className="block h-auto w-full"
+          />
+
+          {/* The novices walk on the painted floor, between the cushions: the stage covers the whole painting.
+              Whenever anyone is in the courtyard, guests included, the visitors here are the real ones; with
+              nobody there, two novices pray. */}
+          <MemorialStage
+            label={memorial.scene}
+            className="absolute inset-0"
+            you={courtyard.you}
+            lit={burning}
+            bow={bows}
+            demo={!populated}
           />
 
           {locale !== "vi" && (
@@ -174,40 +184,6 @@ export default function CommunityMemorial({
                 </g>
               ))}
             </svg>
-          )}
-        </div>
-
-        {/* Whenever anyone is in the courtyard, guests included, the visitors here are the real ones; with nobody there, two novices pray. */}
-        <div className="memorial-floor">
-          {populated ? (
-            <RoomStage
-              room="memorial"
-              label={memorial.scene}
-              className="absolute inset-0"
-              camera={camera}
-              you={courtyard.you}
-              lit={burning}
-              bow={bows}
-              standing="pray"
-            />
-          ) : (
-            <TieuStage
-              label={memorial.scene}
-              className="absolute inset-0"
-              camera={camera}
-              lit={burning}
-              bow={bows}
-              tieus={[
-                { pose: "pray", x: -0.9, z: 0 },
-                {
-                  pose: "pray",
-                  x: 0.9,
-                  z: 0.1,
-                  you: true,
-                  name: courtyard.you,
-                },
-              ]}
-            />
           )}
         </div>
       </div>
