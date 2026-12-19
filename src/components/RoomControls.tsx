@@ -6,10 +6,26 @@ import type { Dictionary } from "@/i18n/dictionaries";
 /**
  * Stand up and sit down again, whenever the visitor likes. A visitor who has not entered the courtyard yet
  * is offered the way in first (withJoin), unless the room has its own button for that.
+ * seat=false is for a room with no cushions, where tapping the floor is all there is to do: the button to
+ * sit down is left out.
  */
-export default function RoomControls({ t, withJoin = false }: { t: Dictionary["courtyard"]; withJoin?: boolean }) {
+export default function RoomControls({
+  t,
+  withJoin = false,
+  seat = true,
+}: {
+  t: Dictionary["courtyard"];
+  withJoin?: boolean;
+  seat?: boolean;
+}) {
   const { status, stance, stand, sit, needsGender, enter } = useCourtyard();
 
+  if (status === "joined" && !seat)
+    return (
+      <p data-no-walk role="status" className="mx-auto mt-2 max-w-md text-center text-sm opacity-80">
+        {t.walkHint}
+      </p>
+    );
   if (status === "joined")
     return (
       <div data-no-walk className="mx-auto mt-2 max-w-md text-center">

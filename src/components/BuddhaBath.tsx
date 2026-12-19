@@ -1,5 +1,8 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import BathStage from "./BathStage";
+import { useCourtyard, useFloorPopulated } from "./CourtyardProvider";
+import RoomControls from "./RoomControls";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { pourWater } from "@/lib/water";
@@ -30,13 +33,23 @@ const RIPPLES = [0.5, 0.95, 1.4];
 export default function BuddhaBath({
   locale,
   pages,
+  t,
 }: {
   locale: Locale;
   pages: Dictionary["pages"];
+  t: Dictionary["courtyard"];
 }) {
-  const { bow } = useTemple();
+  const { bow, bows } = useTemple();
+  const { enterRoom } = useCourtyard();
+  const populated = useFloorPopulated();
   const [pours, setPours] = useState(0);
   const lines = pages.bathLines;
+
+  // Tell the others we are in this room, and that we left when we go.
+  useEffect(() => {
+    enterRoom("bath");
+    return () => enterRoom(null);
+  }, [enterRoom]);
 
   function pour() {
     pourWater();
@@ -59,6 +72,9 @@ export default function BuddhaBath({
             fetchPriority="high"
             className="block h-auto w-full"
           />
+
+          {/* the novices who are in this room walk about on the paving */}
+          {populated && <BathStage label={t.novices} you={t.you} bow={bows} />}
 
           {locale === "en" && (
             <>
@@ -110,6 +126,8 @@ export default function BuddhaBath({
             {pages.bathe}
           </button>
         </div>
+
+        <RoomControls t={t} withJoin seat={false} />
       </div>
     </section>
   );

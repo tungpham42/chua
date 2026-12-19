@@ -10,6 +10,7 @@ export const ROOMS = [
   "sutra",
   "bell",
   "recite",
+  "bath",
 ] as const;
 export type Room = (typeof ROOMS)[number];
 export const isRoom = (value: unknown): value is Room =>
