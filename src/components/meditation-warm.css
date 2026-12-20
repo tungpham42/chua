@@ -8,6 +8,8 @@
   --zen-sage: #a9c2ac;
   --zen-cocoa: #5a3b27;
   --zen-ivory: #fff8e8;
+  /* the wooden frame's padding: the painting's own box is inset by this much inside the frame */
+  --zen-frame-pad: clamp(0.4rem, 1.4vw, 0.7rem);
   isolation: isolate;
   overflow-x: clip;
   background:
@@ -90,7 +92,7 @@
 
 /* ---------- the painting, framed like a lit wooden window ---------- */
 .room-zen .zen-frame {
-  padding: clamp(0.4rem, 1.4vw, 0.7rem);
+  padding: var(--zen-frame-pad);
   border-radius: 1.6rem;
   background: linear-gradient(145deg, #8a5a38 0%, var(--zen-cocoa) 55%, #7a4d30 100%);
   box-shadow:
@@ -109,7 +111,7 @@
 .room-zen .zen-frame::after {
   content: "";
   position: absolute;
-  inset: clamp(0.4rem, 1.4vw, 0.7rem);
+  inset: var(--zen-frame-pad);
   border-radius: 1.1rem;
   pointer-events: none;
   box-shadow: inset 0 0 70px rgba(90, 40, 10, 0.35);
@@ -118,7 +120,7 @@
 /* ---------- the lanterns' glow: elements laid over the painting, positioned in % of it ---------- */
 .room-zen .zen-glows {
   position: absolute;
-  inset: clamp(0.4rem, 1.4vw, 0.7rem); /* the same box as the image inside the frame */
+  inset: var(--zen-frame-pad); /* the same box as the image inside the frame */
   border-radius: 1.1rem;
   overflow: hidden;
   pointer-events: none;
@@ -131,6 +133,29 @@
   border-radius: 50%;
   background: radial-gradient(circle closest-side, rgba(255, 243, 189, 0.85) 0%, rgba(255, 217, 122, 0.4) 35%, rgba(255, 217, 122, 0) 100%);
   will-change: opacity;
+}
+
+/* ---------- the novices: they walk on the painting's own wooden floor ----------
+   .zen-walk is laid over the painting's image box (the frame's padding is left out) and never takes clicks.
+   .zen-walk__stage is the band of the painting that is floor: from the foot of the altar (about 55% down)
+   to the rim of the lotus bowl (about 80% down). It is kept narrower than the painting at the sides, which
+   at the back are pillars, plants and stone lanterns, not floor. */
+.room-zen .zen-scene {
+  position: relative;
+  min-width: 0;
+}
+.room-zen .zen-walk {
+  position: absolute;
+  inset: var(--zen-frame-pad);
+  z-index: 1;
+  pointer-events: none;
+}
+.room-zen .zen-walk__stage {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 55.5%;
+  height: 24.5%;
 }
 
 /* ---------- the breathing card: ivory paper lit from within ---------- */

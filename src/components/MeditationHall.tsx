@@ -1,7 +1,9 @@
 "use client";
 import { memo, useState } from "react";
 import Breathing from "./Breathing";
-import RoomFloor from "./RoomFloor";
+import { useFloorPopulated } from "./CourtyardProvider";
+import RoomControls from "./RoomControls";
+import RoomStage from "./RoomStage";
 import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 import "./meditation-warm.css";
@@ -45,6 +47,13 @@ const FIREFLIES = [
 
 /** How many fireflies a phone keeps. The rest are hidden by .zen-firefly--extra, which also stops their animation. */
 const FIREFLIES_LITE = 6;
+
+/**
+ * The camera for the novices on the painting's wooden floor: low and nearly level, like the painter's own
+ * eye, so that the novices are drawn in the same perspective as the cushions they walk between.
+ * Where that floor lies on the painting is set in meditation-warm.css (.zen-walk__stage).
+ */
+const HALL_CAMERA = { y: 2.2, z: 7.5, look: 0.3 };
 
 /**
  * The scenery and the painting never change, but the hall re-renders at every phase of the breath
@@ -140,6 +149,39 @@ const Painting = memo(function Painting({ art, scene }: { art: string; scene: st
   );
 });
 
+/**
+ * The visitors in the hall are the real ones, guests included: they sit, or stand up and walk about, and those
+ * who sit breathe along with the guide (breath: its chest rise, 0 to 1). They are drawn over the painting's
+ * wooden floor, between the altar and the lotus bowl, not on a floor panel of their own. The layer never takes
+ * clicks itself: RoomStage reads them from the window, and only a click on the floor band walks our novice.
+ */
+function HallFloor({
+  label,
+  you,
+  breath,
+}: {
+  label: string;
+  you: string;
+  breath: number | null;
+}) {
+  const populated = useFloorPopulated();
+  if (!populated) return null;
+  return (
+    <div className="zen-walk">
+      <div className="zen-walk__stage">
+        <RoomStage
+          room="zen"
+          label={label}
+          className="absolute inset-0"
+          camera={HALL_CAMERA}
+          you={you}
+          breath={breath}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function MeditationHall({
   t,
   courtyard,
@@ -154,24 +196,21 @@ export default function MeditationHall({
       <RoomSign title={t.title} body={t.body} />
 
       <div className="corner corner--zen zen-layout text-center">
-        <Painting art={t.art} scene={t.scene} />
+        <div className="zen-scene">
+          <Painting art={t.art} scene={t.scene} />
+          <HallFloor label={t.floor} you={courtyard.you} breath={breath} />
+        </div>
 
         <div className="zen-side zen-stack">
           <div className="zen-card mx-auto w-full max-w-md pb-6">
             <Breathing t={t} onBreath={setBreath} />
           </div>
+          {/* Join, and stand up or sit down again. */}
+          <div className="text-wood-dark">
+            <RoomControls t={courtyard} withJoin />
+          </div>
         </div>
       </div>
-
-      {/* The visitors in the hall are the real ones, guests included: they sit on a cushion, or stand up and
-          walk about, and those who sit breathe along with the guide above. It is a direct child of the room,
-          like in the Three Jewels, so the floor gets the same full width instead of the narrow controls column. */}
-      <RoomFloor
-        room="zen"
-        label={t.floor}
-        courtyard={courtyard}
-        breath={breath}
-      />
     </section>
   );
 }
