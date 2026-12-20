@@ -1,10 +1,8 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import AncestorCard, { useAncestors } from "./AncestorCard";
-import { useFloorPopulated } from "./CourtyardProvider";
 import { Prayers } from "./MemorialCorner";
 import RoomFloor from "./RoomFloor";
-import MemorialStage from "./MemorialStage";
 import { useTemple } from "./TempleContext";
 import type { Ancestor } from "@/lib/ancestors";
 import { deities } from "@/lib/deities";
@@ -59,7 +57,6 @@ export default function CommunityMemorial({
   courtyard: Dictionary["courtyard"];
 }) {
   const { deity, setDeity, lit, offerIncense, bows } = useTemple();
-  const populated = useFloorPopulated();
   const { items, state } = useAncestors();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -94,18 +91,6 @@ export default function CommunityMemorial({
             height={H}
             fetchPriority="high"
             className="block h-auto w-full"
-          />
-
-          {/* The novices walk on the painted floor, between the cushions: the stage covers the whole painting.
-              Whenever anyone is in the courtyard, guests included, the visitors here are the real ones; with
-              nobody there, two novices pray. */}
-          <MemorialStage
-            label={memorial.scene}
-            className="absolute inset-0"
-            you={courtyard.you}
-            lit={burning}
-            bow={bows}
-            demo={!populated}
           />
 
           {locale !== "vi" && (
