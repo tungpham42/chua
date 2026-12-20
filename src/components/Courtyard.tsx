@@ -119,7 +119,12 @@ export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
   }
 
   return (
-    <section className="room room-yard">
+    // The painting is shorter than a screen, so drop the shared room's full-height
+    // minimum and deep bottom padding; they only left a blank band under the scene.
+    <section
+      className="room room-yard"
+      style={{ minHeight: 0, paddingBottom: "1rem" }}
+    >
       <Blossoms />
       <RoomSign title={t.title} body={t.body} />
       <div className="relative mx-auto max-w-5xl px-5 py-4 text-center">
@@ -295,7 +300,7 @@ export default function Courtyard({ t }: { t: Dictionary["courtyard"] }) {
           <li key={m.uid}>{m.name}</li>
         ))}
       </ul>
-      <p aria-hidden className="mt-3 text-center text-sm text-wood">
+      <p aria-hidden className="mt-3 mb-0 text-center text-sm text-wood">
         {t.hint} · {t.bell}
       </p>
     </section>
