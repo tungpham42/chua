@@ -24,6 +24,11 @@ export type TieuSpec = {
   /** The novice that stands for the person looking at the page. */
   you?: boolean;
   scale?: number;
+  /**
+   * Which way a seated novice faces: towards the Buddha statues at the back of the scene (the default), or
+   * towards the viewer. Standing novices turn as they walk, so this only applies to the seated poses.
+   */
+  facing?: "buddha" | "viewer";
 };
 
 export type Live = { breath: number | null; pulse: number; bow: number; lit: boolean };
@@ -149,6 +154,13 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   root.position.z = spec.z ?? 0;
   root.scale.setScalar(spec.scale ?? 1);
 
+  // A seated novice sits facing the Buddha, who is at the back of every scene. The figure hangs from its own group,
+  // turned half way round, so that the stages stay free to set root.rotation.y (the heading of a walk) as before.
+  const toBuddha = seated && spec.facing !== "viewer";
+  const turned = new THREE.Group();
+  if (toBuddha) turned.rotation.y = Math.PI;
+  root.add(turned);
+
   /** A solid with an ink outline: the cartoon look. */
   const solid = (geo: ThreeNS.BufferGeometry, color: string, out = 1.05) => {
     const g = new THREE.Group();
@@ -194,7 +206,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   const inner = new THREE.Group();
   inner.position.y = -HIP;
   pivot.add(inner);
-  root.add(pivot);
+  turned.add(pivot);
 
   // long robe in layers, crossed brown collar
   const profile = seated
@@ -367,7 +379,7 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     const slit = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: INK }));
     slit.position.set(0, -0.02, 0.2);
     mo.add(body, slit);
-    root.add(mo);
+    turned.add(mo);
     mallet = new THREE.Group();
     const stick = solid(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), "#a67c52", 1.2);
     stick.position.y = 0.2;
@@ -443,10 +455,10 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
     const bowAng = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.55 : 0;
     pivot.rotation.x = bowAng;
 
-    // head follows the pointer
+    // head follows the pointer (a novice who sits facing the Buddha keeps its eyes on him instead)
     let yaw = 0;
     let pitch = 0;
-    if (look && pose !== "sit" && !walking) {
+    if (look && pose !== "sit" && !toBuddha && !walking) {
       yaw = clamp(look.x - ndcX, -1, 1) * 0.55;
       pitch = clamp(-(look.y - 0.1), -1, 1) * 0.2;
     }
