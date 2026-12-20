@@ -8,8 +8,8 @@ import { roomPath, rooms, type Room } from "@/lib/pages";
 const roomIcons: Record<Room, IconName> = {
   cong: "home",
   san: "leaf",
-  "tam-phat": "drop",
   "chanh-dien": "temple",
+  "tam-phat": "drop",
   "tam-bao": "jewels",
   "niem-phat": "beads",
   "kinh-duong": "scroll",
@@ -50,12 +50,17 @@ export default function TempleNav({
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
-    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+    setCanShare(
+      typeof navigator !== "undefined" && typeof navigator.share === "function",
+    );
   }, []);
 
   const onShare = async () => {
     try {
-      await navigator.share({ title: document.title, url: window.location.href });
+      await navigator.share({
+        title: document.title,
+        url: window.location.href,
+      });
     } catch {
       // Dismissing the share sheet rejects with AbortError; nothing to do.
     }

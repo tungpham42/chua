@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import BathEffects from "./BathEffects";
 import BathStage from "./BathStage";
@@ -7,6 +8,7 @@ import RoomControls from "./RoomControls";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { pourWater } from "@/lib/water";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 /* Everything placed on the painting is measured in pixels of the painting. Both versions (tam-phat.webp and tam-phat-en.webp, whose signs are in English) are the same size and differ only in their signs. */
@@ -23,10 +25,15 @@ const place = ([l, t, w, h]: Box): CSSProperties => ({
 /** The infant Buddha, his lotus and the golden basin: tapping any of it pours a ladle. */
 const BASIN: Box = [1000, 300, 380, 410];
 
+/** The main hall (Chánh điện) across the courtyard, roof to steps: tapping it walks there. */
+const HALL: Box = [50, 100, 685, 435];
+
 export default function BuddhaBath({
+  lang,
   pages,
   t,
 }: {
+  lang: Locale;
   pages: Dictionary["pages"];
   t: Dictionary["courtyard"];
 }) {
@@ -66,6 +73,14 @@ export default function BuddhaBath({
 
           {/* the novices who are in this room walk about on the paving */}
           {populated && <BathStage label={t.novices} you={t.you} bow={bows} />}
+
+          <Link
+            href={`/${lang}/chanh-dien`}
+            className="hotspot"
+            style={place(HALL)}
+            aria-label={pages.names["chanh-dien"]}
+            title={pages.names["chanh-dien"]}
+          />
 
           <button
             type="button"
