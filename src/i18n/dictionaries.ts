@@ -177,6 +177,7 @@ const en = {
     signLeft: "Community Memorial",
     signRight: "In Reverent Memory: Gratitude and Filial Devotion",
     lanterns: "Memorial lanterns",
+    floor: "Novices in the community memorial hall",
   },
   memorial: {
     nav: "Remembrance",
@@ -535,6 +536,7 @@ const vi: Dictionary = {
     signLeft: "Khu Tưởng Niệm Cộng Đồng",
     signRight: "Thành Kính Tưởng Niệm Tri Ân – Báo Hiếu",
     lanterns: "Đèn tưởng niệm",
+    floor: "Các chú tiểu trong khu tưởng niệm cộng đồng",
   },
   memorial: {
     nav: "Tưởng niệm",

@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react";
 import AncestorCard, { useAncestors } from "./AncestorCard";
 import { useFloorPopulated } from "./CourtyardProvider";
 import { Prayers } from "./MemorialCorner";
-import RoomControls from "./RoomControls";
+import RoomFloor from "./RoomFloor";
 import MemorialStage from "./MemorialStage";
 import { useTemple } from "./TempleContext";
 import type { Ancestor } from "@/lib/ancestors";
@@ -197,10 +197,18 @@ export default function CommunityMemorial({
         >
           {burning ? memorial.burning : memorial.incense}
         </button>
-        <div className="mt-3">
-          <RoomControls t={courtyard} withJoin />
-        </div>
       </div>
+
+      {/* The room's own floor, as in the other halls: whoever is in the memorial stands here praying (the
+          incense follows the burner above), and it holds the buttons to join, stand up and sit down. */}
+      <RoomFloor
+        room="memorial"
+        label={t.floor}
+        courtyard={courtyard}
+        standing="pray"
+        lit={burning}
+        bow={bows}
+      />
 
       {/* Keyed by statue, so a chosen prayer and its list never carry over to another altar. */}
       <div className="mx-auto mt-10 max-w-2xl px-3">
