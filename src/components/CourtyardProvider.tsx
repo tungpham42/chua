@@ -24,7 +24,7 @@ import {
 } from "@/lib/courtyard";
 import { clampFloor, isPose, POSE_EVENT, type Pose, type Room, type Stance } from "@/lib/room";
 
-export type Visitor = Move & { uid: string; name: string };
+export type Visitor = Move & { uid: string; name: string; gender?: Gender };
 
 /** What the server says about a member when they join: their name, their last place and their last pose. */
 type MemberInfo = Partial<Visitor> & { pose?: unknown };
@@ -110,7 +110,7 @@ type Ctx = {
   /** Our own uid once entered. */
   me: string | null;
   /** Who is in the courtyard now, ourselves included. */
-  members: { uid: string; name: string }[];
+  members: { uid: string; name: string; gender?: Gender }[];
   /** Where each member is heading. Read every frame, so it is a ref and does not re-render. */
   visitors: React.RefObject<Map<string, Visitor>>;
   /** True until the visitor has said their gender, which decides the list their name comes from. */
@@ -397,6 +397,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             Object.keys(channel.members.members).map((uid) => ({
               uid,
               name: visitors.current.get(uid)?.name ?? "",
+              gender: visitors.current.get(uid)?.gender,
             })),
           );
         /** Applies a position unless we already know a newer one. */
@@ -428,6 +429,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
               at: 0,
             });
           else if (info?.name) known.name = info.name;
+          const added = visitors.current.get(uid)!;
+          if (isGender(info?.gender)) added.gender = info.gender;
           if (
             info?.u !== undefined &&
             info.v !== undefined &&
@@ -549,7 +552,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           });
           if (res.ok && !stop) {
             const { members: list } = (await res.json()) as {
-              members: ({ uid: string; name?: string; pose?: Pose } & Partial<Move>)[];
+              members: ({ uid: string; name?: string; gender?: Gender; pose?: Pose } & Partial<Move>)[];
             };
             const ids = new Set(list.map((m) => m.uid));
             for (const uid of visitors.current.keys())
@@ -565,6 +568,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
                 };
                 visitors.current.set(m.uid, v);
               }
+              if (isGender(m.gender)) v.gender = m.gender;
               if (
                 m.u !== undefined &&
                 m.v !== undefined &&
@@ -592,9 +596,9 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             // Only re-render when the people changed, not for every step they take.
             setMembers((old) =>
               old.length === list.length &&
-              old.every((o, i) => o.uid === list[i].uid && o.name === (list[i].name ?? ""))
+              old.every((o, i) => o.uid === list[i].uid && o.name === (list[i].name ?? "") && o.gender === list[i].gender)
                 ? old
-                : list.map((m) => ({ uid: m.uid, name: m.name ?? "" })),
+                : list.map((m) => ({ uid: m.uid, name: m.name ?? "", gender: m.gender })),
             );
           }
         } catch {

@@ -179,7 +179,8 @@ export default function RoomStage({
         for (const [uid, at] of here) {
           const own = uid === now.me;
           let body = bodies.get(uid);
-          if (body && (body.sitting !== at.sitting || body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing))) {
+          const gender = visitors.current.get(uid)?.gender;
+          if (body && (body.sitting !== at.sitting || body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing) || body.tieu.spec.gender !== gender)) {
             // keep the place and heading across the change, so that standing up does not jump
             const keep = { nx: body.nx, z: body.z, heading: body.heading };
             discard(uid, body);
@@ -196,7 +197,7 @@ export default function RoomStage({
 
       function make(uid: string, sitting: boolean, own: boolean, now: typeof latest.current) {
         const live: Live = { breath: now.breath, pulse: 0, bow: own ? now.bow : 0, lit: now.lit };
-        const tieu = build(THREE, { pose: sitting ? "sit" : now.standing, x: 0, you: own, scale: NOVICE_SCALE }, hashUid(uid) % 12, sh, live);
+        const tieu = build(THREE, { pose: sitting ? "sit" : now.standing, x: 0, you: own, scale: NOVICE_SCALE, gender: visitors.current.get(uid)?.gender }, hashUid(uid) % 12, sh, live);
         scene.add(tieu.root);
         const name = visitors.current.get(uid)?.name ?? "";
         const span = document.createElement("span");

@@ -79,8 +79,8 @@ export default function MemorialCorner({
                 lit={burning}
                 bow={bows}
                 tieus={[
-                  { pose: "pray", x: -0.5, z: 0 },
-                  { pose: "pray", x: 0.5, z: 0.1, you: true, name: you },
+                  { pose: "pray", x: -0.5, z: 0, gender: "male" },
+                  { pose: "pray", x: 0.5, z: 0.1, you: true, name: you, gender: "female" },
                 ]}
               />
             )}

@@ -122,13 +122,13 @@ export default function CourtyardStage({
         for (const visitor of visitors.current.values()) {
           let body = bodies.get(visitor.uid);
           const own = visitor.uid === latest.current.me;
-          if (body && !!body.tieu.spec.you !== own) {
+          if (body && (!!body.tieu.spec.you !== own || body.tieu.spec.gender !== visitor.gender)) {
             discard(visitor.uid, body);
             body = undefined;
           }
           if (body) continue;
           const live: Live = { breath: null, pulse: 0, bow: own ? latest.current.bow : 0, lit: false };
-          const tieu = build(THREE, { pose: "greet", x: 0, you: own }, hashUid(visitor.uid) % 12, sh, live);
+          const tieu = build(THREE, { pose: "greet", x: 0, you: own, gender: visitor.gender }, hashUid(visitor.uid) % 12, sh, live);
           scene.add(tieu.root);
           const span = document.createElement("span");
           span.textContent = own ? `${visitor.name} (${latest.current.you})` : visitor.name;

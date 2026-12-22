@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
+import type { Gender } from "@/lib/courtyard";
+import { GENDER_ROBES, HAIR, RIBBON } from "@/lib/novice";
 import { watchFloorGestures } from "@/lib/floorGestures";
 import { createRenderer, damp, pickNear, releaseRenderer, sideReach, startLoop, trackLook, turnToward } from "@/lib/stage";
 
@@ -23,6 +25,8 @@ export type TieuSpec = {
   name?: string;
   /** The novice that stands for the person looking at the page. */
   you?: boolean;
+  /** A boy wears a forelock and blue-grey, a girl two hair buns and rose. Leave out for the plain look. */
+  gender?: Gender;
   scale?: number;
   /**
    * Which way a seated novice faces: towards the Buddha statues at the back of the scene (the default), or
@@ -143,10 +147,11 @@ export type Tieu = {
 };
 
 export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: Live): Tieu {
-  const { pose } = spec;
+  const { pose, gender } = spec;
   const seated = pose === "sit" || pose === "chant";
   const skin = SKINS[idx % SKINS.length];
-  const [robeColor, shade] = ROBES[idx % ROBES.length];
+  const robes = gender ? GENDER_ROBES[gender] : ROBES;
+  const [robeColor, shade] = robes[idx % robes.length];
   /** Eyes closed in calm for quiet poses, curved up in laughter for the others. */
   const serene = pose === "sit" || pose === "chant" || pose === "pray";
 
@@ -286,6 +291,31 @@ export function build(THREE: T, spec: TieuSpec, idx: number, sh: Shared, live: L
   }
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), sh.mat("#f2b89c"));
   onFace(nose, 0, -0.07, 0.004);
+  // a boy keeps the forelock (chỏm) on a shaven head; a girl ties two buns (trái đào) and has lashes
+  if (gender === "male") {
+    const patch = solid(new THREE.SphereGeometry(0.15, 16, 12), HAIR, 1.08);
+    patch.scale.set(1, 0.55, 0.9);
+    patch.position.set(0, 0.45, 0.19);
+    const tuft = solid(new THREE.ConeGeometry(0.085, 0.27, 12), HAIR, 1.1);
+    tuft.position.set(0.03, 0.56, 0.22);
+    tuft.rotation.set(0.45, 0, -0.35);
+    headPivot.add(patch, tuft);
+  } else if (gender === "female") {
+    for (const s of [-1, 1]) {
+      const bun = solid(new THREE.SphereGeometry(0.16, 16, 12), HAIR, 1.08);
+      bun.position.set(s * 0.43, 0.42, 0);
+      const tie = solid(new THREE.TorusGeometry(0.1, 0.035, 8, 20), RIBBON, 1.08);
+      tie.position.set(s * 0.36, 0.35, 0);
+      // turn the ring to face out along the line from the middle of the head to the bun
+      tie.lookAt(s * 0.72, 0.7, 0);
+      headPivot.add(bun, tie);
+      const lash = new THREE.Group();
+      const stroke = flat(new THREE.PlaneGeometry(0.065, 0.018), INK);
+      stroke.rotation.z = s * 0.6;
+      lash.add(stroke);
+      onFace(lash, s * 0.275, 0.045, 0.022);
+    }
+  }
   const mouth = new THREE.Group();
   if (pose === "sit" || pose === "pray") {
     mouth.add(arc(0.07, 0.014, "#a04a3c", true));

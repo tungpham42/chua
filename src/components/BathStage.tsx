@@ -152,13 +152,14 @@ export default function BathStage({
         for (const [uid, spot] of here) {
           const own = uid === latest.current.me;
           let body = bodies.get(uid);
-          if (body && !!body.tieu.spec.you !== own) {
+          const gender = visitors.current.get(uid)?.gender;
+          if (body && (!!body.tieu.spec.you !== own || body.tieu.spec.gender !== gender)) {
             discard(uid, body);
             body = undefined;
           }
           if (body) continue;
           const live: Live = { breath: null, pulse: 0, bow: own ? latest.current.bow : 0, lit: false };
-          const tieu = build(THREE, { pose: "greet", x: 0, you: own }, hashUid(uid) % 12, sh, live);
+          const tieu = build(THREE, { pose: "greet", x: 0, you: own, gender }, hashUid(uid) % 12, sh, live);
           scene.add(tieu.root);
           const name = visitors.current.get(uid)?.name ?? "";
           const span = document.createElement("span");

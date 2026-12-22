@@ -68,9 +68,9 @@ const toPose = (x: number, y: number) => ({
 });
 
 /** Where the two novices stand when nobody is in the courtyard: a pair praying before the burner. */
-const DEMO = [
-  { uid: "demo-1", x: 700, y: 862, own: false },
-  { uid: "demo-2", x: 972, y: 868, own: true },
+const DEMO: { uid: string; x: number; y: number; own: boolean; gender: "male" | "female" }[] = [
+  { uid: "demo-1", x: 700, y: 862, own: false, gender: "male" },
+  { uid: "demo-2", x: 972, y: 868, own: true, gender: "female" },
 ];
 
 type Here = { sitting: boolean; x: number; y: number; own: boolean };
@@ -174,10 +174,13 @@ export default function MemorialStage({
         bodies.delete(uid);
       }
 
+      const genderOf = (uid: string) =>
+        demo ? DEMO.find((d) => d.uid === uid)?.gender : visitors.current.get(uid)?.gender;
+
       function make(uid: string, at: Here, now: typeof latest.current): Body {
         const live: Live = { breath: null, pulse: 0, bow: at.own ? now.bow : 0, lit: now.lit };
         const pose = at.sitting ? "sit" : now.standing;
-        const tieu = build(THREE, { pose, x: 0, you: at.own }, hashUid(uid) % 12, sh, live);
+        const tieu = build(THREE, { pose, x: 0, you: at.own, gender: genderOf(uid) }, hashUid(uid) % 12, sh, live);
         scene.add(tieu.root);
         const name = demo ? "" : (visitors.current.get(uid)?.name ?? "");
         const span = document.createElement("span");
@@ -200,7 +203,7 @@ export default function MemorialStage({
         for (const [uid, body] of bodies) if (!here.has(uid)) discard(uid, body);
         for (const [uid, at] of here) {
           let body = bodies.get(uid);
-          if (body && (body.sitting !== at.sitting || body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing) || !!body.tieu.spec.you !== at.own)) {
+          if (body && (body.sitting !== at.sitting || body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing) || !!body.tieu.spec.you !== at.own || body.tieu.spec.gender !== genderOf(uid))) {
             // keep the place and heading across the change, so that standing up does not jump
             const keep = { x: body.x, y: body.y, heading: body.heading };
             discard(uid, body);

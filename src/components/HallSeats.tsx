@@ -1,7 +1,8 @@
 "use client";
 import { useCourtyard } from "./CourtyardProvider";
 import GenderChoice from "./GenderChoice";
-import { hashUid } from "@/lib/courtyard";
+import { hashUid, type Gender } from "@/lib/courtyard";
+import { GENDER_ROBES, HAIR, RIBBON } from "@/lib/novice";
 import { sitsInHall } from "@/lib/room";
 import { seatVisitors } from "@/lib/seats";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -14,8 +15,10 @@ import type { Dictionary } from "@/i18n/dictionaries";
 const ROBES = ["#c9bec2", "#c2bdca", "#cdc1ba"];
 
 /** A brown cloth cushion (bồ đoàn), with a novice on it when the seat is taken, seen from behind. */
-function Seat({ uid, own }: { uid: string | null; own: boolean }) {
+function Seat({ uid, own, gender }: { uid: string | null; own: boolean; gender?: Gender }) {
   const h = uid ? hashUid(uid) : 0;
+  const robe = gender ? GENDER_ROBES[gender][h % 3][0] : ROBES[h % ROBES.length];
+  const belt = gender ? GENDER_ROBES[gender][h % 3][1] : "#a99da3";
   return (
     <svg viewBox="0 0 100 100" aria-hidden className="w-16 md:w-24">
       {own && <ellipse cx="50" cy="80" rx="48" ry="19" fill="none" stroke="#d9a441" strokeWidth="3" />}
@@ -28,17 +31,25 @@ function Seat({ uid, own }: { uid: string | null; own: boolean }) {
       {uid && (
         <g stroke="#8d6a58" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
           {/* seen from behind: crossed legs, the back of the robe and wide sleeves hanging at the sides */}
-          <path d="M20 76 C20 67 32 65 36 58 C39 47 61 47 64 58 C68 65 80 67 80 76 C70 84 30 84 20 76Z" fill={ROBES[h % ROBES.length]} />
+          <path d="M20 76 C20 67 32 65 36 58 C39 47 61 47 64 58 C68 65 80 67 80 76 C70 84 30 84 20 76Z" fill={robe} />
           <path d="M39 53 C31 58 30 68 37 71 M61 53 C69 58 70 68 63 71" fill="none" />
           {/* the seam down the back, the belt tied round the waist and the collar at the nape */}
           <path d="M50 54 V80" fill="none" strokeOpacity=".5" />
-          <path d="M32 67 C42 71 58 71 68 67" fill="none" stroke="#a99da3" strokeWidth="2.6" />
+          <path d="M32 67 C42 71 58 71 68 67" fill="none" stroke={belt} strokeWidth="2.6" />
           <path d="M38 50 C45 56 55 56 62 50" fill="none" stroke="#80573a" strokeWidth="3.5" />
           {/* big shaven head and ears, with no face to show */}
           <circle cx="30.5" cy="33" r="4.5" fill="#ffdcc6" />
           <circle cx="69.5" cy="33" r="4.5" fill="#ffdcc6" />
           <ellipse cx="50" cy="29" rx="20" ry="19" fill="#ffe0cb" />
           <path d="M39 20 C45 15 55 15 61 20" fill="none" stroke="#fff3e8" strokeWidth="2.2" />
+          {gender === "male" && <path d="M44 12 C44 6 50 1 58 3 C53 5 55 8 56 12 C52 15 48 15 44 12Z" fill={HAIR} />}
+          {gender === "female" &&
+            [32, 68].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy="14" r="7.5" fill={HAIR} />
+                <path d={x < 50 ? "M32 22 L40 15" : "M68 22 L60 15"} fill="none" stroke={RIBBON} strokeWidth="3.5" />
+              </g>
+            ))}
         </g>
       )}
     </svg>
@@ -53,7 +64,7 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
   const sitting = members.filter((m) => sitsInHall(poses.current.get(m.uid)));
   void poseVersion;
   const seats = seatVisitors(sitting.map((m) => m.uid));
-  const names = new Map(members.map((m) => [m.uid, m.name]));
+  const byUid = new Map(members.map((m) => [m.uid, m]));
 
   return (
     <div className="mx-auto max-w-3xl rounded-3xl border-4 border-double border-gold-dark/60 bg-cream-deep px-3 py-6 text-wood-dark md:px-6">
@@ -77,10 +88,10 @@ export default function HallSeats({ t, courtyard }: { t: Dictionary["hall"]; cou
           const aisle = `${i % 4 === 1 ? "max-md:pr-3" : ""} ${i % 4 === 2 ? "max-md:pl-3" : ""} ${i % 6 === 2 ? "md:pr-5" : ""} ${i % 6 === 3 ? "md:pl-5" : ""}`;
           return (
             <li key={i} aria-hidden={uid === null} className={`flex flex-col items-center ${aisle}`}>
-              <Seat uid={uid} own={own} />
+              <Seat uid={uid} own={own} gender={uid ? byUid.get(uid)?.gender : undefined} />
               {uid !== null && (
                 <span className={`mt-1 whitespace-nowrap rounded-full px-1.5 text-[0.68rem] md:px-2 md:text-xs ${own ? "bg-gold font-semibold" : "bg-ivory/90 text-wood"}`}>
-                  {names.get(uid)}
+                  {byUid.get(uid)?.name}
                   {own && <span className="max-md:block"> ({courtyard.you})</span>}
                 </span>
               )}

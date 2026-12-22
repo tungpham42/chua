@@ -4,18 +4,18 @@ import type { Pose } from "@/lib/room";
 import { db } from "@/lib/firebase-admin";
 import { posesOf } from "@/lib/poses";
 import { pusher } from "@/lib/pusher";
-import { namesOf } from "@/lib/usernames";
+import { profilesOf, type Profile } from "@/lib/usernames";
 
 // A presence channel can only be joined by signing in, but a guest who has not entered the courtyard
 // should still see who is there. This is that view: the channel's current members, where they stand in the courtyard and how they sit or stand in the rooms.
-// It is read-only, and holds nothing that members do not already see of each other (a uid, a name and a place).
+// It is read-only, and holds nothing that members do not already see of each other (a uid, a name, a gender and a place).
 
 /** A presence channel holds at most this many members. */
 const MAX_MEMBERS = 100;
 /** Every guest polls this, so one answer is shared for a few seconds instead of asking Pusher each time. */
 const CACHE_MS = 3000;
 
-type Member = { uid: string; name?: string; pose?: Pose } & Partial<Move>;
+type Member = { uid: string; pose?: Pose } & Partial<Profile> & Partial<Move>;
 let cached: { at: number; members: Member[] } | undefined;
 let pending: Promise<Member[]> | undefined;
 
@@ -35,8 +35,8 @@ async function load(): Promise<Member[]> {
     }
   // Where each one sits or stands in the rooms, so that a guest sees the hall as the members do.
   const poses = await posesOf(ids);
-  const names = await namesOf(ids);
-  return ids.map((uid) => ({ uid, name: names.get(uid), ...spots.get(uid), pose: poses.get(uid) }));
+  const profiles = await profilesOf(ids);
+  return ids.map((uid) => ({ uid, ...profiles.get(uid), ...spots.get(uid), pose: poses.get(uid) }));
 }
 
 /** Who is in the courtyard now, with the last place of each. No sign-in needed. */
