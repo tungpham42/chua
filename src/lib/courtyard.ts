@@ -3,6 +3,8 @@
 /** A Pusher presence channel: its member list is exactly who is in the courtyard now. */
 export const COURTYARD_CHANNEL = "presence-courtyard";
 export const MOVE_EVENT = "move";
+/** A member changed gender, and with it perhaps their name. */
+export const PROFILE_EVENT = "profile";
 
 /** A place on the courtyard grounds: u runs left to right, v from the far edge to the near one, both 0 to 1. */
 export type Spot = { u: number; v: number };
@@ -41,6 +43,9 @@ export const nameBank = {
 export type Gender = keyof typeof nameBank;
 export const isGender = (value: unknown): value is Gender =>
   value === "male" || value === "female";
+
+/** A visitor's name and gender. changedAt is set once they have switched, so that an older copy never wins. */
+export type Profile = { name: string; gender?: Gender; changedAt?: number };
 
 /** Pairs that read as an everyday word or a title rather than a name. Add to this list after review. */
 const excluded = new Set([

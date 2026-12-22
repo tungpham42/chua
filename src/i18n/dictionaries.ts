@@ -32,6 +32,9 @@ const en = {
     chooseGender: "Choose your gender to receive a name and step inside",
     male: "Male",
     female: "Female",
+    changeGender: "Your novice’s gender",
+    changeGenderHint: "Switching may give you a new name.",
+    changeGenderError: "Could not switch. Wait a moment and try again.",
     joining: "Stepping into the courtyard…",
     retry: "Try again",
     joinError:
@@ -329,17 +332,20 @@ const en = {
     body: "This altar is for our family. Please sign in with Google to enter.",
     signIn: "Sign in with Google",
     signOut: "Sign out",
-    notAllowed: "{email} is not on the family list. Please choose another account.",
+    notAllowed:
+      "{email} is not on the family list. Please choose another account.",
     loading: "Loading…",
     error: "Could not sign in. Please try again.",
-    popupBlocked: "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+    popupBlocked:
+      "Your browser blocked the sign-in window. Allow pop-ups and try again.",
   },
   admin: {
     title: "Admin",
     signIn: "Sign in with Google",
     signOut: "Sign out",
     signInError: "Could not sign in. Please try again.",
-    popupBlocked: "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+    popupBlocked:
+      "Your browser blocked the sign-in window. Allow pop-ups and try again.",
     notAllowed: "{email} is not allowed here. Please choose another account.",
     forbidden: "This account is not allowed here.",
     loading: "Loading…",
@@ -394,6 +400,9 @@ const vi: Dictionary = {
     chooseGender: "Chọn giới tính để nhận tên và vào sân chùa",
     male: "Nam",
     female: "Nữ",
+    changeGender: "Giới tính của bạn",
+    changeGenderHint: "Đổi giới tính có thể đổi cả tên của bạn.",
+    changeGenderError: "Chưa đổi được. Hãy chờ một chút rồi thử lại.",
     joining: "Đang vào sân chùa…",
     retry: "Thử lại",
     joinError: "Chưa vào được sân chùa. Hãy kiểm tra kết nối mạng rồi thử lại.",
@@ -689,17 +698,20 @@ const vi: Dictionary = {
     body: "Đây là góc thờ riêng của gia đình. Mời đăng nhập bằng Google để vào.",
     signIn: "Đăng nhập bằng Google",
     signOut: "Đăng xuất",
-    notAllowed: "{email} không có trong danh sách gia đình. Mời chọn tài khoản khác.",
+    notAllowed:
+      "{email} không có trong danh sách gia đình. Mời chọn tài khoản khác.",
     loading: "Đang tải…",
     error: "Chưa đăng nhập được. Mời thử lại.",
-    popupBlocked: "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
+    popupBlocked:
+      "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
   },
   admin: {
     title: "Quản trị",
     signIn: "Đăng nhập bằng Google",
     signOut: "Đăng xuất",
     signInError: "Chưa đăng nhập được. Mời thử lại.",
-    popupBlocked: "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
+    popupBlocked:
+      "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
     notAllowed: "{email} không có quyền vào đây. Mời chọn tài khoản khác.",
     forbidden: "Tài khoản này không có quyền vào đây.",
     loading: "Đang tải…",

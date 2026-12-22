@@ -17,14 +17,16 @@ import {
   hashUid,
   isGender,
   MOVE_EVENT,
+  PROFILE_EVENT,
   spawnFor,
   type Gender,
   type Move,
+  type Profile,
   type Spot,
 } from "@/lib/courtyard";
 import { clampFloor, isPose, POSE_EVENT, type Pose, type Room, type Stance } from "@/lib/room";
 
-export type Visitor = Move & { uid: string; name: string; gender?: Gender };
+export type Visitor = Move & Profile & { uid: string };
 
 /** What the server says about a member when they join: their name, their last place and their last pose. */
 type MemberInfo = Partial<Visitor> & { pose?: unknown };
@@ -117,6 +119,10 @@ type Ctx = {
   needsGender: boolean;
   /** Steps into the courtyard. Does nothing while the gender is unknown: pass it the first time. */
   enter: (gender?: Gender) => void;
+  /** Our own gender, once we are in. */
+  myGender: Gender | undefined;
+  /** Switches our gender, for everyone to see. Resolves to false if it could not be done. */
+  changeGender: (gender: Gender) => Promise<boolean>;
   moveTo: (spot: Spot) => void;
   /** How every member sits or stands in the rooms. Read every frame, so it is a ref and does not re-render. */
   poses: React.RefObject<Map<string, Pose>>;
@@ -321,6 +327,46 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     [flush],
   );
 
+  /** Takes on a member's name and gender, unless we already know a newer change. */
+  const applyProfile = useCallback((uid: string, profile: Partial<Profile>) => {
+    const v = visitors.current.get(uid);
+    if (!v || (profile.changedAt ?? 0) < (v.changedAt ?? 0)) return;
+    if (profile.name) v.name = profile.name;
+    if (isGender(profile.gender)) v.gender = profile.gender;
+    if (profile.changedAt) v.changedAt = profile.changedAt;
+    // Another tab may have switched us: remember what we are now.
+    if (uid === meRef.current && v.gender) {
+      gender.current = v.gender;
+      rememberGender(v.gender);
+    }
+    const { name, gender: now } = v;
+    setMembers((old) =>
+      old.some((m) => m.uid === uid && (m.name !== name || m.gender !== now))
+        ? old.map((m) => (m.uid === uid ? { uid, name, gender: now } : m))
+        : old,
+    );
+  }, []);
+
+  const changeGender = useCallback(
+    async (next: Gender) => {
+      const uid = meRef.current;
+      if (!uid) return false;
+      try {
+        const res = await fetch("/api/courtyard/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
+          body: JSON.stringify({ gender: next }),
+        });
+        if (!res.ok) return false;
+        applyProfile(uid, (await res.json()) as Profile);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [applyProfile],
+  );
+
   const enter = useCallback(
     async (chosen?: Gender) => {
       if (busy.current) return;
@@ -420,17 +466,14 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
          * The pose in their info is as it was when they joined, so a later one that we know of stays.
          */
         const add = (uid: string, info?: MemberInfo) => {
-          const known = visitors.current.get(uid);
-          if (!known)
+          if (!visitors.current.has(uid))
             visitors.current.set(uid, {
               uid,
-              name: info?.name ?? "",
+              name: "",
               ...spawnFor(uid),
               at: 0,
             });
-          else if (info?.name) known.name = info.name;
-          const added = visitors.current.get(uid)!;
-          if (isGender(info?.gender)) added.gender = info.gender;
+          if (info) applyProfile(uid, info);
           if (
             info?.u !== undefined &&
             info.v !== undefined &&
@@ -453,6 +496,18 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             // Everyone is shown seated, until they next sit or stand.
           }
         };
+        /** The member list's names and genders date from when each one joined: ask for those of now. */
+        const fetchProfiles = async (ids: string[]) => {
+          try {
+            const res = await fetch(`/api/courtyard/profile?ids=${ids.join(",")}`, {
+              headers: { Authorization: `Bearer ${await idToken()}` },
+            });
+            if (res.ok)
+              for (const [uid, profile] of Object.entries<Profile>(await res.json())) applyProfile(uid, profile);
+          } catch {
+            // Everyone keeps the look they joined with, until they next change it.
+          }
+        };
         const channel = client.subscribe(COURTYARD_CHANNEL) as PresenceChannel;
         channel.bind("pusher:subscription_error", fail);
         // Fires again after a reconnection, with a fresh member list.
@@ -464,6 +519,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           everJoined = true;
           meRef.current = user.uid;
           setMe(user.uid);
+          const mineNow = visitors.current.get(user.uid);
+          if (mineNow) applyProfile(user.uid, mineNow);
           sync(channel);
           setStatus("joined");
           rememberJoined();
@@ -500,6 +557,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           setPoseVersion((n) => n + 1);
           flushPose();
           fetchPoses(ids.filter((uid) => uid !== user.uid));
+          fetchProfiles(ids);
           try {
             const res = await fetch(`/api/courtyard?ids=${ids.join(",")}`, {
               headers: { Authorization: `Bearer ${await idToken()}` },
@@ -523,6 +581,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           if (poses.current.delete(m.id)) setPoseVersion((n) => n + 1);
           sync(channel);
         });
+        channel.bind(PROFILE_EVENT, ({ uid, ...profile }: Profile & { uid: string }) => applyProfile(uid, profile));
         channel.bind(POSE_EVENT, ({ uid, ...pose }: Pose & { uid: string }) => {
           if (uid !== meRef.current) placePose(uid, pose);
         });
@@ -533,7 +592,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         fail();
       }
     },
-    [leave, flushPose],
+    [leave, flushPose, applyProfile],
   );
 
   // A guest who has not entered (or cannot, like the admin) is not on the presence channel, which needs a
@@ -552,7 +611,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
           });
           if (res.ok && !stop) {
             const { members: list } = (await res.json()) as {
-              members: ({ uid: string; name?: string; gender?: Gender; pose?: Pose } & Partial<Move>)[];
+              members: ({ uid: string; pose?: Pose } & Partial<Profile> & Partial<Move>)[];
             };
             const ids = new Set(list.map((m) => m.uid));
             for (const uid of visitors.current.keys())
@@ -562,13 +621,13 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
               if (!v) {
                 v = {
                   uid: m.uid,
-                  name: m.name ?? "",
+                  name: "",
                   ...spawnFor(m.uid),
                   at: 0,
                 };
                 visitors.current.set(m.uid, v);
               }
-              if (isGender(m.gender)) v.gender = m.gender;
+              applyProfile(m.uid, m);
               if (
                 m.u !== undefined &&
                 m.v !== undefined &&
@@ -594,11 +653,15 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
             }
             if (changed) setPoseVersion((n) => n + 1);
             // Only re-render when the people changed, not for every step they take.
+            const people = list.map(({ uid }) => {
+              const v = visitors.current.get(uid)!;
+              return { uid, name: v.name, gender: v.gender };
+            });
             setMembers((old) =>
-              old.length === list.length &&
-              old.every((o, i) => o.uid === list[i].uid && o.name === (list[i].name ?? "") && o.gender === list[i].gender)
+              old.length === people.length &&
+              old.every((o, i) => o.uid === people[i].uid && o.name === people[i].name && o.gender === people[i].gender)
                 ? old
-                : list.map((m) => ({ uid: m.uid, name: m.name ?? "", gender: m.gender })),
+                : people,
             );
           }
         } catch {
@@ -620,7 +683,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [status]);
+  }, [status, applyProfile]);
 
   // Back on a page of either language after having entered: step in again, so the visitor stays in the
   // one courtyard (the channel is shared by every language) instead of vanishing for the others.
@@ -651,7 +714,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CourtyardCtx.Provider
-      value={{ status, me, members, visitors, needsGender, enter, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
+      value={{ status, me, members, visitors, needsGender, enter, myGender: members.find((m) => m.uid === me)?.gender, changeGender, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
     >
       {children}
     </CourtyardCtx.Provider>

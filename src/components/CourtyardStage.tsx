@@ -126,7 +126,12 @@ export default function CourtyardStage({
             discard(visitor.uid, body);
             body = undefined;
           }
-          if (body) continue;
+          if (body) {
+            // the name can change without the look, or arrive late
+            const tag = own ? `${visitor.name} (${latest.current.you})` : visitor.name;
+            if (body.label.textContent !== tag) body.label.textContent = tag;
+            continue;
+          }
           const live: Live = { breath: null, pulse: 0, bow: own ? latest.current.bow : 0, lit: false };
           const tieu = build(THREE, { pose: "greet", x: 0, you: own, gender: visitor.gender }, hashUid(visitor.uid) % 12, sh, live);
           scene.add(tieu.root);

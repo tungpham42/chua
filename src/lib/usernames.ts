@@ -1,23 +1,32 @@
 import "server-only";
 import { db } from "./firebase-admin";
-import { buddhistNames, nameCandidate, type Gender } from "./courtyard";
+import { buddhistNames, nameCandidate, type Gender, type Profile } from "./courtyard";
 
 // Who holds which name. `usernames/{uid}` is a visitor's name; `names/{name}` reserves it, so that no two
 // visitors are ever given the same one.
 const holder = (uid: string) => db.collection("usernames").doc(uid);
 const reservation = (name: string) => db.collection("names").doc(name);
 
-export type Profile = { name: string; gender?: Gender };
+export type { Profile };
+
+/** The least time between two changes of gender by one visitor. */
+const CHANGE_GAP_MS = 3000;
+
+const profileFrom = (data: FirebaseFirestore.DocumentData): Profile => ({
+  name: data.name as string,
+  gender: data.gender as Gender | undefined,
+  ...(data.changedAt && { changedAt: data.changedAt as number }),
+});
 
 /**
- * The visitor's name and gender, reserving a free one the first time. Once a name has been given for a gender it stays.
+ * The visitor's name and gender, reserving a free one the first time. Asking again changes neither: see changeGender.
  * A name given before visitors were asked is kept if it is on the chosen list, and replaced if it is not.
  * Returns null for a visitor with no name yet who has not said their gender.
  */
 export function claimName(uid: string, gender: Gender | null): Promise<Profile | null> {
   return db.runTransaction(async (tx) => {
     const held = (await tx.get(holder(uid))).data();
-    if (held && (held.gender || !gender)) return { name: held.name as string, gender: held.gender as Gender | undefined };
+    if (held && (held.gender || !gender)) return profileFrom(held);
     if (!gender) return null;
     const old = held?.name as string | undefined;
     // A numbered name ("Minh An 2") belongs to the same list as the name without its number.
@@ -37,11 +46,38 @@ export function claimName(uid: string, gender: Gender | null): Promise<Profile |
   });
 }
 
+/**
+ * Switches a visitor's gender. Their name is kept if it is also on the other list; otherwise it is released
+ * and they get one from that list. Returns "none" for a visitor with no name yet, "soon" if they switch too fast.
+ */
+export function changeGender(uid: string, gender: Gender): Promise<Profile | "none" | "soon"> {
+  return db.runTransaction(async (tx) => {
+    const held = (await tx.get(holder(uid))).data();
+    if (!held) return "none";
+    if (held.gender === gender) return profileFrom(held);
+    const changedAt = Date.now();
+    if (changedAt - (held.changedAt ?? 0) < CHANGE_GAP_MS) return "soon";
+    const old = held.name as string;
+    // Every read comes before the writes, as a Firestore transaction requires.
+    let name = old;
+    if (!buddhistNames[gender].includes(old.replace(/ \d+$/, ""))) {
+      for (let attempt = 0; ; attempt++) {
+        name = nameCandidate(uid, gender, attempt);
+        if (!(await tx.get(reservation(name))).exists) break;
+      }
+      tx.delete(reservation(old));
+      tx.create(reservation(name), { uid, createdAt: changedAt });
+    }
+    tx.update(holder(uid), { name, gender, changedAt });
+    return { name, gender, changedAt };
+  });
+}
+
 /** The names and genders already held by these visitors. */
 export async function profilesOf(uids: string[]): Promise<Map<string, Profile>> {
   if (!uids.length) return new Map();
   const docs = await db.getAll(...uids.map(holder));
   return new Map(
-    docs.flatMap((d) => (d.exists ? [[d.id, { name: d.data()!.name as string, gender: d.data()!.gender as Gender | undefined }]] : [])),
+    docs.flatMap((d) => (d.exists ? [[d.id, profileFrom(d.data()!)]] : [])),
   );
 }

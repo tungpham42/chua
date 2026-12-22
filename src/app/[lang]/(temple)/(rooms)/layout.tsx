@@ -1,4 +1,5 @@
 import Link from "next/link";
+import GenderSwitch from "@/components/GenderSwitch";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import TempleNav from "@/components/TempleNav";
 import { localeOf } from "@/lib/room-page";
@@ -14,6 +15,7 @@ export default async function RoomsLayout({ children, params }: { children: Reac
         <LanguageSwitcher current={lang} label={t.nav.language} />
       </div>
       <main>{children}</main>
+      <GenderSwitch t={t.courtyard} />
       <footer className="bg-wood-dark px-6 pb-28 pt-6 text-center text-sm text-cream">
         <p className="font-display text-lg">{t.footer.farewell}</p>
         <p className="mt-2 opacity-70">© {new Date().getFullYear()} BODHISARA · bodhisara.com</p>
