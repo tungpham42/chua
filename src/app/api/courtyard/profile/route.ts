@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { COURTYARD_CHANNEL, isGender, PROFILE_EVENT } from "@/lib/courtyard";
 import { verifyAnonymous } from "@/lib/firebase-admin";
 import { pusher } from "@/lib/pusher";
-import { changeGender, profilesOf } from "@/lib/usernames";
+import { changeGender, profilesOf, resetName } from "@/lib/usernames";
 
 /** A presence channel holds at most this many members. */
 const MAX_MEMBERS = 100;
@@ -22,14 +22,18 @@ export async function GET(req: Request) {
   return NextResponse.json(Object.fromEntries(await profilesOf(ids)));
 }
 
-/** Changes the visitor's gender and tells everyone in the courtyard. */
+/**
+ * Changes the visitor's gender ({ gender }) or gives them a new name ({ reset: true }), and tells everyone
+ * in the courtyard.
+ */
 export async function POST(req: Request) {
   const user = await verifyAnonymous(req);
   if (!user) return unauthorized();
-  const { gender } = await req.json().catch(() => ({}));
-  if (!isGender(gender)) return NextResponse.json({ error: "Choose a gender." }, { status: 400 });
-
-  const profile = await changeGender(user.uid, gender);
+  const { gender, reset } = await req.json().catch(() => ({}));
+  let profile;
+  if (reset === true) profile = await resetName(user.uid);
+  else if (isGender(gender)) profile = await changeGender(user.uid, gender);
+  else return NextResponse.json({ error: "Choose a gender." }, { status: 400 });
   if (profile === "none") return NextResponse.json({ error: "Enter the courtyard first." }, { status: 404 });
   if (profile === "soon") return NextResponse.json({ error: "Too fast." }, { status: 429 });
 

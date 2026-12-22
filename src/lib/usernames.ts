@@ -9,7 +9,7 @@ const reservation = (name: string) => db.collection("names").doc(name);
 
 export type { Profile };
 
-/** The least time between two changes of gender by one visitor. */
+/** The least time between two changes of name or gender by one visitor. */
 const CHANGE_GAP_MS = 3000;
 
 const profileFrom = (data: FirebaseFirestore.DocumentData): Profile => ({
@@ -19,7 +19,7 @@ const profileFrom = (data: FirebaseFirestore.DocumentData): Profile => ({
 });
 
 /**
- * The visitor's name and gender, reserving a free one the first time. Asking again changes neither: see changeGender.
+ * The visitor's name and gender, reserving a free one the first time. Asking again changes neither: see changeGender and resetName.
  * A name given before visitors were asked is kept if it is on the chosen list, and replaced if it is not.
  * Returns null for a visitor with no name yet who has not said their gender.
  */
@@ -69,6 +69,32 @@ export function changeGender(uid: string, gender: Gender): Promise<Profile | "no
       tx.create(reservation(name), { uid, createdAt: changedAt });
     }
     tx.update(holder(uid), { name, gender, changedAt });
+    return { name, gender, changedAt };
+  });
+}
+
+/**
+ * Releases the visitor's name and gives them another from their gender's list. They still cannot pick one:
+ * it follows from their uid and how many times they have reset. The old name is still reserved while we
+ * look, so the new one always differs from it. Returns "none" for a visitor with no name or gender yet,
+ * "soon" if they change too fast.
+ */
+export function resetName(uid: string): Promise<Profile | "none" | "soon"> {
+  return db.runTransaction(async (tx) => {
+    const held = (await tx.get(holder(uid))).data();
+    if (!held?.gender) return "none";
+    const changedAt = Date.now();
+    if (changedAt - (held.changedAt ?? 0) < CHANGE_GAP_MS) return "soon";
+    const gender = held.gender as Gender;
+    const resets = ((held.resets as number | undefined) ?? 0) + 1;
+    let name: string;
+    for (let attempt = 0; ; attempt++) {
+      name = nameCandidate(`${uid}:reset${resets}`, gender, attempt);
+      if (!(await tx.get(reservation(name))).exists) break;
+    }
+    tx.delete(reservation(held.name as string));
+    tx.create(reservation(name), { uid, createdAt: changedAt });
+    tx.update(holder(uid), { name, resets, changedAt });
     return { name, gender, changedAt };
   });
 }

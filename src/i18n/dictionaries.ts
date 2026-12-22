@@ -35,6 +35,8 @@ const en = {
     changeGender: "Your novice’s gender",
     changeGenderHint: "Switching may give you a new name.",
     changeGenderError: "Could not switch. Wait a moment and try again.",
+    resetName: "Get a new name",
+    resetNameError: "Could not get a new name. Wait a moment and try again.",
     joining: "Stepping into the courtyard…",
     retry: "Try again",
     joinError:
@@ -403,6 +405,8 @@ const vi: Dictionary = {
     changeGender: "Giới tính của bạn",
     changeGenderHint: "Đổi giới tính có thể đổi cả tên của bạn.",
     changeGenderError: "Chưa đổi được. Hãy chờ một chút rồi thử lại.",
+    resetName: "Đổi tên mới",
+    resetNameError: "Chưa đổi được tên. Hãy chờ một chút rồi thử lại.",
     joining: "Đang vào sân chùa…",
     retry: "Thử lại",
     joinError: "Chưa vào được sân chùa. Hãy kiểm tra kết nối mạng rồi thử lại.",

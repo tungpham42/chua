@@ -123,6 +123,8 @@ type Ctx = {
   myGender: Gender | undefined;
   /** Switches our gender, for everyone to see. Resolves to false if it could not be done. */
   changeGender: (gender: Gender) => Promise<boolean>;
+  /** Gets us a new name from our gender's list, for everyone to see. Resolves to false if it could not be done. */
+  resetName: () => Promise<boolean>;
   moveTo: (spot: Spot) => void;
   /** How every member sits or stands in the rooms. Read every frame, so it is a ref and does not re-render. */
   poses: React.RefObject<Map<string, Pose>>;
@@ -347,15 +349,16 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  const changeGender = useCallback(
-    async (next: Gender) => {
+  /** Asks the server to change our profile, and takes on the answer without waiting for the broadcast. */
+  const updateProfile = useCallback(
+    async (change: { gender: Gender } | { reset: true }) => {
       const uid = meRef.current;
       if (!uid) return false;
       try {
         const res = await fetch("/api/courtyard/profile", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
-          body: JSON.stringify({ gender: next }),
+          body: JSON.stringify(change),
         });
         if (!res.ok) return false;
         applyProfile(uid, (await res.json()) as Profile);
@@ -366,6 +369,8 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     },
     [applyProfile],
   );
+  const changeGender = useCallback((gender: Gender) => updateProfile({ gender }), [updateProfile]);
+  const resetName = useCallback(() => updateProfile({ reset: true }), [updateProfile]);
 
   const enter = useCallback(
     async (chosen?: Gender) => {
@@ -714,7 +719,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CourtyardCtx.Provider
-      value={{ status, me, members, visitors, needsGender, enter, myGender: members.find((m) => m.uid === me)?.gender, changeGender, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
+      value={{ status, me, members, visitors, needsGender, enter, myGender: members.find((m) => m.uid === me)?.gender, changeGender, resetName, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
     >
       {children}
     </CourtyardCtx.Provider>
