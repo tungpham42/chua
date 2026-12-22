@@ -5,6 +5,7 @@ export const FAMILY_EMAILS = [
   "tung.42@gmail.com",
   "hh5136993@gmail.com",
   "truongpham1997@gmail.com",
+  "nguyentrangbmt16@gmail.com",
 ];
 
 /** Whether this email is on the family list (case-insensitive). */
