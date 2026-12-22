@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
 import { watchFloorGestures } from "@/lib/floorGestures";
-import { createRenderer, pickNear, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
+import { createRenderer, pickNear, releaseRenderer, sideReach, startLoop, trackLook, turnToward } from "@/lib/stage";
 import { build, NO_WALK, shared, type Live, type Pose as Look, type Tieu } from "./TieuStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { hashUid } from "@/lib/courtyard";
@@ -21,9 +21,6 @@ const WALK_SPEED = 1.8;
 const NOVICE_HEIGHT = 1.85 * NOVICE_SCALE;
 /** How far from the feet the name tag hangs, in scene units. */
 const NAME_GAP = 0.3 * NOVICE_SCALE;
-/** How much floor a novice takes up sideways (the robe, or the cushion when sitting), to let it touch the edge. */
-const STAND_RADIUS = 0.45 * NOVICE_SCALE;
-const SIT_RADIUS = 0.72 * NOVICE_SCALE;
 /** The camera for a floor panel: high enough that the floor reaches the top edge of the stage. */
 export const FLOOR_CAMERA = { y: 3.8, z: 7.5, look: 0.4 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -139,7 +136,7 @@ export default function RoomStage({
       const aspect = () => w / h;
       const halfWidth = (z: number) => depthAt(z) * tanHalf * aspect();
       /** How far to the side (as nx) a novice may stand at depth z: right up to the edge, with its body still in view. */
-      const reach = (z: number, sitting: boolean) => Math.max(0.6, 1 - (sitting ? SIT_RADIUS : STAND_RADIUS) / halfWidth(z));
+      const reach = (z: number) => sideReach(camera, z, NOVICE_SCALE);
 
       function layout() {
         w = el!.clientWidth || 1;
@@ -239,7 +236,7 @@ export default function RoomStage({
         for (const [uid, b] of bodies) {
           const goal = poses.current.get(uid)!;
           const toZ = clamp(goal.z, zMin, zMax);
-          const edge = reach(toZ, b.sitting);
+          const edge = reach(toZ);
           const to = { nx: clamp(goal.nx, -edge, edge), z: toZ };
           let walking = false;
           // A place that is not a number would hide this novice for good (every sum from it stays NaN).
@@ -324,7 +321,7 @@ export default function RoomStage({
         // above the horizon there is no floor, so walk to the back
         const hit = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
         const z = clamp(hit, zMin, zMax);
-        const edge = reach(z, false);
+        const edge = reach(z);
         latest.current.walkTo(clamp(p.x, -edge, edge), z);
       }
       /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */

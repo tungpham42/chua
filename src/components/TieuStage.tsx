@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
 import { watchFloorGestures } from "@/lib/floorGestures";
-import { createRenderer, damp, pickNear, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
+import { createRenderer, damp, pickNear, releaseRenderer, sideReach, startLoop, trackLook, turnToward } from "@/lib/stage";
 
 // Cartoon 3D novice monks (chú tiểu). Each one stands for a guest of the temple.
 // Built from primitives with toon shading and an ink outline, so there are no model files to download.
@@ -829,7 +829,7 @@ export default function TieuStage({ tieus, label, className, camera, breath = nu
         // above the horizon there is no floor, so walk to the back
         const floor = direction.y < -1e-4 ? origin.z - (direction.z * origin.y) / direction.y : zMin;
         const z = clamp(floor, zMin, zMax);
-        const edge = Math.max(0.5, 1 - 0.7 / (depthAt(z) * tanHalf * camera.aspect));
+        const edge = sideReach(camera, z, you.spec.scale);
         goal.current = { nx: clamp(p.x, -edge, edge), z };
       }
       /** A click or tap on the stage: a novice bows, and the floor is somewhere to walk to. */

@@ -121,3 +121,22 @@ export function pickNear<B extends { root: ThreeNS.Object3D }>(
   }
   return best;
 }
+
+/** A novice's widest half-width (the golden ring; the head and cushion are narrower) and height, at scale 1. */
+const NOVICE_HALF_WIDTH = 0.88;
+const NOVICE_TOP = 1.85;
+
+/**
+ * How far to the side (as nx, -1 to 1 across the floor at depth z) a novice may stand with its whole body in
+ * view. The camera looks down, so the head and the front of the body are nearer to it than the floor under the
+ * feet: the view is narrower there, and that is the width the body has to fit in.
+ */
+export function sideReach(camera: ThreeNS.PerspectiveCamera, z: number, scale = 1) {
+  // the y and z parts of the direction the camera faces (it never turns sideways)
+  const fy = 2 * (camera.quaternion.w * camera.quaternion.x);
+  const fz = -(1 - 2 * camera.quaternion.x * camera.quaternion.x);
+  const halfWidth = (y: number, at: number) =>
+    ((y - camera.position.y) * fy + (at - camera.position.z) * fz) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+  const r = NOVICE_HALF_WIDTH * scale;
+  return Math.min(1, Math.max(0, halfWidth(NOVICE_TOP * scale, z + r) - r) / halfWidth(0, z));
+}
