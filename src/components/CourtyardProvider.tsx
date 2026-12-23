@@ -34,6 +34,9 @@ type MemberInfo = Partial<Visitor> & { pose?: unknown };
 /** idle: not entered. admin: this browser holds a non-anonymous account, which stays out of the courtyard. */
 export type CourtyardStatus = "idle" | "joining" | "joined" | "error" | "admin";
 
+/** How taking a name went. taken: someone else got it first. soon: renamed too fast. */
+export type NameResult = "ok" | "taken" | "soon" | "error";
+
 /** The least time between two messages of our own position. */
 const SEND_GAP_MS = 200;
 /** How often a guest who has not entered looks at who is in the courtyard. */
@@ -117,12 +120,17 @@ type Ctx = {
   visitors: React.RefObject<Map<string, Visitor>>;
   /** True until the visitor has said their gender, which decides the list their name comes from. */
   needsGender: boolean;
-  /** Steps into the courtyard. Does nothing while the gender is unknown: pass it the first time. */
-  enter: (gender?: Gender) => void;
+  /**
+   * Steps into the courtyard. Does nothing while the gender is unknown: pass it the first time, with the name
+   * picked if there is one. If that name cannot be had, we stay out and the result says why.
+   */
+  enter: (gender?: Gender, name?: string) => Promise<NameResult>;
   /** Our own gender, once we are in. */
   myGender: Gender | undefined;
   /** Switches our gender, for everyone to see. Resolves to false if it could not be done. */
   changeGender: (gender: Gender) => Promise<boolean>;
+  /** Takes a name picked from the suggestions for our gender, for everyone to see. */
+  chooseName: (name: string) => Promise<NameResult>;
   /** Gets us a new name from our gender's list, for everyone to see. Resolves to false if it could not be done. */
   resetName: () => Promise<boolean>;
   moveTo: (spot: Spot) => void;
@@ -167,6 +175,23 @@ async function idToken() {
   const user = auth.currentUser;
   if (!user) throw new Error("Signed out");
   return user.getIdToken();
+}
+
+/** Asks the server to change our profile. */
+async function postProfile(
+  change: { gender: Gender; name?: string } | { reset: true },
+): Promise<{ result: NameResult; profile?: Profile }> {
+  try {
+    const res = await fetch("/api/courtyard/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
+      body: JSON.stringify(change),
+    });
+    if (res.ok) return { result: "ok", profile: (await res.json()) as Profile };
+    return { result: res.status === 409 ? "taken" : res.status === 429 ? "soon" : "error" };
+  } catch {
+    return { result: "error" };
+  }
 }
 
 export function CourtyardProvider({ children }: { children: React.ReactNode }) {
@@ -349,34 +374,47 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  /** Asks the server to change our profile, and takes on the answer without waiting for the broadcast. */
+  /** Changes our profile, and takes on the answer without waiting for the broadcast. */
   const updateProfile = useCallback(
-    async (change: { gender: Gender } | { reset: true }) => {
+    async (change: Parameters<typeof postProfile>[0]): Promise<NameResult> => {
       const uid = meRef.current;
-      if (!uid) return false;
-      try {
-        const res = await fetch("/api/courtyard/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await idToken()}` },
-          body: JSON.stringify(change),
-        });
-        if (!res.ok) return false;
-        applyProfile(uid, (await res.json()) as Profile);
-        return true;
-      } catch {
-        return false;
-      }
+      if (!uid) return "error";
+      const { result, profile } = await postProfile(change);
+      if (profile) applyProfile(uid, profile);
+      return result;
     },
     [applyProfile],
   );
-  const changeGender = useCallback((gender: Gender) => updateProfile({ gender }), [updateProfile]);
-  const resetName = useCallback(() => updateProfile({ reset: true }), [updateProfile]);
+  const changeGender = useCallback(async (gender: Gender) => (await updateProfile({ gender })) === "ok", [updateProfile]);
+  const resetName = useCallback(async () => (await updateProfile({ reset: true })) === "ok", [updateProfile]);
+  const chooseName = useCallback(
+    async (name: string): Promise<NameResult> =>
+      gender.current ? updateProfile({ gender: gender.current, name }) : "error",
+    [updateProfile],
+  );
 
   const enter = useCallback(
-    async (chosen?: Gender) => {
-      if (busy.current) return;
+    async (chosen?: Gender, name?: string): Promise<NameResult> => {
+      if (busy.current) return "error";
       const as = chosen ?? gender.current ?? rememberedGender();
-      if (!as) return;
+      if (!as) return "error";
+      // A picked name is taken before anything changes on screen, so that the choice stays up if it fails.
+      if (name) {
+        busy.current = true;
+        try {
+          await auth.authStateReady();
+          const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+          // The admin's account takes no name: it is turned away below.
+          if (user.isAnonymous) {
+            const { result } = await postProfile({ gender: as, name });
+            if (result !== "ok") return result;
+          }
+        } catch {
+          return "error";
+        } finally {
+          busy.current = false;
+        }
+      }
       gender.current = as;
       rememberGender(as);
       setNeedsGender(false);
@@ -402,11 +440,11 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         if (auth.currentUser && !auth.currentUser.isAnonymous) {
           busy.current = false;
           setStatus("admin");
-          return;
+          return "ok";
         }
         const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
         const { default: PusherClient } = await import("pusher-js");
-        if (mine !== attempt.current) return;
+        if (mine !== attempt.current) return "error";
 
         const client = new PusherClient(key, {
           cluster,
@@ -595,7 +633,9 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
         );
       } catch {
         fail();
+        return "error";
       }
+      return "ok";
     },
     [leave, flushPose, applyProfile],
   );
@@ -719,7 +759,7 @@ export function CourtyardProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CourtyardCtx.Provider
-      value={{ status, me, members, visitors, needsGender, enter, myGender: members.find((m) => m.uid === me)?.gender, changeGender, resetName, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
+      value={{ status, me, members, visitors, needsGender, enter, myGender: members.find((m) => m.uid === me)?.gender, changeGender, chooseName, resetName, moveTo, poses, poseVersion, stance, stand, sit, walkTo, enterRoom }}
     >
       {children}
     </CourtyardCtx.Provider>

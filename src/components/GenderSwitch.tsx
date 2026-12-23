@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useCourtyard } from "./CourtyardProvider";
+import { useCourtyard, type NameResult } from "./CourtyardProvider";
+import NamePicker from "./NamePicker";
 import type { Gender } from "@/lib/courtyard";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -49,10 +50,13 @@ function NoviceFace({ gender }: { gender: Gender }) {
   );
 }
 
-/** Lets a novice who is already in switch between the boy's and the girl's look, or get a new name, in any room. */
+/**
+ * Lets a novice who is already in switch between the boy's and the girl's look, pick a suggested name or be
+ * given a new one, in any room.
+ */
 export default function GenderSwitch({ t }: { t: Dictionary["courtyard"] }) {
-  const { status, me, members, myGender, changeGender, resetName } = useCourtyard();
-  const [pending, setPending] = useState<Gender | "name" | null>(null);
+  const { status, me, members, myGender, changeGender, chooseName, resetName } = useCourtyard();
+  const [pending, setPending] = useState<Gender | "name" | "pick" | null>(null);
   const [failed, setFailed] = useState<"gender" | "name" | null>(null);
   const [renamed, setRenamed] = useState(false);
 
@@ -71,6 +75,17 @@ export default function GenderSwitch({ t }: { t: Dictionary["courtyard"] }) {
     if (!ok) setFailed(kind);
     else setRenamed(kind === "name");
     setPending(null);
+  }
+
+  /** The picker shows what went wrong itself; here we only say the new name. */
+  async function pick(name: string): Promise<NameResult> {
+    setPending("pick");
+    setFailed(null);
+    setRenamed(false);
+    const result = await chooseName(name);
+    setRenamed(result === "ok");
+    setPending(null);
+    return result;
   }
 
   const message =
@@ -137,6 +152,8 @@ export default function GenderSwitch({ t }: { t: Dictionary["courtyard"] }) {
             );
           })}
         </div>
+
+        {myGender && <NamePicker t={t} gender={myGender} current={myName} disabled={busy} onPick={pick} />}
 
         <button
           type="button"

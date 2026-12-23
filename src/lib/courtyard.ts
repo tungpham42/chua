@@ -17,7 +17,7 @@ export const clampSpot = ({ u, v }: Spot): Spot => ({
 });
 
 // The bank of Buddhist names: two words, a first from one list and a last from another, kept apart for men
-// and women: a visitor says which, and is named from that list. To add words, extend a list; names already
+// and women: a visitor says which, and picks a name from that list or is given one. To add words, extend a list; names already
 // given to visitors do not change (see usernames.ts).
 const words = (list: string) => list.split(" ");
 
@@ -81,7 +81,7 @@ export function hashUid(uid: string) {
 const TRIES = 50;
 
 /**
- * The names to try for a visitor, in order; they follow from the uid and gender, so nobody can pick one.
+ * The names to try for a visitor, in order; they follow from the uid and gender. Used when the visitor has not picked one.
  * The first TRIES are two words. After those come numbered ones ("Minh An 2"), so the supply never runs out.
  */
 export function nameCandidate(uid: string, gender: Gender, attempt: number) {
