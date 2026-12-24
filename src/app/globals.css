@@ -159,6 +159,167 @@ body {
 /* The bead ring is drawn on a canvas by Breathing.tsx and driven by requestAnimationFrame, so it needs no CSS
    and is not affected by "reduce motion" (the sweep is the exercise itself). */
 
+/* ---------- the incense altar (Incense.tsx) ---------- */
+/* Only transform and opacity move, which phones and tablets animate smoothly on SVG. */
+.inc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 19rem);
+  margin: 1rem auto 0;
+  padding: 0.5rem 1rem 1.25rem;
+  border: 1px solid rgb(232 173 53 / 0.55);
+  border-radius: 10rem 10rem 1.5rem 1.5rem;
+  background: radial-gradient(circle at 50% 45%, #7a3a17, #3a1a0c 72%);
+  box-shadow: 0 10px 30px rgb(67 35 15 / 0.3);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition:
+    transform 0.15s,
+    box-shadow 0.6s;
+}
+.inc:active:enabled {
+  transform: scale(0.97);
+}
+.inc:disabled {
+  cursor: default;
+}
+.inc[data-lit] {
+  box-shadow:
+    0 10px 30px rgb(67 35 15 / 0.3),
+    0 0 44px rgb(255 150 40 / 0.55);
+}
+@media (hover: hover) {
+  .inc:enabled:hover {
+    box-shadow:
+      0 10px 30px rgb(67 35 15 / 0.3),
+      0 0 36px rgb(232 173 53 / 0.7);
+  }
+}
+.inc-art {
+  width: 100%;
+  /* Keeps the whole altar in view on a phone held sideways. */
+  max-height: 62svh;
+  overflow: visible;
+}
+.inc-label {
+  border-radius: 999px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-wood-dark);
+  background: linear-gradient(var(--color-gold-light), var(--color-gold));
+  box-shadow: 0 2px 0 var(--color-gold-dark);
+}
+.inc[data-lit] .inc-label {
+  color: var(--color-gold-light);
+  background: rgb(0 0 0 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 224 138 / 0.45);
+}
+.inc-halo,
+.inc-ember,
+.inc-spark,
+.inc-smoke,
+.inc-burst,
+.inc-stick {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.inc-halo {
+  opacity: 0.45;
+  animation: inc-breathe 4s ease-in-out infinite;
+}
+.inc[data-lit] .inc-halo {
+  opacity: 1;
+  animation-duration: 2.4s;
+}
+@keyframes inc-breathe {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.75;
+  }
+}
+.inc-ember {
+  animation: inc-ember 1.3s ease-in-out infinite;
+}
+@keyframes inc-ember {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+.inc-smoke {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: inc-smoke 5s ease-out infinite;
+}
+@keyframes inc-smoke {
+  0% {
+    transform: translateY(8px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(6px, -30px) scale(1.35, 1.15);
+    opacity: 0;
+  }
+}
+.inc-spark {
+  opacity: 0;
+  animation: inc-spark 4s ease-in infinite;
+}
+@keyframes inc-spark {
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+.inc-burst {
+  fill: none;
+  stroke: #ffe08a;
+  stroke-width: 3;
+  pointer-events: none;
+  animation: inc-burst 1.1s ease-out both;
+}
+@keyframes inc-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+/* Duration and delay are set on each stick, from the time left to burn. */
+.inc-stick {
+  transform-origin: 50% 100%;
+  animation: inc-stick linear both;
+}
+.inc-tip {
+  animation: inc-tip linear both;
+}
+@keyframes inc-stick {
+  to {
+    transform: scaleY(var(--burnt));
+  }
+}
+@keyframes inc-tip {
+  to {
+    transform: translateY(var(--drop));
+  }
+}
+
 /* ---------- incense, candles, bell ---------- */
 .incense-smoke {
   fill: none;
@@ -412,6 +573,21 @@ body {
      (a plain fade, no travel). Switching it off left a frozen grey squiggle on iOS and Android. */
   .incense-smoke {
     animation: smoke-calm 6s ease-in-out infinite;
+  }
+  /* The altar stays alive with slow fades, without travel. */
+  .inc-smoke,
+  .inc-spark {
+    animation: smoke-calm 6s ease-in-out infinite;
+  }
+  .inc-halo,
+  .inc-ember {
+    animation: smoke-calm 5s ease-in-out infinite;
+  }
+  .inc[data-lit] .inc-halo {
+    animation: none;
+  }
+  .inc-burst {
+    display: none;
   }
   .flame,
   .lantern-sway,

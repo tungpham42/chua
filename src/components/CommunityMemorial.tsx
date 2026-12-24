@@ -2,6 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import AncestorCard, { useAncestors } from "./AncestorCard";
 import { Prayers } from "./MemorialCorner";
+import Incense from "./Incense";
 import RoomFloor from "./RoomFloor";
 import { useTemple } from "./TempleContext";
 import type { Ancestor } from "@/lib/ancestors";
@@ -174,14 +175,12 @@ export default function CommunityMemorial({
       </div>
 
       <div className="relative mx-auto mt-6 max-w-2xl px-4 text-center">
-        <button
-          type="button"
-          onClick={offerIncense}
-          disabled={burning}
-          className="btn-primary mt-3 disabled:cursor-default disabled:opacity-60"
-        >
-          {burning ? memorial.burning : memorial.incense}
-        </button>
+        <Incense
+          endsAt={lit[deity]}
+          onOffer={offerIncense}
+          label={memorial.incense}
+          burningLabel={memorial.burning}
+        />
       </div>
 
       {/* The room's own floor, as in the other halls: whoever is in the memorial stands here praying (the

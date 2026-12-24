@@ -10,7 +10,7 @@ import {
 import { ringBell } from "@/lib/bell";
 import { isDeity, type Deity } from "@/lib/deities";
 
-const BURN_MS = 60_000;
+export const BURN_MS = 60_000;
 
 /** The statue the visitor faces is remembered in this browser, so that a refresh keeps it. */
 const DEITY_KEY = "temple:deity";
