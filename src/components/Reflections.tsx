@@ -37,14 +37,14 @@ export default function Reflections({
     load();
   }, [load]);
 
-  async function send([sampleId]: string[], token: string, name: string) {
+  async function send(sampleIds: string[], token: string, name: string) {
     const res = await fetch("/api/reflections", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ sampleId, name }),
+      body: JSON.stringify({ sampleIds, name }),
     });
     if (!res.ok) throw new Error();
     load();
@@ -52,7 +52,13 @@ export default function Reflections({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <SamplePicker kind="reflections" locale={locale} t={t} send={send} />
+      <SamplePicker
+        kind="reflections"
+        locale={locale}
+        t={t}
+        send={send}
+        multiple
+      />
       <ul className="mt-8 space-y-6">
         {list !== "ready" && (
           <li className="text-wood/70">

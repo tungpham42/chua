@@ -11,8 +11,8 @@ export async function POST(req: Request) {
   const user = await verifyRequest(req);
   if (!user)
     return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const { sampleId, name } = await req.json().catch(() => ({}));
-  if (!(await addPosts(reflections(), "reflections", user, [sampleId], name)))
+  const { sampleIds, name } = await req.json().catch(() => ({}));
+  if (!(await addPosts(reflections(), "reflections", user, sampleIds, name)))
     return NextResponse.json({ error: "Invalid sample." }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
