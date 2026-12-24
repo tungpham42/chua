@@ -67,8 +67,18 @@ const GLOWS = [
 
 /** Specks of dust rising through the light: [left %, seconds to rise, size px]. */
 const HERO_MOTES = [
-  [8, 15, 3], [17, 19, 2], [26, 13, 4], [35, 21, 2], [44, 16, 3], [53, 18, 2],
-  [62, 14, 4], [71, 20, 3], [80, 17, 2], [88, 15, 3], [94, 22, 2], [49, 24, 3],
+  [8, 15, 3],
+  [17, 19, 2],
+  [26, 13, 4],
+  [35, 21, 2],
+  [44, 16, 3],
+  [53, 18, 2],
+  [62, 14, 4],
+  [71, 20, 3],
+  [80, 17, 2],
+  [88, 15, 3],
+  [94, 22, 2],
+  [49, 24, 3],
 ] as const;
 
 const MOTES = Array.from({ length: 18 }, (_, i) => ({
@@ -497,11 +507,15 @@ export default function Library({ t }: { t: Dictionary }) {
                   </>
                 )}
                 <p className="mt-2 text-sm font-semibold text-wood">
-                  {x.page.book} {index + 1}/{all.length}
+                  {x.page.book} {index + 1}/{BOOKS.length}
                   {!book.dharma && ` · ${x.kind[book.kind]}`}
                 </p>
                 {book.dharma && (
-                  <PdfShelf id={book.dharma.id} copy={x.pdf} onRead={() => setReading(book.dharma ?? null)} />
+                  <PdfShelf
+                    id={book.dharma.id}
+                    copy={x.pdf}
+                    onRead={() => setReading(book.dharma ?? null)}
+                  />
                 )}
                 <button
                   type="button"
@@ -682,7 +696,12 @@ export default function Library({ t }: { t: Dictionary }) {
       </div>
 
       {reading && (
-        <PdfReader id={reading.id} title={reading.title[lang]} copy={x.pdf} onClose={() => setReading(null)} />
+        <PdfReader
+          id={reading.id}
+          title={reading.title[lang]}
+          copy={x.pdf}
+          onClose={() => setReading(null)}
+        />
       )}
 
       <RoomFloor
