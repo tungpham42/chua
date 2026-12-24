@@ -9,7 +9,7 @@ import { deities } from "@/lib/deities";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-/* Everything placed on the painting is measured in pixels of public/art/khu-tuong-niem-cong-dong.webp. */
+/* Everything placed on the painting is measured in pixels of public/art/cau-nguyen.webp. */
 const W = 1672;
 const H = 941;
 type Box = [left: number, top: number, width: number, height: number];
@@ -85,7 +85,7 @@ export default function CommunityMemorial({
         <div className="memorial-frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/art/khu-tuong-niem-cong-dong.webp"
+            src="/art/cau-nguyen.webp"
             alt={t.painting}
             width={W}
             height={H}

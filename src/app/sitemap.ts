@@ -4,7 +4,11 @@ const LOCALES = ["vi", "en"] as const;
 const DEFAULT_LOCALE = "vi";
 
 // Public pages of the temple (the part after /[lang]). "" is the gate / home page.
-const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
+const PAGES: {
+  path: string;
+  priority: number;
+  changeFrequency: "daily" | "weekly" | "monthly";
+}[] = [
   { path: "", priority: 1.0, changeFrequency: "weekly" },
   { path: "/san", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tam-phat", priority: 0.8, changeFrequency: "monthly" },
@@ -13,7 +17,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
   { path: "/niem-phat", priority: 0.8, changeFrequency: "monthly" },
   { path: "/kinh-duong", priority: 0.8, changeFrequency: "monthly" },
   { path: "/thien-duong", priority: 0.8, changeFrequency: "monthly" },
-  { path: "/tuong-niem", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/cau-nguyen", priority: 0.7, changeFrequency: "monthly" },
   { path: "/thinh-chuong", priority: 0.7, changeFrequency: "monthly" },
   { path: "/thu-vien", priority: 0.7, changeFrequency: "monthly" },
   { path: "/luu-but", priority: 0.6, changeFrequency: "daily" },

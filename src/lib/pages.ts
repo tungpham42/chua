@@ -8,7 +8,7 @@ export const rooms = [
   "niem-phat",
   "kinh-duong",
   "thien-duong",
-  "tuong-niem",
+  "cau-nguyen",
   "thinh-chuong",
   "thu-vien",
   "luu-but",

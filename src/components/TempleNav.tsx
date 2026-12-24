@@ -14,7 +14,7 @@ const roomIcons: Record<Room, IconName> = {
   "niem-phat": "beads",
   "kinh-duong": "scroll",
   "thien-duong": "sit",
-  "tuong-niem": "flame",
+  "cau-nguyen": "flame",
   "thinh-chuong": "bell",
   "thu-vien": "book",
   "luu-but": "lotus",

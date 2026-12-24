@@ -158,9 +158,9 @@ export default function Gate({
       tag: 35,
     },
     {
-      label: n["tuong-niem"],
+      label: n["cau-nguyen"],
       icon: "flame",
-      to: "tuong-niem",
+      to: "cau-nguyen",
       box: [1224, 334, 1274, 490],
       tag: 32,
     },
@@ -187,9 +187,9 @@ export default function Gate({
     tag: 90,
   };
   const practices: Item[] = [
-    { label: t.incense, icon: "flame", to: "tuong-niem", act: offerIncense },
+    { label: t.incense, icon: "flame", to: "cau-nguyen", act: offerIncense },
     { label: t.recite, icon: "beads", to: "niem-phat" },
-    { label: t.prayer, icon: "lotus", to: "tuong-niem#loi-nguyen" },
+    { label: t.prayer, icon: "lotus", to: "cau-nguyen#loi-nguyen" },
     { label: t.bell, icon: "bell", to: "thinh-chuong", act: ring },
     { label: t.bathe, icon: "drop", to: "tam-phat", act: bow },
     { label: t.meditate, icon: "sit", to: "thien-duong" },
@@ -199,7 +199,7 @@ export default function Gate({
     { label: t.home, icon: "home", to: "" },
     { label: t.about, icon: "lotus", to: "gioi-thieu" },
     { label: t.study, icon: "jewels", to: "tam-bao" },
-    { label: t.wish, icon: "heart", to: "tuong-niem#loi-nguyen" },
+    { label: t.wish, icon: "heart", to: "cau-nguyen#loi-nguyen" },
     shareItem,
   ];
   // Phones and tablets list every room here, where the painted places are too small to tap.

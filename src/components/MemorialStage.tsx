@@ -2,13 +2,27 @@
 import { useEffect, useRef } from "react";
 import type * as ThreeNS from "three";
 import { watchFloorGestures } from "@/lib/floorGestures";
-import { createRenderer, pickNear, releaseRenderer, startLoop, trackLook, turnToward } from "@/lib/stage";
-import { build, NO_WALK, shared, type Live, type Pose as Look, type Tieu } from "./TieuStage";
+import {
+  createRenderer,
+  pickNear,
+  releaseRenderer,
+  startLoop,
+  trackLook,
+  turnToward,
+} from "@/lib/stage";
+import {
+  build,
+  NO_WALK,
+  shared,
+  type Live,
+  type Pose as Look,
+  type Tieu,
+} from "./TieuStage";
 import { useCourtyard } from "./CourtyardProvider";
 import { hashUid } from "@/lib/courtyard";
 import { FLOOR_Z_MAX, FLOOR_Z_MIN } from "@/lib/room";
 
-// The novices of the community memorial, drawn over the whole painting (public/art/khu-tuong-niem-cong-dong.webp)
+// The novices of the community memorial, drawn over the whole painting (public/art/cau-nguyen.webp)
 // the way CourtyardStage draws them over the courtyard: one scene unit on screen is one pixel of the painting,
 // so a novice can be put exactly on a spot of the marble floor, between the rows of cushions.
 //
@@ -42,12 +56,17 @@ const TILT = 0.3;
 /** Walking speed in painting pixels per second, at the size of the nearest novice. Far ones cover less. */
 const SPEED = 330;
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const sizeAt = (y: number) => SIZE_FAR + (SIZE_NEAR - SIZE_FAR) * ((y - FAR) / (NEAR - FAR));
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
+const sizeAt = (y: number) =>
+  SIZE_FAR + (SIZE_NEAR - SIZE_FAR) * ((y - FAR) / (NEAR - FAR));
 /** The left and right edges of the floor at height y, kept within its two ends. */
 function edges(y: number) {
   const at = clamp(y, FAR, NEAR);
-  const i = Math.max(1, FLOOR.findIndex(([fy]) => fy >= at));
+  const i = Math.max(
+    1,
+    FLOOR.findIndex(([fy]) => fy >= at),
+  );
   const [y0, l0, r0] = FLOOR[i - 1];
   const [y1, l1, r1] = FLOOR[i];
   const k = (at - y0) / (y1 - y0);
@@ -61,14 +80,23 @@ function onFloor(x: number, y: number) {
 }
 /** Where a pose lies in the painting, and the reverse: nx is 0 to 1 across it, z runs back to front. */
 const fromPose = (nx: number, z: number) =>
-  onFloor(((clamp(nx, -1, 1) + 1) / 2) * W, FAR + ((z - FLOOR_Z_MIN) / (FLOOR_Z_MAX - FLOOR_Z_MIN)) * (NEAR - FAR));
+  onFloor(
+    ((clamp(nx, -1, 1) + 1) / 2) * W,
+    FAR + ((z - FLOOR_Z_MIN) / (FLOOR_Z_MAX - FLOOR_Z_MIN)) * (NEAR - FAR),
+  );
 const toPose = (x: number, y: number) => ({
   nx: (x / W) * 2 - 1,
   z: FLOOR_Z_MIN + ((y - FAR) / (NEAR - FAR)) * (FLOOR_Z_MAX - FLOOR_Z_MIN),
 });
 
 /** Where the two novices stand when nobody is in the courtyard: a pair praying before the burner. */
-const DEMO: { uid: string; x: number; y: number; own: boolean; gender: "male" | "female" }[] = [
+const DEMO: {
+  uid: string;
+  x: number;
+  y: number;
+  own: boolean;
+  gender: "male" | "female";
+}[] = [
   { uid: "demo-1", x: 700, y: 862, own: false, gender: "male" },
   { uid: "demo-2", x: 972, y: 868, own: true, gender: "female" },
 ];
@@ -141,7 +169,14 @@ export default function MemorialStage({
       scene.add(sun);
 
       // One scene unit on screen is one pixel of the painting.
-      const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 8000);
+      const camera = new THREE.OrthographicCamera(
+        -W / 2,
+        W / 2,
+        H / 2,
+        -H / 2,
+        1,
+        8000,
+      );
       camera.position.set(0, Math.sin(TILT) * 3000, Math.cos(TILT) * 3000);
       camera.lookAt(0, 0, 0);
 
@@ -151,7 +186,13 @@ export default function MemorialStage({
       el.append(labels);
       const marker = new THREE.Mesh(
         new THREE.RingGeometry(0.2, 0.28, 32),
-        new THREE.MeshBasicMaterial({ color: "#fbf5e6", transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+        new THREE.MeshBasicMaterial({
+          color: "#fbf5e6",
+          transparent: true,
+          opacity: 0.9,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
       );
       marker.rotation.x = -Math.PI / 2;
       marker.visible = false;
@@ -164,7 +205,8 @@ export default function MemorialStage({
       let h = 1;
       let look: { x: number; y: number } | null = null;
 
-      const tag = (name: string, own: boolean, you: string) => (own ? (name ? `${name} (${you})` : you) : name);
+      const tag = (name: string, own: boolean, you: string) =>
+        own ? (name ? `${name} (${you})` : you) : name;
 
       function discard(uid: string, body: Body) {
         scene.remove(body.tieu.root);
@@ -175,12 +217,25 @@ export default function MemorialStage({
       }
 
       const genderOf = (uid: string) =>
-        demo ? DEMO.find((d) => d.uid === uid)?.gender : visitors.current.get(uid)?.gender;
+        demo
+          ? DEMO.find((d) => d.uid === uid)?.gender
+          : visitors.current.get(uid)?.gender;
 
       function make(uid: string, at: Here, now: typeof latest.current): Body {
-        const live: Live = { breath: null, pulse: 0, bow: at.own ? now.bow : 0, lit: now.lit };
+        const live: Live = {
+          breath: null,
+          pulse: 0,
+          bow: at.own ? now.bow : 0,
+          lit: now.lit,
+        };
         const pose = at.sitting ? "sit" : now.standing;
-        const tieu = build(THREE, { pose, x: 0, you: at.own, gender: genderOf(uid) }, hashUid(uid) % 12, sh, live);
+        const tieu = build(
+          THREE,
+          { pose, x: 0, you: at.own, gender: genderOf(uid) },
+          hashUid(uid) % 12,
+          sh,
+          live,
+        );
         scene.add(tieu.root);
         const name = demo ? "" : (visitors.current.get(uid)?.name ?? "");
         const span = document.createElement("span");
@@ -188,22 +243,44 @@ export default function MemorialStage({
         span.hidden = !span.textContent;
         span.className = `absolute top-0 left-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs shadow-sm ${at.own ? "bg-gold font-semibold text-wood-dark" : "bg-ivory/90 text-wood"}`;
         labels.append(span);
-        return { tieu, live, sitting: at.sitting, x: at.x, y: at.y, heading: 0, label: span, name };
+        return {
+          tieu,
+          live,
+          sitting: at.sitting,
+          x: at.x,
+          y: at.y,
+          heading: 0,
+          label: span,
+          name,
+        };
       }
 
       /** Who is drawn, and how: a novice for each visitor in this room, rebuilt when they sit or stand. */
       function sync() {
         const now = latest.current;
         here = new Map();
-        if (demo) for (const d of DEMO) here.set(d.uid, { sitting: false, x: d.x, y: d.y, own: d.own });
+        if (demo)
+          for (const d of DEMO)
+            here.set(d.uid, { sitting: false, x: d.x, y: d.y, own: d.own });
         else
           for (const [uid, p] of poses.current)
             if (p.room === "memorial" && visitors.current.has(uid))
-              here.set(uid, { sitting: p.stance === "sit", ...fromPose(p.nx, p.z), own: uid === now.me });
-        for (const [uid, body] of bodies) if (!here.has(uid)) discard(uid, body);
+              here.set(uid, {
+                sitting: p.stance === "sit",
+                ...fromPose(p.nx, p.z),
+                own: uid === now.me,
+              });
+        for (const [uid, body] of bodies)
+          if (!here.has(uid)) discard(uid, body);
         for (const [uid, at] of here) {
           let body = bodies.get(uid);
-          if (body && (body.sitting !== at.sitting || body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing) || !!body.tieu.spec.you !== at.own || body.tieu.spec.gender !== genderOf(uid))) {
+          if (
+            body &&
+            (body.sitting !== at.sitting ||
+              body.tieu.spec.pose !== (at.sitting ? "sit" : now.standing) ||
+              !!body.tieu.spec.you !== at.own ||
+              body.tieu.spec.gender !== genderOf(uid))
+          ) {
             // keep the place and heading across the change, so that standing up does not jump
             const keep = { x: body.x, y: body.y, heading: body.heading };
             discard(uid, body);
@@ -217,7 +294,9 @@ export default function MemorialStage({
       /** Name tags stay inside the stage, under the feet. Where two would collide, one is lifted above the other. */
       function placeLabels() {
         const placed: { x: number; y: number; half: number }[] = [];
-        const order = [...bodies].sort(([a]) => (a === latest.current.me ? -1 : 1));
+        const order = [...bodies].sort(([a]) =>
+          a === latest.current.me ? -1 : 1,
+        );
         for (const [, b] of order) {
           if (b.label.hidden) continue;
           const half = b.label.offsetWidth / 2;
@@ -226,7 +305,10 @@ export default function MemorialStage({
           let y = Math.min(h - tall - 2, (b.y / H) * h + 4);
           for (let i = 0; i < placed.length; i++) {
             const p = placed[i];
-            if (Math.abs(p.x - x) < p.half + half + 2 && Math.abs(p.y - y) < tall + 1) {
+            if (
+              Math.abs(p.x - x) < p.half + half + 2 &&
+              Math.abs(p.y - y) < tall + 1
+            ) {
               y = p.y - tall - 2;
               i = -1;
             }
@@ -271,12 +353,19 @@ export default function MemorialStage({
               b.y = goal.y;
             } else {
               walking = true;
-              const next = onFloor(b.x + (dx / dist) * stride, b.y + (dy / dist) * stride);
+              const next = onFloor(
+                b.x + (dx / dist) * stride,
+                b.y + (dy / dist) * stride,
+              );
               b.x = next.x;
               b.y = next.y;
             }
             // face the way you walk, then turn back to the viewer
-            b.heading = turnToward(b.heading, walking ? Math.atan2(dx, dy) : 0, dt);
+            b.heading = turnToward(
+              b.heading,
+              walking ? Math.atan2(dx, dy) : 0,
+              dt,
+            );
           }
 
           const { root } = b.tieu;
@@ -287,8 +376,16 @@ export default function MemorialStage({
             b.live.bow = now.bow;
             if (walking) {
               marker.visible = true;
-              marker.position.set(goal.x - W / 2, 0.5, (goal.y - H / 2) / Math.sin(TILT));
-              marker.scale.setScalar(sizeAt(goal.y) * 0.6 * (reduced.matches ? 1 : 1 + 0.15 * Math.sin(t * 8)));
+              marker.position.set(
+                goal.x - W / 2,
+                0.5,
+                (goal.y - H / 2) / Math.sin(TILT),
+              );
+              marker.scale.setScalar(
+                sizeAt(goal.y) *
+                  0.6 *
+                  (reduced.matches ? 1 : 1 + 0.15 * Math.sin(t * 8)),
+              );
             }
           }
           b.live.lit = now.lit;
@@ -305,7 +402,10 @@ export default function MemorialStage({
       }
       const ro = new ResizeObserver(layout);
       ro.observe(el);
-      const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { rootMargin: "120px" });
+      const io = new IntersectionObserver(
+        ([entry]) => (visible = entry.isIntersecting),
+        { rootMargin: "120px" },
+      );
       io.observe(el);
 
       // The stage sits over the painting, so it never takes clicks itself: read them from the window.
@@ -314,13 +414,21 @@ export default function MemorialStage({
         return {
           x: ((e.clientX - r.left) / r.width) * 2 - 1,
           y: -(((e.clientY - r.top) / r.height) * 2 - 1),
-          inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom,
+          inside:
+            e.clientX >= r.left &&
+            e.clientX <= r.right &&
+            e.clientY >= r.top &&
+            e.clientY <= r.bottom,
         };
       }
       /** Only this room's own scenery counts, not controls or anything floating over it. */
       function accepts(e: PointerEvent) {
         const target = e.target as Element;
-        return toNdc(e).inside && !target.closest(NO_WALK) && !!el!.closest("section")?.contains(target);
+        return (
+          toNdc(e).inside &&
+          !target.closest(NO_WALK) &&
+          !!el!.closest("section")?.contains(target)
+        );
       }
       /** Sends our novice to the place of the floor under the pointer. */
       function walkUnder(e: PointerEvent) {
@@ -335,7 +443,10 @@ export default function MemorialStage({
         const p = toNdc(e);
         ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
         const all = [...bodies.values()].map((b) => b.tieu);
-        const hit = ray.intersectObjects(all.map((x) => x.hit), false)[0];
+        const hit = ray.intersectObjects(
+          all.map((x) => x.hit),
+          false,
+        )[0];
         // a fingertip is wider than a small novice: a tap close beside one counts too
         const touched = hit
           ? all.find((x) => x.hit === hit.object)
@@ -346,7 +457,11 @@ export default function MemorialStage({
         else walkUnder(e);
       }
       const stopLook = trackLook(el, (at) => (look = at));
-      const unwatch = watchFloorGestures(el, { accepts, onTap: tap, onDrag: walkUnder });
+      const unwatch = watchFloorGestures(el, {
+        accepts,
+        onTap: tap,
+        onDrag: walkUnder,
+      });
 
       layout();
       // The loop runs whatever the motion setting: visitors still stand, sit and walk about (that is what the
@@ -375,5 +490,12 @@ export default function MemorialStage({
     };
   }, [demo, poses, visitors]);
 
-  return <div ref={host} role="img" aria-label={label} className={`pointer-events-none ${className ?? "relative"}`} />;
+  return (
+    <div
+      ref={host}
+      role="img"
+      aria-label={label}
+      className={`pointer-events-none ${className ?? "relative"}`}
+    />
+  );
 }
