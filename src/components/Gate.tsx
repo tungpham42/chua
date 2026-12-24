@@ -202,14 +202,21 @@ export default function Gate({
     { label: t.wish, icon: "heart", to: "cau-nguyen#loi-nguyen" },
     shareItem,
   ];
-  // Phones and tablets list every room here, where the painted places are too small to tap.
-  const spaces: Item[] = [
-    { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu" },
+  // Phones and tablets list every room here, once each, where the painted places are too small to tap.
+  // A room that is also a practice does that practice on the way in.
+  const roomActions: Partial<Record<string, () => void>> = {
+    "cau-nguyen": offerIncense,
+    "thinh-chuong": ring,
+    "tam-phat": bow,
+  };
+  const sanctuary: Item[] = [
+    { label: n["gioi-thieu"], icon: "lotus" as const, to: "gioi-thieu" },
     hall,
     ...banners,
-    { label: n["tam-bao"], icon: "jewels", to: "tam-bao" },
-    { label: n["tam-phat"], icon: "drop", to: "tam-phat" },
-  ];
+    { label: n["niem-phat"], icon: "beads" as const, to: "niem-phat" },
+    { label: n["tam-bao"], icon: "jewels" as const, to: "tam-bao" },
+    { label: n["tam-phat"], icon: "drop" as const, to: "tam-phat" },
+  ].map((i) => ({ ...i, act: roomActions[i.to] ?? ("act" in i ? i.act : undefined) }));
 
   const href = (to: string) => (to ? `/${lang}/${to}` : `/${lang}`);
 
@@ -266,16 +273,16 @@ export default function Gate({
     );
   }
 
-  function board(heading: string, items: Item[], kind: "practices" | "spaces") {
+  function board(heading: string, items: Item[]) {
     return (
-      <nav aria-label={heading} className={`board board--${kind}`}>
+      <nav aria-label={heading} className="board">
         <Icon name="lotus" className="mx-auto size-8 text-gold-light" />
         <h2 className="font-display mb-2 border-b border-gold/40 pb-2 text-center text-base leading-snug text-balance">
           {heading}
         </h2>
         <ul className="board__list">
           {items.map((i) => (
-            <li key={i.label}>{item(i, "board-item")}</li>
+            <li key={i.to}>{item(i, "board-item")}</li>
           ))}
         </ul>
       </nav>
@@ -355,8 +362,7 @@ export default function Gate({
           )}
         </div>
         <div className="gate__boards">
-          {board(t.practices, practices, "practices")}
-          {board(t.spaces, spaces, "spaces")}
+          {board(t.sanctuary, sanctuary)}
         </div>
       </div>
 
