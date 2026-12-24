@@ -6,6 +6,11 @@ export const generateMetadata = roomMetadata("niem-phat");
 export default async function RecitationPage(props: PageProps) {
   const { t: dict } = await localeOf(props);
   return (
-    <Recitation t={dict.hall} pages={dict.pages} courtyard={dict.courtyard} />
+    <Recitation
+      t={dict.hall}
+      pages={dict.pages}
+      courtyard={dict.courtyard}
+      incense={dict.memorial}
+    />
   );
 }

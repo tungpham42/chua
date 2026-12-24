@@ -541,7 +541,7 @@ button.gate__bar-item {
   }
 }
 .corner--hall {
-  grid-template-areas: "art" "altar" "stage" "seats" "links";
+  grid-template-areas: "art" "altar" "incense" "stage" "seats" "links";
 }
 .corner--recite {
   grid-template-areas: "pick" "ring" "acts";
@@ -551,6 +551,9 @@ button.gate__bar-item {
 }
 .area-altar {
   grid-area: altar;
+}
+.area-incense {
+  grid-area: incense;
 }
 .area-stage {
   grid-area: stage;
@@ -916,7 +919,7 @@ button.gate__bar-item {
 /* one column at every size: banner, shrine, stage, seats, links */
 .corner--hall {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "art" "altar" "stage" "seats" "links";
+  grid-template-areas: "art" "altar" "incense" "stage" "seats" "links";
   gap: 1.75rem;
   max-width: 64rem;
 }

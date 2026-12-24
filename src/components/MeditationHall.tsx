@@ -3,6 +3,7 @@ import { memo, useState } from "react";
 import Breathing from "./Breathing";
 import { useFloorPopulated } from "./CourtyardProvider";
 import RoomControls from "./RoomControls";
+import RoomIncense from "./RoomIncense";
 import RoomStage from "./RoomStage";
 import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -185,9 +186,11 @@ function HallFloor({
 export default function MeditationHall({
   t,
   courtyard,
+  incense,
 }: {
   t: Dictionary["zen"];
   courtyard: Dictionary["courtyard"];
+  incense: Dictionary["memorial"];
 }) {
   const [breath, setBreath] = useState<number | null>(null);
   return (
@@ -205,6 +208,7 @@ export default function MeditationHall({
           <div className="zen-card mx-auto w-full max-w-md pb-6">
             <Breathing t={t} onBreath={setBreath} />
           </div>
+          <RoomIncense t={incense} />
           {/* Join, and stand up or sit down again. */}
           <div className="text-wood-dark">
             <RoomControls t={courtyard} withJoin />

@@ -1,6 +1,7 @@
 "use client";
 import BuddhaStatue from "./BuddhaStatue";
 import RoomFloor from "./RoomFloor";
+import RoomIncense from "./RoomIncense";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
@@ -13,10 +14,12 @@ export default function Recitation({
   t,
   pages,
   courtyard,
+  incense,
 }: {
   t: Dictionary["hall"];
   pages: Dictionary["pages"];
   courtyard: Dictionary["courtyard"];
+  incense: Dictionary["memorial"];
 }) {
   const { deity, setDeity, bow, counts, setCounts } = useTemple();
   const count = counts[deity] ?? 0;
@@ -120,6 +123,10 @@ export default function Recitation({
             </button>
           )}
         </div>
+      </div>
+
+      <div className="relative mt-6 px-3">
+        <RoomIncense t={incense} />
       </div>
 
       <RoomFloor

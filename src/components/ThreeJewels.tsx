@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
+import RoomIncense from "./RoomIncense";
 import { RoomSign } from "./Scenery";
 import type { Dictionary } from "@/i18n/dictionaries";
 import s from "./ThreeJewels.module.css";
@@ -139,11 +140,13 @@ export default function ThreeJewels({
   t,
   courtyard,
   scene,
+  incense,
 }: {
   t: Dictionary["hall"]["tamBao"];
   courtyard: Dictionary["courtyard"];
   /** Describes the novices' floor to screen readers. */
   scene: string;
+  incense: Dictionary["memorial"];
 }) {
   const params = useParams<{ lang?: string }>();
   const lang: Lang = params?.lang === "en" ? "en" : "vi";
@@ -222,6 +225,11 @@ export default function ThreeJewels({
             </span>
           </article>
         ))}
+      </div>
+
+      {/* positioned, so that it is drawn over the drifting petals' layer */}
+      <div className="relative mt-10 px-3">
+        <RoomIncense t={incense} />
       </div>
 
       {/* the refuge vows: a real sequence, so numbered */}

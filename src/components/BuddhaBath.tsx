@@ -5,6 +5,7 @@ import BathEffects from "./BathEffects";
 import BathStage from "./BathStage";
 import { useCourtyard, useFloorPopulated } from "./CourtyardProvider";
 import RoomControls from "./RoomControls";
+import RoomIncense from "./RoomIncense";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { pourWater } from "@/lib/water";
@@ -32,10 +33,12 @@ export default function BuddhaBath({
   lang,
   pages,
   t,
+  incense,
 }: {
   lang: Locale;
   pages: Dictionary["pages"];
   t: Dictionary["courtyard"];
+  incense: Dictionary["memorial"];
 }) {
   const { bow, bows } = useTemple();
   const { enterRoom } = useCourtyard();
@@ -102,6 +105,8 @@ export default function BuddhaBath({
             {pages.bathe}
           </button>
         </div>
+
+        <RoomIncense t={incense} />
 
         <RoomControls t={t} withJoin seat={false} />
       </div>

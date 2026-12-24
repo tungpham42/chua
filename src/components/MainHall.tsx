@@ -5,6 +5,7 @@ import BuddhaStatue from "./BuddhaStatue";
 import HallSeats from "./HallSeats";
 import Icon from "./Icon";
 import RoomControls from "./RoomControls";
+import RoomIncense from "./RoomIncense";
 import RoomStage, { FLOOR_CAMERA } from "./RoomStage";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
@@ -46,11 +47,13 @@ export default function MainHall({
   t,
   courtyard,
   names,
+  incense,
 }: {
   lang: Locale;
   t: Dictionary["hall"];
   courtyard: Dictionary["courtyard"];
   names: Dictionary["pages"]["names"];
+  incense: Dictionary["memorial"];
 }) {
   const { deity, setDeity, bow, bows } = useTemple();
 
@@ -108,6 +111,10 @@ export default function MainHall({
             <p className="hall-hint">{t.choose}</p>
           </div>
           <Candle />
+        </div>
+
+        <div className="area-incense">
+          <RoomIncense t={incense} />
         </div>
 
         <div className="area-stage">

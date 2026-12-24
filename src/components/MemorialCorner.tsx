@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useFloorPopulated } from "./CourtyardProvider";
-import Incense from "./Incense";
 import MemorialWall from "./MemorialWall";
 import RoomControls from "./RoomControls";
+import RoomIncense from "./RoomIncense";
 import RoomStage from "./RoomStage";
 import SamplePicker from "./SamplePicker";
 import TieuStage from "./TieuStage";
@@ -50,12 +50,7 @@ export default function MemorialCorner({
       <div className="corner--memorial mt-4 text-center">
         <div className="tile">
           <p className="lede">{t.body}</p>
-          <Incense
-            endsAt={lit[deity]}
-            onOffer={offerIncense}
-            label={t.incense}
-            burningLabel={t.burning}
-          />
+          <RoomIncense t={t} />
 
           <div className="relative mx-auto mt-2 h-56 max-w-md md:h-64">
             {/* Whenever anyone is in the courtyard, guests included, the real visitors in this corner stand praying or sit; with nobody there, two novices pray. */}
