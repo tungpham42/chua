@@ -9,6 +9,8 @@ import {
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
 import RoomIncense from "./RoomIncense";
+import PdfReader from "./PdfReader";
+import PdfShelf from "./PdfShelf";
 import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
 import { deities } from "@/lib/deities";
 import {
@@ -169,6 +171,7 @@ export default function Library({ t }: { t: Dictionary }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [daily, setDaily] = useState<DharmaBook | null>(null);
+  const [reading, setReading] = useState<DharmaBook | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
   const caseRef = useRef<HTMLDivElement>(null);
 
@@ -497,6 +500,9 @@ export default function Library({ t }: { t: Dictionary }) {
                   {x.page.book} {index + 1}/{all.length}
                   {!book.dharma && ` · ${x.kind[book.kind]}`}
                 </p>
+                {book.dharma && (
+                  <PdfShelf id={book.dharma.id} copy={x.pdf} onRead={() => setReading(book.dharma ?? null)} />
+                )}
                 <button
                   type="button"
                   className={s.status}
@@ -674,6 +680,10 @@ export default function Library({ t }: { t: Dictionary }) {
       <div className="relative mx-auto mt-8 max-w-2xl px-4 text-center">
         <RoomIncense t={t.memorial} />
       </div>
+
+      {reading && (
+        <PdfReader id={reading.id} title={reading.title[lang]} copy={x.pdf} onClose={() => setReading(null)} />
+      )}
 
       <RoomFloor
         room="library"

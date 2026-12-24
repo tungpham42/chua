@@ -36,7 +36,6 @@ export const BOOK_GROUPS: readonly BookGroup[] = [
 ];
 
 export const BOOKS: readonly DharmaBook[] = [
-  // ---------- kinh điển / the sutras ----------
   {
     id: "dhammapada",
     group: "sutra",
@@ -715,19 +714,6 @@ export const BOOKS: readonly DharmaBook[] = [
       en: "Think of one thing you treasure and thank someone today.",
     },
   },
-  // ---------- additional early Buddhist discourses and Mahayana sutras ----------
-  // Reference checks for this section:
-  // - DhammaTalks: https://www.dhammatalks.org/suttas/MN/MN10.html,
-  //   https://www.dhammatalks.org/suttas/MN/MN118.html,
-  //   https://www.dhammatalks.org/suttas/SN/SN56_11.html,
-  //   https://www.dhammatalks.org/suttas/SN/SN22_59.html,
-  //   https://www.dhammatalks.org/suttas/DN/DN16.html,
-  //   https://www.dhammatalks.org/suttas/KN/StNp/StNp1_8.html,
-  //   https://www.dhammatalks.org/suttas/KN/StNp/StNp2_4.html,
-  //   https://www.dhammatalks.org/suttas/AN/AN3_66.html.
-  // - Access to Insight: https://www.accesstoinsight.org/tipitaka/dn/dn.31.0.ksw0.html (DN 31).
-  // - BDK America: https://www.bdkamerica.org/product/apocryphal-scriptures/ (Ullambana Sutra).
-  // - DRBU: https://www.drbu.edu/academics/graduate/classes/buddhist-classics/ (Avataṃsaka Sutra).
   {
     id: "kinh-chuyen-phap-luan",
     group: "sutra",
@@ -1064,22 +1050,6 @@ export const BOOKS: readonly DharmaBook[] = [
       en: "Choose an ordinary object and trace the people, materials, labor and conditions that made it possible.",
     },
   },
-
-  // ---------- further introductions and reference works ----------
-  // Publisher and institutional checks:
-  // - Wisdom Publications / Simon & Schuster:
-  //   https://www.simonandschuster.net/books/In-the-Buddhas-Words/Bhikkhu-Bodhi/The-Teachings-of-the-Buddha/9780861714919
-  //   https://www.wisdomexperience.org/product/mindfulness-plain-english/
-  //   https://www.simonandschuster.net/books/Opening-the-Hand-of-Thought/Kosho-Uchiyama/9780861713578
-  //   https://www.wisdomexperience.org/product/noble-truths-noble-path/
-  // - Shambhala Publications: https://www.shambhala.com/products/way-of-the-bodhisattva-revised-edition
-  // - Oxford University Press: https://academic.oup.com/book/854 (Buddhism: A Very Short Introduction).
-  // - Counterpoint / Columbia University Press: https://www.counterpointpress.com/books/the-platform-sutra/.
-  // - Parallax Press: https://www.parallax.org/product/no-mud-no-lotus/ and
-  //   https://www.parallax.org/product/the-world-we-have/ and
-  //   https://www.parallax.org/product/living-buddha-living-christ/.
-  // - Vipassana Research Institute: https://www.vridhamma.org/node/2708 (The Art of Living).
-  // - Simon & Schuster: https://www.simonandschuster.net/books/Why-Buddhism-is-True/Robert-Wright/9781439195468.
   {
     id: "in-the-buddhas-words",
     group: "intro",
@@ -1263,8 +1233,6 @@ export const BOOKS: readonly DharmaBook[] = [
       en: "During an ordinary task, notice where the mind is clinging to a result, reputation or idea of self.",
     },
   },
-
-  // ---------- meditation manuals and applied practice ----------
   {
     id: "mindfulness-in-plain-english",
     group: "practice",
@@ -1418,8 +1386,6 @@ export const BOOKS: readonly DharmaBook[] = [
       en: "For one minute, notice the sensations in your hands without immediately labeling them pleasant or unpleasant.",
     },
   },
-
-  // ---------- Buddhism in dialogue with society and the wider world ----------
   {
     id: "the-world-we-have",
     group: "world",

@@ -13,6 +13,7 @@
     "firebase": "^11.0.0",
     "firebase-admin": "^13.0.0",
     "next": "^16.5.2",
+    "pdfjs-dist": "^6.4.299",
     "pusher": "^5.3.4",
     "pusher-js": "^8.6.0",
     "react": "^19.3.1",

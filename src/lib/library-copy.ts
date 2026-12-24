@@ -20,6 +20,11 @@ export interface LibraryCopy {
     book: string; about: string; chant: string; verse: string; read: string; unread: string; prev: string; next: string;
     by: string; summary: string; ideas: string; tryToday: string; markRead: string; markUnread: string; disclaimer: string;
   };
+  pdf: {
+    read: string; download: string; checking: string; missing: string; loading: string; error: string; retry: string;
+    close: string; page: string; prev: string; next: string; zoomIn: string; zoomOut: string; fit: string;
+    paper: string; papers: Record<"lamp" | "sepia" | "night", string>;
+  };
   daily: { eyebrow: string; open: string; lede: string };
   path: { title: string; lede: string; stages: Record<"begin" | "practice" | "deepen", { title: string; body: string }> };
   ritual: { title: string; lede: string; steps: readonly { title: string; body: string }[] };
@@ -45,6 +50,12 @@ export const LIBRARY_COPY: Record<Lang, LibraryCopy> = {
       book: "Quyển", about: "Giới thiệu", chant: "Câu niệm", verse: "Câu", read: "Đã đọc", unread: "Chưa đọc", prev: "Quyển trước", next: "Quyển sau",
       by: "Tác giả / nguồn", summary: "Về quyển sách", ideas: "Ba ý chính", tryToday: "Thử hôm nay", markRead: "Đánh dấu đã đọc", markUnread: "Bỏ đánh dấu",
       disclaimer: "Lời giới thiệu do chùa soạn bằng lời riêng, không thay cho bản gốc. Hãy tìm đọc quyển sách thật.",
+    },
+    pdf: {
+      read: "Đọc sách", download: "Tải PDF", checking: "Đang tìm bản PDF…", missing: "Quyển này chưa có bản PDF.",
+      loading: "Đang thắp đèn mở sách…", error: "Chưa mở được sách. Hãy kiểm tra mạng rồi thử lại, hoặc tải PDF về.", retry: "Thử lại",
+      close: "Đóng sách", page: "Trang", prev: "Trang trước", next: "Trang sau", zoomIn: "Phóng to", zoomOut: "Thu nhỏ", fit: "Vừa khung",
+      paper: "Màu giấy", papers: { lamp: "Giấy ngà", sepia: "Giấy cũ", night: "Ban đêm" },
     },
     daily: { eyebrow: "Sách hôm nay", open: "Mở quyển này", lede: "Mỗi ngày một quyển được thắp đèn trên kệ." },
     path: {
@@ -94,6 +105,12 @@ export const LIBRARY_COPY: Record<Lang, LibraryCopy> = {
       book: "Book", about: "About", chant: "To chant", verse: "Line", read: "Read", unread: "Unread", prev: "Previous book", next: "Next book",
       by: "Author / source", summary: "About the book", ideas: "Three key ideas", tryToday: "Try today", markRead: "Mark as read", markUnread: "Unmark",
       disclaimer: "These notes are the temple's own words and are no substitute for the book itself. Please seek out the real text.",
+    },
+    pdf: {
+      read: "Read the book", download: "Download PDF", checking: "Looking for the PDF…", missing: "This book has no PDF yet.",
+      loading: "Lighting the lamp…", error: "The book did not open. Check your connection and try again, or download the PDF.", retry: "Try again",
+      close: "Close book", page: "Page", prev: "Previous page", next: "Next page", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit to screen",
+      paper: "Paper colour", papers: { lamp: "Ivory paper", sepia: "Old paper", night: "Night" },
     },
     daily: { eyebrow: "Book of the day", open: "Open this book", lede: "One book is lit on the shelf each day." },
     path: {
