@@ -1,12 +1,21 @@
 "use client";
 import { useState } from "react";
 import RoomFloor from "./RoomFloor";
+import RoomIncense from "./RoomIncense";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { ringBell } from "@/lib/bell";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-export default function BellTower({ t, pages }: { t: Dictionary["courtyard"]; pages: Dictionary["pages"] }) {
+export default function BellTower({
+  t,
+  pages,
+  incense,
+}: {
+  t: Dictionary["courtyard"];
+  pages: Dictionary["pages"];
+  incense: Dictionary["memorial"];
+}) {
   const { bow } = useTemple();
   const [strikes, setStrikes] = useState(0);
 
@@ -50,6 +59,10 @@ export default function BellTower({ t, pages }: { t: Dictionary["courtyard"]; pa
         <p role="status" className="font-display mt-3 text-3xl">{pages.strikes.replace("{n}", String(strikes))}</p>
         <button type="button" onClick={strike} className="btn-primary mt-4">{t.bell}</button>
         </div>
+      </div>
+
+      <div className="relative mx-auto mt-8 max-w-2xl px-4 text-center">
+        <RoomIncense t={incense} />
       </div>
 
       <RoomFloor room="bell" label={pages.names["thinh-chuong"]} courtyard={t} />

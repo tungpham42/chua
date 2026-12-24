@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef } from "react";
 import styles from "./Incense.module.css";
-import { SCENE_H, SCENE_W } from "@/lib/incense-canvas";
+import { SCENE_H, SCENE_TOP, SCENE_W } from "@/lib/incense-canvas";
 import { useIncenseCanvas } from "./useIncenseCanvas";
 
 /** The incense burner, itself the button that offers incense. It glows, smokes and burns down while lit. */
@@ -19,8 +19,8 @@ export default function Incense({
 }) {
   const bronze = `${useId()}-bronze`;
   const canvas = useRef<HTMLCanvasElement>(null);
-  const remaining = useRef<HTMLSpanElement>(null);
-  useIncenseCanvas(canvas, remaining, endsAt);
+  const smoke = useRef<HTMLCanvasElement>(null);
+  useIncenseCanvas(canvas, smoke, endsAt);
   const lit = endsAt !== undefined;
 
   function offer() {
@@ -41,7 +41,7 @@ export default function Incense({
         <span className={styles.halo} />
         <canvas ref={canvas} className={styles.layer} />
         {/* The burner stands in front of the sticks: feet, bowl, rim and the lotus on its belly. */}
-        <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} className={styles.layer}>
+        <svg viewBox={`0 ${SCENE_TOP} ${SCENE_W} ${SCENE_H}`} className={styles.layer}>
           <defs>
             <linearGradient id={bronze} x1="0" x2="1">
               <stop offset="0" stopColor="#7a4f17" />
@@ -64,13 +64,15 @@ export default function Incense({
             </g>
           </g>
         </svg>
+        {/* The smoke drifts in front of everything. */}
+        <canvas ref={smoke} className={styles.layer} />
         {/* Keyed by the burn's end, so that each offering sends out one ring of light. */}
         {lit && <span key={endsAt} className={styles.burst} />}
       </span>
       <span className={styles.label}>
         <span aria-live="polite">{lit ? burningLabel : label}</span>
         {/* The time left to burn, drawn as a line that shortens. */}
-        <span aria-hidden ref={remaining} className={styles.remaining} />
+        <span aria-hidden data-remaining className={styles.remaining} />
       </span>
     </button>
   );

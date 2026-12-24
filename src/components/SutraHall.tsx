@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import RoomFloor from "./RoomFloor";
+import RoomIncense from "./RoomIncense";
 import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { knockWoodFish } from "@/lib/woodfish";
@@ -27,9 +28,11 @@ const MOTES = [
 export default function SutraHall({
   t,
   courtyard,
+  incense,
 }: {
   t: Dictionary["sutra"];
   courtyard: Dictionary["courtyard"];
+  incense: Dictionary["memorial"];
 }) {
   const { bow } = useTemple();
   const [step, setStep] = useState(0); // lines shown so far
@@ -132,6 +135,10 @@ export default function SutraHall({
             {finished && <li className="pt-3 text-base italic text-leaf-dark">{t.done}</li>}
           </ol>
         </div>
+      </div>
+
+      <div className="relative mx-auto mt-8 max-w-2xl px-4 text-center">
+        <RoomIncense t={incense} />
       </div>
 
       {/* The visitors in the hall are the real ones, guests included, as in the Three Jewels: they sit, or stand

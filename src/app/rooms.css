@@ -2475,10 +2475,6 @@ button.gate__bar-item {
   height: 100%;
   pointer-events: none;
 }
-.memorial-lit .incense-smoke {
-  stroke: #fff;
-  stroke-width: 3;
-}
 
 /* The painted lanterns are too small to tap on narrow screens. */
 .memorial-lamp {

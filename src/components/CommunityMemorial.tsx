@@ -1,10 +1,11 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import AncestorCard, { useAncestors } from "./AncestorCard";
 import { Prayers } from "./MemorialCorner";
 import RoomFloor from "./RoomFloor";
 import RoomIncense from "./RoomIncense";
 import { useTemple } from "./TempleContext";
+import { PAINTED_SMOKE_BOX, useBurnerSmoke } from "./useIncenseCanvas";
 import type { Ancestor } from "@/lib/ancestors";
 import { deities } from "@/lib/deities";
 import type { Locale } from "@/i18n/config";
@@ -64,6 +65,9 @@ export default function CommunityMemorial({
   const [chosen, setChosen] = useState<Ancestor | null>(null);
   const burning = deity in lit;
   const anyLit = Object.keys(lit).length > 0;
+  const smoke = useRef<HTMLCanvasElement>(null);
+  /* The painted burner smokes for as long as any statue's incense does. */
+  useBurnerSmoke(smoke, anyLit ? Math.max(...Object.values(lit)) : undefined);
 
   const needle = query.trim().toLocaleLowerCase("vi");
   const found = items.filter((a) =>
@@ -152,25 +156,25 @@ export default function CommunityMemorial({
                 fill="url(#memorial-glow)"
                 className="glow-pulse"
               />
-              {[812, 824, 838, 851, 863].map((x, i) => (
-                <g key={x}>
-                  <path
-                    className="incense-smoke"
-                    style={{ animationDelay: `${i * 0.7}s` }}
-                    d={`M${x} 486 c-14 -18 14 -28 0 -48 s13 -28 0 -52`}
-                  />
-                  <circle
-                    cx={x}
-                    cy="488"
-                    r="5"
-                    fill="#ff5a1f"
-                    stroke="#ffe08a"
-                    strokeWidth="2.5"
-                  />
-                </g>
+              {[812, 824, 838, 851, 863].map((x) => (
+                <circle
+                  key={x}
+                  cx={x}
+                  cy="488"
+                  r="5"
+                  fill="#ff5a1f"
+                  stroke="#ffe08a"
+                  strokeWidth="2.5"
+                />
               ))}
             </svg>
           )}
+          <canvas
+            ref={smoke}
+            aria-hidden
+            className="pointer-events-none absolute"
+            style={place(PAINTED_SMOKE_BOX)}
+          />
         </div>
       </div>
 

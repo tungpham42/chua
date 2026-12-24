@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
+import RoomIncense from "./RoomIncense";
 import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
 import { deities } from "@/lib/deities";
 import {
@@ -668,6 +669,10 @@ export default function Library({ t }: { t: Dictionary }) {
           </dl>
           <p className={s.tip}>{x.tip}</p>
         </section>
+      </div>
+
+      <div className="relative mx-auto mt-8 max-w-2xl px-4 text-center">
+        <RoomIncense t={t.memorial} />
       </div>
 
       <RoomFloor

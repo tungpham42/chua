@@ -5,5 +5,5 @@ export const generateMetadata = roomMetadata("kinh-duong");
 
 export default async function SutraHallPage(props: PageProps) {
   const { t } = await localeOf(props);
-  return <SutraHall t={t.sutra} courtyard={t.courtyard} />;
+  return <SutraHall t={t.sutra} courtyard={t.courtyard} incense={t.memorial} />;
 }
