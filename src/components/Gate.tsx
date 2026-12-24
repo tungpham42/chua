@@ -204,11 +204,11 @@ export default function Gate({
   ];
   // Phones and tablets list every room here, where the painted places are too small to tap.
   const spaces: Item[] = [
+    { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu" },
     hall,
     ...banners,
     { label: n["tam-bao"], icon: "jewels", to: "tam-bao" },
     { label: n["tam-phat"], icon: "drop", to: "tam-phat" },
-    { label: n["gioi-thieu"], icon: "lotus", to: "gioi-thieu" },
   ];
 
   const href = (to: string) => (to ? `/${lang}/${to}` : `/${lang}`);
