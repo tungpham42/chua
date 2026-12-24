@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { type IconName } from "./Icon";
-import { roomPath, rooms, type Room } from "@/lib/pages";
+import { navRooms, roomPath, type Room } from "@/lib/pages";
 
 const roomIcons: Record<Room, IconName> = {
   cong: "home",
@@ -21,9 +21,6 @@ const roomIcons: Record<Room, IconName> = {
   "gioi-thieu": "people",
   "gia-dinh": "lotus",
 };
-
-// The family page is private, so it is reached by its address, not from the bar.
-const navRooms = rooms.filter((room) => room !== "gia-dinh");
 
 /** The cream bar from the foot of the gate, carried into every room. */
 export default function TempleNav({

@@ -64,7 +64,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body suppressHydrationWarning>
         <GoogleTagManager />
         <AuthProvider>{children}</AuthProvider>

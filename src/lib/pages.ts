@@ -17,5 +17,11 @@ export const rooms = [
 ] as const;
 export type Room = (typeof rooms)[number];
 
+/**
+ * The rooms in walking order: the order of the bottom bar, and of swiping from page to page.
+ * The family page is private, so it is reached by its address only.
+ */
+export const navRooms = rooms.filter((room) => room !== "gia-dinh");
+
 export const roomPath = (lang: string, room: Room) =>
   room === "cong" ? `/${lang}` : `/${lang}/${room}`;
