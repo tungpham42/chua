@@ -1,5 +1,6 @@
 /** Every room of the temple has its own page. "cong", the gate, is the home page of each language. */
 export const rooms = [
+  "gioi-thieu",
   "cong",
   "san",
   "chanh-dien",
@@ -12,7 +13,6 @@ export const rooms = [
   "thinh-chuong",
   "thu-vien",
   "luu-but",
-  "gioi-thieu",
   "gia-dinh",
 ] as const;
 export type Room = (typeof rooms)[number];
