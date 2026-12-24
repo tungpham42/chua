@@ -17,21 +17,23 @@ type Labels = {
 };
 type Status = "" | "sending" | "sent" | "sendError";
 
-/** The only way for visitors to post: choose one of the offered sentences. */
+/** The only way for visitors to post: choose from the offered sentences, one unless `multiple`. */
 export default function SamplePicker({
   kind,
   locale,
   t,
   send,
+  multiple = false,
 }: {
   kind: SampleKind;
   locale: Locale;
   t: Labels;
-  send: (sampleId: string, token: string, name: string) => Promise<void>;
+  send: (sampleIds: string[], token: string, name: string) => Promise<void>;
+  multiple?: boolean;
 }) {
   const { getVisitorToken } = useAuth();
   const [offered, setOffered] = useState<Sample[] | null>(null);
-  const [chosen, setChosen] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
   const [name, setName] = useState("");
   const nameId = useId();
   const [status, setStatus] = useState<Status>("");
@@ -50,11 +52,11 @@ export default function SamplePicker({
 
   async function submit(e: React.SyntheticEvent) {
     e.preventDefault();
-    if (!chosen || status === "sending") return;
+    if (!chosen.length || status === "sending") return;
     setStatus("sending");
     try {
       await send(chosen, await getVisitorToken(), name.trim());
-      setChosen("");
+      setChosen([]);
       setStatus("sent");
     } catch {
       setStatus("sendError");
@@ -71,12 +73,18 @@ export default function SamplePicker({
             className="font-display flex cursor-pointer items-center gap-3 rounded-3xl border border-wood/20 px-5 py-3 text-lg hover:border-wood/60 has-checked:border-gold has-checked:bg-gold/10"
           >
             <input
-              type="radio"
+              type={multiple ? "checkbox" : "radio"}
               name={kind}
               value={s.id}
-              checked={chosen === s.id}
-              onChange={() => {
-                setChosen(s.id);
+              checked={chosen.includes(s.id)}
+              onChange={(e) => {
+                const { checked } = e.target;
+                setChosen((ids) => {
+                  if (!multiple) return [s.id];
+                  return checked
+                    ? [...ids, s.id]
+                    : ids.filter((id) => id !== s.id);
+                });
                 setStatus("");
               }}
               className="accent-lantern"
@@ -109,7 +117,7 @@ export default function SamplePicker({
           {status && status !== "sending" && t[status]}
         </p>
         <button
-          disabled={!chosen || status === "sending"}
+          disabled={!chosen.length || status === "sending"}
           className="btn-primary ml-auto disabled:cursor-default disabled:opacity-60"
         >
           {status === "sending" ? t.sending : t.send}

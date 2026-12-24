@@ -37,7 +37,7 @@ export default function Reflections({
     load();
   }, [load]);
 
-  async function send(sampleId: string, token: string, name: string) {
+  async function send([sampleId]: string[], token: string, name: string) {
     const res = await fetch("/api/reflections", {
       method: "POST",
       headers: {

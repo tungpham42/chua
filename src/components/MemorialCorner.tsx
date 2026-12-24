@@ -119,14 +119,14 @@ export function Prayers({
     };
   }, [deity, version]);
 
-  async function send(sampleId: string, token: string, name: string) {
+  async function send(sampleIds: string[], token: string, name: string) {
     const res = await fetch("/api/prayers", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ deity, sampleId, name }),
+      body: JSON.stringify({ deity, sampleIds, name }),
     });
     if (!res.ok) throw new Error();
     ringBell(261);
@@ -135,7 +135,13 @@ export function Prayers({
 
   return (
     <div>
-      <SamplePicker kind="prayers" locale={locale} t={t} send={send} />
+      <SamplePicker
+        kind="prayers"
+        locale={locale}
+        t={t}
+        send={send}
+        multiple
+      />
       <ul className="mt-6 space-y-4">
         {list !== "ready" && (
           <li className="text-wood">

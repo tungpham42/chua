@@ -79,26 +79,36 @@ export async function setSampleOffered(id: string, offered: boolean) {
 }
 
 /**
- * Saves the chosen sample as a new comment or prayer. Returns false if that sample is not on offer.
+ * Saves each chosen sample as a new comment or prayer. Returns false, saving nothing, if none is chosen
+ * or any of them is not on offer.
  * One document per visitor and sample: choosing it again moves it to the top instead of adding a copy.
  * The name is optional. Without one, the placeholder below is stored and the page translates it.
  */
-export async function addPost(
+export async function addPosts(
   collection: FirebaseFirestore.CollectionReference,
   kind: SampleKind,
   user: DecodedIdToken,
-  sampleId: unknown,
+  sampleIds: unknown,
   name?: unknown,
 ) {
-  const sample = (await offeredSamples())[kind].find((s) => s.id === sampleId);
-  if (!sample) return false;
-  await collection.doc(`${user.uid}_${sample.id}`).set({
-    sampleId: sample.id,
-    uid: user.uid,
-    // Without a name, the page translates this placeholder.
-    author: cleanName(name) || "A visitor",
-    createdAt: Date.now(),
-  });
+  if (!Array.isArray(sampleIds) || !sampleIds.length) return false;
+  const offered = (await offeredSamples())[kind];
+  const ids = [...new Set<unknown>(sampleIds)];
+  const chosen = ids.flatMap((id) => offered.find((s) => s.id === id) ?? []);
+  if (chosen.length !== ids.length) return false;
+  // Without a name, the page translates this placeholder.
+  const author = cleanName(name) || "A visitor";
+  const createdAt = Date.now();
+  const batch = db.batch();
+  for (const sample of chosen) {
+    batch.set(collection.doc(`${user.uid}_${sample.id}`), {
+      sampleId: sample.id,
+      uid: user.uid,
+      author,
+      createdAt,
+    });
+  }
+  await batch.commit();
   return true;
 }
 
