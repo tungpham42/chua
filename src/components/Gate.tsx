@@ -211,8 +211,9 @@ export default function Gate({
   };
   const sanctuary: Item[] = [
     { label: n["gioi-thieu"], icon: "lotus" as const, to: "gioi-thieu" },
+    banners[0], // Sân chùa, to the left of Chánh điện
     hall,
-    ...banners,
+    ...banners.slice(1),
     { label: n["niem-phat"], icon: "beads" as const, to: "niem-phat" },
     { label: n["tam-bao"], icon: "jewels" as const, to: "tam-bao" },
     { label: n["tam-phat"], icon: "drop" as const, to: "tam-phat" },
