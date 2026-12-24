@@ -8,6 +8,7 @@ import { navRooms, roomPath, type Room } from "@/lib/pages";
 const roomIcons: Record<Room, IconName> = {
   cong: "home",
   san: "leaf",
+  "gioi-thieu": "people",
   "chanh-dien": "temple",
   "tam-phat": "drop",
   "tam-bao": "jewels",
@@ -18,7 +19,6 @@ const roomIcons: Record<Room, IconName> = {
   "thinh-chuong": "bell",
   "thu-vien": "book",
   "luu-but": "lotus",
-  "gioi-thieu": "people",
   "gia-dinh": "lotus",
 };
 
