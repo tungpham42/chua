@@ -104,7 +104,9 @@ export default function AdminPanel({
         code !== "auth/popup-closed-by-user" &&
         code !== "auth/cancelled-popup-request"
       )
-        setError(code === "auth/popup-blocked" ? t.popupBlocked : t.signInError);
+        setError(
+          code === "auth/popup-blocked" ? t.popupBlocked : t.signInError,
+        );
     }
     setBusy(false);
   }
