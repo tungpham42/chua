@@ -1,0 +1,166 @@
+/* The incense altar (Incense.tsx). The burning is drawn on a canvas; CSS only moves opacity and transform of
+   ordinary boxes, which phones and tablets hand to the graphics chip. */
+.altar {
+  --scene: 17rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, calc(var(--scene) + 2rem));
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid rgb(232 173 53 / 0.55);
+  border-radius: 10rem 10rem 1.5rem 1.5rem;
+  background: radial-gradient(circle at 50% 45%, #7a3a17, #3a1a0c 72%);
+  box-shadow: 0 10px 30px rgb(67 35 15 / 0.3);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition:
+    transform 0.15s,
+    box-shadow 0.6s;
+}
+.altar:active:enabled {
+  transform: scale(0.97);
+}
+.altar:disabled {
+  cursor: default;
+}
+.altar[data-lit] {
+  box-shadow:
+    0 10px 30px rgb(67 35 15 / 0.3),
+    0 0 44px rgb(255 150 40 / 0.55);
+}
+@media (hover: hover) {
+  .altar:enabled:hover {
+    box-shadow:
+      0 10px 30px rgb(67 35 15 / 0.3),
+      0 0 36px rgb(232 173 53 / 0.7);
+  }
+}
+
+/* Keeps the shape of the drawing (200 x 264), and on a low screen shrinks so that it is seen whole. */
+.scene {
+  position: relative;
+  display: block;
+  width: min(100%, var(--scene), 48svh);
+  aspect-ratio: 200 / 264;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.halo,
+.burst {
+  position: absolute;
+  left: 0;
+  top: 14%;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.halo {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 200 97 / 0.7),
+    rgb(255 138 43 / 0.22) 55%,
+    transparent
+  );
+  opacity: 0.45;
+  animation: breathe 4s ease-in-out infinite;
+}
+.altar[data-lit] .halo {
+  opacity: 1;
+  animation-duration: 2.4s;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.7;
+  }
+}
+.burst {
+  border: 3px solid #ffe08a;
+  opacity: 0;
+  animation: burst 1.1s ease-out;
+}
+@keyframes burst {
+  from {
+    transform: scale(0.15);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.label {
+  position: relative;
+  overflow: hidden;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-wood-dark);
+  background: linear-gradient(var(--color-gold-light), var(--color-gold));
+  box-shadow: 0 2px 0 var(--color-gold-dark);
+}
+.altar[data-lit] .label {
+  color: var(--color-gold-light);
+  background: rgb(0 0 0 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 224 138 / 0.45);
+}
+.remaining {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 0.25rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Tablets and larger: a bigger altar to match the screen. */
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .altar {
+    --scene: 22rem;
+  }
+}
+/* Phones held sideways: the whole altar and its label fit above the room's bottom bar. */
+@media (orientation: landscape) and (max-height: 31rem) {
+  .altar {
+    --scene: max(8rem, calc((100svh - 11rem) * 200 / 264));
+    width: min(100%, max(15rem, calc(var(--scene) + 2rem)));
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding-block: 0.5rem 0.75rem;
+  }
+}
+
+/* Battery saver turns this on for many phones: the glow only fades, and the ring of light is left out. */
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .altar[data-lit] .halo {
+    animation: fade 5s ease-in-out infinite;
+  }
+  .burst {
+    display: none;
+  }
+  .altar {
+    transition: none;
+  }
+}
+@keyframes fade {
+  50% {
+    opacity: 0.6;
+  }
+}
