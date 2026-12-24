@@ -6,9 +6,9 @@ import Icon, { type IconName } from "./Icon";
 import { navRooms, roomPath, type Room } from "@/lib/pages";
 
 const roomIcons: Record<Room, IconName> = {
+  "gioi-thieu": "people",
   cong: "home",
   san: "leaf",
-  "gioi-thieu": "people",
   "chanh-dien": "temple",
   "tam-phat": "drop",
   "tam-bao": "jewels",
