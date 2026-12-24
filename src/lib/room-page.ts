@@ -17,7 +17,9 @@ export const roomMetadata = (room: Room) =>
   async function generateMetadata(props: PageProps): Promise<Metadata> {
     const { lang, t } = await localeOf(props);
     const title = `${t.pages.names[room]} — Bodhisara`;
-    const { description } = t.meta;
+    // Rooms without a line of their own use the site-wide description.
+    const descriptions: Partial<Record<Room, string>> = t.meta.descriptions;
+    const description = descriptions[room] ?? t.meta.description;
     const url = roomPath(lang, room);
     return {
       title,
@@ -28,6 +30,13 @@ export const roomMetadata = (room: Room) =>
         title,
         description,
         url,
+        images: ["/1200x630.jpg"],
+      },
+      // Without this, the room would inherit the gate's Twitter card.
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
         images: ["/1200x630.jpg"],
       },
       alternates: {

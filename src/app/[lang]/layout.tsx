@@ -28,7 +28,9 @@ export const viewport: Viewport = { themeColor: "#f4dfa0" };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const { title, description } = dictionaries[lang].meta;
+  const { title, descriptions } = dictionaries[lang].meta;
+  // The gate is the home page, so it takes this layout's description.
+  const description = descriptions.cong;
   const image = { url: "/1200x630.jpg", width: 1200, height: 630, alt: title };
   return {
     metadataBase: new URL(siteUrl),

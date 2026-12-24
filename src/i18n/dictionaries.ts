@@ -5,6 +5,32 @@ const en = {
     title: "BODHISARA — a temple to walk into",
     description:
       "Walk through the gate of BODHISARA: stroll the courtyard, bow in the main hall, read sutras, sit in meditation and light incense in remembrance.",
+    descriptions: {
+      cong:
+        "Temple gate – step through the door to the Buddha.",
+      san:
+        "Courtyard – pause here and calm the mind.",
+      "chanh-dien":
+        "Main hall – pay respects to the Buddha, offer incense and bow to the Three Jewels.",
+      "tam-bao":
+        "Three Jewels – learn about the Buddha, the Dharma and the Sangha.",
+      "tam-phat":
+        "Buddha bathing – take part in the ritual of bathing the Buddha.",
+      "niem-phat":
+        "Recitation – practice reciting the Buddha’s name.",
+      "kinh-duong":
+        "Sutra hall – read sutras and strike the wooden fish.",
+      "thien-duong":
+        "Meditation hall – sit in meditation and still the mind.",
+      "cau-nguyen":
+        "Prayer – send a kind and wholesome wish.",
+      "thinh-chuong":
+        "Bell tower – ring the temple bell.",
+      "thu-vien":
+        "Library – explore Buddhist scriptures and the Dharma.",
+      "luu-but":
+        "Guestbook – write down words of gratitude and reflection.",
+    },
   },
   nav: {
     label: "Path through the temple",
@@ -383,6 +409,32 @@ const vi: Dictionary = {
     title: "BODHISARA — ngôi chùa nhỏ để về",
     description:
       "Bước qua cổng chùa BODHISARA: dạo sân chùa, lễ Phật nơi chánh điện, đọc kinh, ngồi thiền và thắp nén nhang tưởng nhớ.",
+    descriptions: {
+      cong:
+        "Cổng chùa – bước vào cửa Phật.",
+      san:
+        "Sân chùa – dừng chân, thanh tịnh tâm.",
+      "chanh-dien":
+        "Chánh điện – vào lễ Phật, dâng hương, đảnh lễ Tam Bảo.",
+      "tam-bao":
+        "Tam Bảo – tìm hiểu Phật – Pháp – Tăng.",
+      "tam-phat":
+        "Tắm Phật – thực hiện nghi thức tắm Phật.",
+      "niem-phat":
+        "Niệm Phật – thực hành niệm danh hiệu Phật.",
+      "kinh-duong":
+        "Kinh đường – đọc kinh, gõ mõ.",
+      "thien-duong":
+        "Thiền đường – ngồi thiền, tĩnh tâm.",
+      "cau-nguyen":
+        "Cầu nguyện – gửi lời nguyện lành.",
+      "thinh-chuong":
+        "Thỉnh chuông – thỉnh chuông chùa.",
+      "thu-vien":
+        "Thư viện – tìm hiểu kinh sách, Phật pháp.",
+      "luu-but":
+        "Lưu bút – ghi lại những lời tri ân và suy niệm.",
+    },
   },
   nav: {
     label: "Lối đi trong chùa",
