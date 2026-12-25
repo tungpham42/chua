@@ -4,6 +4,7 @@ import AncestorCard, { useAncestors } from "./AncestorCard";
 import { Prayers } from "./MemorialCorner";
 import RoomFloor from "./RoomFloor";
 import RoomIncense from "./RoomIncense";
+import { RoomSign } from "./Scenery";
 import { useTemple } from "./TempleContext";
 import { PAINTED_SMOKE_BOX, useBurnerSmoke } from "./useIncenseCanvas";
 import type { Ancestor } from "@/lib/ancestors";
@@ -79,12 +80,7 @@ export default function CommunityMemorial({
 
   return (
     <section className="room room-community">
-      {/* The painted signs name the hall in Vietnamese; where they are cropped away or unreadable, this does. */}
-      <h1
-        className={`community-title heading ${locale === "vi" ? "community-title--painted" : ""}`}
-      >
-        {t.title}
-      </h1>
+      <RoomSign title={t.title} />
 
       <div className="memorial-view">
         <div className="memorial-frame">

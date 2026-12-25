@@ -2362,11 +2362,6 @@ button.gate__bar-item {
 .room-community {
   background: linear-gradient(#f3cf8a, #fdf0cf 35%, #fff6e2 70%, #f3e4b8);
 }
-.community-title {
-  margin-bottom: 1rem;
-  padding: 0 1rem;
-  text-align: center;
-}
 /* Upright phones see the middle of the painting, the Buddha and the incense burner, as a square. */
 .memorial-view {
   position: relative;
@@ -2395,13 +2390,6 @@ button.gate__bar-item {
   .memorial-frame {
     width: 100%;
     margin-left: 0;
-  }
-  .community-title--painted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
 /* A phone held sideways sees the whole hall at once. */

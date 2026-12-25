@@ -9,6 +9,7 @@ import {
 import { useParams } from "next/navigation";
 import RoomFloor from "./RoomFloor";
 import RoomIncense from "./RoomIncense";
+import { RoomSign } from "./Scenery";
 import PdfReader from "./PdfReader";
 import PdfShelf from "./PdfShelf";
 import { Glyph, Ornament, Teacup, type GlyphKind } from "./LibraryGlyphs";
@@ -282,10 +283,10 @@ export default function Library({ t }: { t: Dictionary }) {
         ))}
       </div>
 
-      {/* the library gate: one big painting, lanterns glowing, light and dust drifting through it.
-          The sign is part of the painting, so the heading below is for screen readers and search engines. */}
+      <RoomSign title={t.pages.names["thu-vien"]} body={t.pages.libraryBody} />
+
+      {/* the library gate: one big painting, lanterns glowing, light and dust drifting through it */}
       <header className={s.hero}>
-        <h1 className="sr-only">{t.pages.names["thu-vien"]}</h1>
         <figure className={s.heroFrame}>
           <div className={s.heroArt}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -356,7 +357,6 @@ export default function Library({ t }: { t: Dictionary }) {
       <p className="relative mt-14 text-center text-xs font-semibold uppercase tracking-[0.3em] text-gold-light md:mt-16">
         {x.eyebrow}
       </p>
-      <p className="room-lede">{t.pages.libraryBody}</p>
 
       <dl className={`${s.stats} mx-auto mt-8 max-w-4xl px-4`}>
         {stats.map((stat) => (
