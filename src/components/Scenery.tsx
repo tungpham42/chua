@@ -1,13 +1,17 @@
+"use client";
+import { useParams } from "next/navigation";
 import Icon from "./Icon";
 
 /** The carved wooden board over the gate, repeated over every room. */
 export function RoomSign({ title, body }: { title: string; body?: string }) {
+  const { lang } = useParams<{ lang: string }>();
   return (
     <header className="room-head">
       <div className="room-sign">
         <Icon name="lotus" className="mx-auto size-9" />
         <h1 className="font-display text-3xl font-semibold uppercase tracking-wider md:text-4xl">{title}</h1>
         <p className="text-xs tracking-[0.3em]">BODHISARA</p>
+        {lang === "vi" && <p className="mt-1 text-sm font-semibold tracking-[0.3em]">TÂM GIÁC</p>}
       </div>
       {body && <p className="room-lede">{body}</p>}
     </header>
