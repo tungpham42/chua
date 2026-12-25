@@ -12,10 +12,10 @@ import type { Deity } from "@/lib/deities";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-/** Size of the painting, /public/cong-chua.webp. Positions are given in its pixels. */
+/** Size of the painting, /public/cong-chua-tam-giac.webp. Positions are given in its pixels. */
 const W = 1672;
 const H = 941;
-const PAINTING = "/cong-chua.webp";
+const PAINTING = "/cong-chua-tam-giac.webp";
 type Box = [left: number, top: number, right: number, bottom: number];
 const place = ([l, t, r, b]: Box) => ({
   left: `${(l / W) * 100}%`,
@@ -217,7 +217,10 @@ export default function Gate({
     { label: n["niem-phat"], icon: "beads" as const, to: "niem-phat" },
     { label: n["tam-bao"], icon: "jewels" as const, to: "tam-bao" },
     { label: n["tam-phat"], icon: "drop" as const, to: "tam-phat" },
-  ].map((i) => ({ ...i, act: roomActions[i.to] ?? ("act" in i ? i.act : undefined) }));
+  ].map((i) => ({
+    ...i,
+    act: roomActions[i.to] ?? ("act" in i ? i.act : undefined),
+  }));
 
   const href = (to: string) => (to ? `/${lang}/${to}` : `/${lang}`);
 
@@ -310,7 +313,7 @@ export default function Gate({
             fetchPriority="high"
             className="block h-auto w-full"
           />
-          <p className="gate__tagline">{t.tagline}</p>
+          {/* <p className="gate__tagline">{t.tagline}</p> */}
 
           <nav aria-label={t.spaces} className="gate__places">
             {spot(hall, "hotspot--hall")}
@@ -362,9 +365,7 @@ export default function Gate({
             "inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm text-gold-light",
           )}
         </div>
-        <div className="gate__boards">
-          {board(t.sanctuary, sanctuary)}
-        </div>
+        <div className="gate__boards">{board(t.sanctuary, sanctuary)}</div>
       </div>
 
       <p role="status" className={`gate__notice ${notice ? "" : "sr-only"}`}>
